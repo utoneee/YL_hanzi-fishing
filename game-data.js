@@ -193,6 +193,9 @@ function levelForStage(stage) {
   // 小魚（0）→ 第一關；中魚（1）→ 第二關
 }
 
+let justGrew = false;
+// 最近一次記錄時，魚是不是長大了（星星動畫用來決定要不要播放慶祝的聲音）
+
 function recordResult(character, level, stars) {
   // 某個字在某一關拿到幾顆星，記錄下來，需要的話讓魚長大
   // 回傳 { oldStage: 原本的階段, newStage: 新的階段, level: 第幾關 }
@@ -204,6 +207,8 @@ function recordResult(character, level, stars) {
   const record = progress[character];
   const oldStage = record.stage;
   // 記下原本的階段
+  justGrew = false;
+  // 先當作沒有長大
   record.practiceCount = record.practiceCount + 1;
   // 練習次數 +1（之後記錄本會用到）
 
@@ -211,6 +216,8 @@ function recordResult(character, level, stars) {
     // 條件：(1) 玩的是這條魚該玩的那一關 (2) 星星夠 (3) 還不是金色的魚
     record.stage = oldStage + 1;
     // 魚長大一級
+    justGrew = true;
+    // 記下「剛剛長大了」，星星動畫最後會播放慶祝的聲音
   }
   // 沒過關的話，階段不變（不會降級）
 
@@ -424,6 +431,8 @@ function showStars(box, stars, detailHTML) {
       starIcons[i].innerHTML = starSVG(true);
       starIcons[i].setAttribute('class', 'star filled');
       // 第 i 顆星星亮起來，並播放「彈一下」的動畫
+      playSound('star', i);
+      // 「叮」一聲，一顆比一顆高（playSound 在 game-sound.js 裡）
     }, 600 + i * 450);
     // 0.6 秒後亮第 1 顆，之後每 0.45 秒亮下一顆
   }
@@ -435,5 +444,13 @@ function showStars(box, stars, detailHTML) {
     detail.innerHTML = detailHTML;
     detail.className = 'star-detail fade-in';
     // 說明也一起出現
+    if (stars === 0) {
+      playSound('fail');
+      // 沒有星星：溫和的下降音
+    } else if (justGrew) {
+      playSound('grow');
+      // 魚長大了：慶祝的聲音
+      justGrew = false;
+    }
   }, 700 + stars * 450);
 }

@@ -15,6 +15,8 @@
   <!-- 瀏覽器分頁上顯示的標題 -->
 
   <script src="game-data.js"></script>
+  <script src="game-sound.js"></script>
+  <!-- 載入共用的音效（要放在 game-data.js 後面） -->
   <!-- 載入共用的字表和進度紀錄 -->
 
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
@@ -929,6 +931,8 @@
       countdownBox.innerHTML = '<span class="countdown-number">' + number + '</span>';
       countdownBox.classList.remove('countdown-hidden');
       // 顯示「3」
+      playSound('count');
+      // 「嗶」
       countdownTimer = setInterval(function () {
         // setInterval：每 0.8 秒執行一次這裡
         number = number - 1;
@@ -941,12 +945,16 @@
           // 藏起倒數
           isAnimating = false;
           // 先解除，playDemo 才會播放
+          playSound('go');
+          // 比較高的「嗶～」：開始了
           playDemo();
           // 播放筆順動畫（播完會自動顯示「換你寫寫看！」）
           return;
         }
         countdownBox.innerHTML = '<span class="countdown-number">' + number + '</span>';
         // 換成下一個數字（每次放新的 span，「彈一下」的動畫才會重新播放）
+        playSound('count');
+        // 「嗶」
       }, 800);
     }
 

@@ -13,6 +13,8 @@
   <!-- 瀏覽器分頁上的標題 -->
 
   <script src="game-data.js"></script>
+  <script src="game-sound.js"></script>
+  <!-- 載入共用的音效（要放在 game-data.js 後面） -->
   <!-- 載入共用的字表和進度紀錄 -->
 
   <style>
@@ -460,6 +462,8 @@
         // 選錯了
         button.classList.add('wrong');
         // 按鈕變灰、搖一搖
+        playSound('wrong');
+        // 低低的「噗」
         if (tries >= MAX_WRONG) {
           // 連續錯 MAX_WRONG 次：這一題沒有過關
           // （只有 3 個選項，錯 2 次之後剩下的那個一定是對的，那就變成用「刪去法」猜，不算認得這個字）
@@ -477,6 +481,8 @@
       // 選對了
       button.classList.add('right');
       // 按鈕變綠色
+      playSound('right');
+      // 清脆的「叮咚」
       let stars = 2;
       // 第二次才選對：2 顆星
       if (tries === 1) {
