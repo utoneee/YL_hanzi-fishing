@@ -536,6 +536,15 @@ function getCharacterFromUrl() {
 const RETURN_KEY = 'hanziFishing.returning';
 // 記下「剛從關卡要回去釣魚」的時間
 
+const OPEN_BOOK_KEY = 'hanziFishing.openBook';
+// 記下「回到釣魚畫面後，要自動打開記錄本」（從記錄本進來練習的時候）
+
+function cameFromBook() {
+  // 這一關是不是從記錄本點進來的（網址有 from=book）
+  const params = new URLSearchParams(window.location.search);
+  return params.get('from') === 'book';
+}
+
 function backToFishing() {
   // 回到釣魚畫面，而且不用再選檔案
   // 用兩種方法告訴釣魚畫面「這是從關卡回來的」：
@@ -543,7 +552,19 @@ function backToFishing() {
   //   2. 在瀏覽器裡記下現在的時間（有些環境會把網址 ? 後面的部分拿掉，這時還有這個可以用）
   writeStorage(RETURN_KEY, String(Date.now()));
   // Date.now() 是現在的時間（從 1970 年到現在幾毫秒）
+  if (cameFromBook()) {
+    writeStorage(OPEN_BOOK_KEY, '1');
+    // 從記錄本來的：回去後自動打開記錄本
+  }
   window.location.href = 'index.html?continue=1';
+}
+
+function backButtonLabel() {
+  // 「回去」按鈕上的圖示：從記錄本來的是 📖，從釣魚來的是 🎣
+  if (cameFromBook()) {
+    return '📖';
+  }
+  return '🎣';
 }
 
 function isReturningFromLevel() {

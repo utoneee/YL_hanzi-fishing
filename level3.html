@@ -1191,7 +1191,8 @@
       // 切換打勾按鈕的功能和樣子
       checkGoesBack = goesBack;
       if (goesBack) {
-        checkButton.innerHTML = '<span class="back-icon">🎣</span><span class="back-text">回去</span>';
+        checkButton.innerHTML = '<span class="back-icon">' + backButtonLabel() + '</span><span class="back-text">回去</span>';
+        // 從釣魚來的是 🎣、從記錄本來的是 📖（backButtonLabel 在 game-data.js 裡）
         checkButton.style.background = '#20c997';
         // 湖水綠的「回去釣魚」
       } else {

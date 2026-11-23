@@ -497,6 +497,50 @@
       line-height: 1.4;
     }
 
+    .book-card.clickable {
+      /* 練過的字卡：可以點，點了再練習一次 */
+      cursor: pointer;
+      box-shadow: 0 4px 0 #3b2a20;
+      /* 下面有影子，看起來像按鈕 */
+    }
+
+    .book-card.clickable:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #3b2a20;
+      /* 按下去時往下壓 */
+    }
+
+    .book-tip {
+      /* 記錄本上方的小提示 */
+      font-size: 15px;
+      color: #868e96;
+      margin: -8px 0 10px 0;
+    }
+
+    #practicePreview canvas {
+      display: block;
+      margin: 0 auto;
+      /* 魚的圖置中 */
+    }
+
+    .practice-button {
+      /* 選難度的按鈕 */
+      display: block;
+      width: 100%;
+      min-height: 56px;
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      background: #339af0;
+    }
+
+    .practice-button.locked {
+      /* 還不能選的難度：灰色 */
+      background: #ced4da;
+      color: #868e96;
+    }
+
     .book-card canvas {
       display: block;
       margin: 0 auto 4px auto;
@@ -588,9 +632,25 @@
     <div class="pixel-box book-box">
       <div id="bookTitle" class="title">📖 玩家一的記錄本</div>
       <div id="bookSummary" class="book-summary">學會 0 / 5 個字</div>
+      <div class="book-tip">點練過的字，可以再練習一次</div>
+      <!-- 小提示：字卡可以點 -->
       <div id="bookList"></div>
       <!-- 每個字一張卡片，由 JavaScript 放進來 -->
       <button id="closeBookButton" class="big-button pixel-button">回去釣魚 🎣</button>
+    </div>
+  </div>
+
+  <div id="practiceScreen" class="overlay hidden">
+    <!-- 從記錄本點一個字：選要練習的難度 -->
+    <div class="pixel-box">
+      <div class="title">再練習一次</div>
+      <div id="practicePreview"></div>
+      <!-- 這個字現在的魚（或蝦子） -->
+      <div id="practiceStage" class="level-name"></div>
+      <!-- 例如「現在是：中魚」 -->
+      <div id="practiceList"></div>
+      <!-- 三種難度的按鈕，由 JavaScript 放進來 -->
+      <button id="practiceBackButton" class="guest-button">← 回記錄本</button>
     </div>
   </div>
 
@@ -1927,6 +1987,11 @@
             // 練過的字：畫出現在的魚（或蝦子）
             card.appendChild(makeFishCanvas(creatureColors(character, record.stage), FISH_SIZES[record.stage], character, creature));
             addCardText(card, stageName(character, record.stage), '練習 ' + record.practiceCount + ' 次');
+            card.classList.add('clickable');
+            card.addEventListener('click', function () {
+              showPractice(character);
+              // 點字卡：選難度，再練習一次
+            });
           } else {
             // 還沒練過：灰色的影子和問號
             card.appendChild(makeFishCanvas(SHADOW_COLORS, 1, '？', creature));
@@ -1938,6 +2003,50 @@
       bookScreen.classList.remove('hidden');
       // 打開畫面
     }
+
+    function showPractice(character) {
+      // 打開「再練習一次」的視窗：可以選的難度跟著這個字現在的階段
+      //   小魚 → 只能選小魚；中魚 → 小魚、中魚；大魚、金色的魚 → 三種都可以
+      const stage = getStage(character);
+      // 這個字現在是第幾階段（0 小魚、1 中魚、2 大魚、3 金色的魚）
+      const preview = document.getElementById('practicePreview');
+      preview.innerHTML = '';
+      preview.appendChild(makeFishCanvas(creatureColors(character, stage), FISH_SIZES[stage], character, creatureOf(character)));
+      // 畫出這個字現在的魚（或蝦子）
+      document.getElementById('practiceStage').textContent = '現在是：' + stageName(character, stage);
+      const list = document.getElementById('practiceList');
+      list.innerHTML = '';
+      const icons = ['🐟', '🐠', '🐋'];
+      // 三種難度的小圖示
+      for (let level = 1; level <= 3; level++) {
+        const button = document.createElement('button');
+        button.className = 'practice-button pixel-button';
+        const name = stageName(character, level - 1) + '（' + LEVEL_NAMES[level].split('：')[1] + '）';
+        // 例如「中魚（描紅）」：LEVEL_NAMES[2] 是「第二關：描紅」，split('：') 用冒號切開，拿後面那段
+        if (level - 1 <= stage) {
+          // 這個難度可以練：魚現在的階段，以及比較簡單的難度
+          button.textContent = icons[level - 1] + ' ' + name;
+          button.addEventListener('click', function () {
+            window.location.href = 'level' + level + '.html?char=' + encodeURIComponent(character) + '&from=book';
+            // 去那一關練習；from=book 讓關卡知道是從記錄本來的，練完會回到記錄本
+          });
+        } else {
+          button.textContent = '🔒 ' + name;
+          button.classList.add('locked');
+          button.disabled = true;
+          // 還沒長到這麼大，不能選
+        }
+        list.appendChild(button);
+      }
+      bookScreen.classList.add('hidden');
+      document.getElementById('practiceScreen').classList.remove('hidden');
+    }
+
+    document.getElementById('practiceBackButton').addEventListener('click', function () {
+      document.getElementById('practiceScreen').classList.add('hidden');
+      bookScreen.classList.remove('hidden');
+      // 回到記錄本
+    });
 
     function addCardText(card, stageText, infoText) {
       // 在卡片上加兩行字：粗體的階段名字、下面的小字
@@ -2206,6 +2315,14 @@
     if (isReturningFromLevel() && loadPlayer() >= 0) {
       startGame();
       // 從關卡回來：用同一個檔案繼續玩（isReturningFromLevel 在 game-data.js 裡）
+      if (readStorage(OPEN_BOOK_KEY) === '1') {
+        writeStorage(OPEN_BOOK_KEY, null);
+        // 用過就清掉
+        if (unlockScreen.classList.contains('hidden')) {
+          showBook();
+          // 從記錄本進去練習的：回來後自動打開記錄本（如果正好跳出解鎖慶祝，就先看慶祝）
+        }
+      }
     } else {
       showSlotScreen();
       // 剛打開遊戲：先選檔案
