@@ -14,6 +14,8 @@
 
   <script src="game-data.js"></script>
   <script src="game-sound.js"></script>
+  <script src="scene-background.js"></script>
+  <!-- 共用的風景畫法（小湖、溪邊），關卡頁面也用同一套 -->
   <!-- 載入共用的音效（要放在 game-data.js 後面） -->
   <!-- 載入共用的字表和進度紀錄（所有頁面都會用到） -->
 
@@ -234,6 +236,63 @@
     /* 記錄本按鈕：右上角 */
     #soundButton { right: 10px; top: 64px; }
     /* 音效開關：記錄本按鈕的下面 */
+    #mapButton { left: 10px; top: 64px; }
+    /* 地圖按鈕：玩家按鈕的下面 */
+
+    .map-card {
+      /* 地圖上的一個場景 */
+      display: block;
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 8px;
+      background: white;
+      color: #5c3d2e;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .map-card canvas {
+      display: block;
+      margin: 0 auto 6px auto;
+      /* 場景的小圖置中 */
+      border: 3px solid #5c3d2e;
+    }
+
+    .map-card.locked {
+      background: #e9ecef;
+      /* 還沒解鎖：灰色 */
+    }
+
+    .map-card.locked canvas {
+      filter: grayscale(1) brightness(0.8);
+      /* 還沒解鎖：小圖變成黑白、暗一點 */
+    }
+
+    .map-status {
+      font-size: 15px;
+      font-weight: normal;
+      margin-top: 2px;
+    }
+
+    .unlock-text {
+      font-size: 18px;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    #unlockPreview canvas {
+      display: block;
+      margin: 0 auto;
+      border: 3px solid #5c3d2e;
+    }
+
+    #goUnlockedButton { background: #20c997; }
+    /* 「去看看」：湖水綠 */
+    #stayButton { background: #868e96; }
+    /* 「等一下」：灰色 */
+    #closeMapButton { background: #20c997; }
+    /* 地圖的「回去釣魚」：湖水綠 */
 
     #slotList {
       /* 玩家一、玩家二的檔案 */
@@ -389,6 +448,27 @@
       /* 寬度包含邊框和內距 */
     }
 
+    .book-heading {
+      /* 記錄本裡每個場景的標題 */
+      grid-column: 1 / -1;
+      /* 佔滿一整排（兩欄） */
+      text-align: left;
+      font-size: 18px;
+      font-weight: bold;
+      color: #5c3d2e;
+      margin-top: 6px;
+    }
+
+    .book-locked {
+      /* 還沒解鎖的場景 */
+      grid-column: 1 / -1;
+      padding: 12px;
+      font-size: 16px;
+      color: #868e96;
+      background: #f1f3f5;
+      border: 3px dashed #adb5bd;
+    }
+
     .book-summary {
       /* 「學會幾個字」 */
       font-size: 18px;
@@ -446,6 +526,8 @@
   <!-- 右上角：打開記錄本 -->
   <button id="soundButton" class="top-button pixel-button hidden" aria-label="音效開關">🔊</button>
   <!-- 記錄本下面：音效開關（🔊 開、🔇 關） -->
+  <button id="mapButton" class="top-button pixel-button hidden">🗺️ 地圖</button>
+  <!-- 玩家按鈕下面：打開地圖，換場景 -->
 
   <div id="slotScreen" class="overlay">
     <!-- 一開始：選檔案的畫面 -->
@@ -476,6 +558,28 @@
       <input id="nameInput" type="text" maxlength="6" autocomplete="off">
       <!-- 輸入名字的框（最多 6 個字） -->
       <button id="nameDoneButton" class="big-button pixel-button">開始釣魚 🎣</button>
+    </div>
+  </div>
+
+  <div id="mapScreen" class="overlay hidden">
+    <!-- 地圖：選要去哪個場景 -->
+    <div class="pixel-box book-box">
+      <div class="title">🗺️ 地圖</div>
+      <div id="mapList"></div>
+      <!-- 每個場景一張卡片，由 JavaScript 放進來 -->
+      <button id="closeMapButton" class="big-button pixel-button">回去釣魚 🎣</button>
+    </div>
+  </div>
+
+  <div id="unlockScreen" class="overlay hidden">
+    <!-- 解鎖新場景時的慶祝視窗 -->
+    <div class="pixel-box">
+      <div class="title">🎉 新的地點解鎖了！</div>
+      <div id="unlockText" class="unlock-text"></div>
+      <div id="unlockPreview"></div>
+      <!-- 新場景的小圖 -->
+      <button id="goUnlockedButton" class="big-button pixel-button">去看看 ➜</button>
+      <button id="stayButton" class="big-button pixel-button">等一下</button>
     </div>
   </div>
 
@@ -525,7 +629,7 @@
     const FISH_STAY_MIN = 20;
     const FISH_STAY_MAX = 35;
     // 每條魚在水裡待 20～35 秒（隨機），時間到就慢慢游走，換新的魚進來，湖裡的字才會一直換
-    // 魚身上的字來自 game-data.js 的 WORDS
+    // 魚身上的字來自 game-data.js 的 SCENES（目前場景的字）
 
     const FISH_COUNT = 4;
     // 水裡同時有幾條魚
@@ -581,8 +685,42 @@
       '........OOOOOO........'
     ];
 
-    const GOLD_COLORS = { O: '#b07d00', B: '#ffd43b', L: '#fff9db', E: '#212529' };
-    // 金色的魚（已經學會的字）
+    // 蝦子：22 格寬、13 格高，頭朝左（A 是觸鬚、下面一排是小腳、右邊是尾巴）
+    const SHRIMP_SPRITE = [
+      'A.....................',
+      '.A....................',
+      '..A.....OOOOOOOO......',
+      '...A..OOBBBBBBBBOO....',
+      '....OOBBLLLLLLLLBBO...',
+      '...OBEBBLLLLLLLLLBBO..',
+      '..OBBBBBLLLLLLLLLBBBO.',
+      '...OBBBBLLLLLLLLLBBBBO',
+      '....OOBBLLLLLLLLBBOBBO',
+      '......OOBBBBBBBBOOOBBO',
+      '.....O.OOOOOOOOO..OOO.',
+      '....O.O.O.O.O.O.......',
+      '......................'
+    ];
+
+    const CREATURES = {
+      fish: { sprite: FISH_SPRITE, textX: 10, textY: 6.8, mouthX: 0 },
+      shrimp: { sprite: SHRIMP_SPRITE, textX: 12.5, textY: 6.5, mouthX: 2 }
+    };
+    // 每種生物：用哪張點陣圖、字寫在哪裡（肚子中間）、嘴巴離左邊幾格
+    // 往右游時圖會左右翻轉，字的位置變成 22 - textX
+
+    const GOLD_COLORS = { O: '#b07d00', B: '#ffd43b', L: '#fff9db', E: '#212529', A: '#b07d00' };
+    // 金色（已經學會的字）；A 是蝦子的觸鬚
+
+    const SHRIMP_COLORS = [
+      { O: '#c92a2a', B: '#ff8787', L: '#fff5f5', E: '#212529', A: '#c92a2a' },
+      // 紅色蝦
+      { O: '#d9480f', B: '#ffa94d', L: '#fff4e6', E: '#212529', A: '#d9480f' }
+      // 橘色蝦
+    ];
+
+    const SHADOW_COLORS = { O: '#adb5bd', B: '#ced4da', L: '#e9ecef', E: '#adb5bd', A: '#adb5bd' };
+    // 記錄本裡還沒釣到的字：灰色的影子
 
     // 四種顏色的魚（O 外框、B 身體、L 肚子、E 眼睛）
     const FISH_COLORS = [
@@ -672,21 +810,6 @@
       }
     ];
 
-    // 松樹：5 格寬、8 格高
-    const TREE_SPRITE = [
-      '..T..',
-      '.TTT.',
-      '.TTT.',
-      'TTTTT',
-      '.TTT.',
-      'TTTTT',
-      'TTTTT',
-      '..W..'
-    ];
-    const TREE_COLORS = { T: '#2b8a3e', W: '#7f5539' };
-    // T 葉子、W 樹幹
-
-
     // ---------- 3. 找出網頁上的元素 ----------
 
     const canvas = document.getElementById('game');
@@ -756,8 +879,8 @@
     let messageTimer = 0;
     // 暫時的提示（例如「魚跑掉了」）還要顯示幾秒
 
-    let scenery = { trees: [], flowers: [], clouds: [], ripples: [] };
-    // 風景：樹、花、雲、水波的位置（一開始隨機產生，之後固定）
+    let currentSceneId = 'lake';
+    // 現在在哪個場景（'lake' 小湖、'stream' 溪邊）
 
     let lastTime = 0;
     // 上一次畫畫面的時間（用來算經過了多久）
@@ -864,131 +987,14 @@
       waterTop = Math.round(gameHeight * 0.38);
       // 水面在 38% 的高度
 
-      makeScenery();
-      // 依新的大小重新擺放風景
       for (let i = 0; i < fishes.length; i++) {
         keepFishInWater(fishes[i]);
         // 確保魚還在水裡（螢幕轉向後水的範圍會變）
       }
     }
 
-    function makeScenery() {
-      // 隨機擺放樹、花、雲、水波（只在畫面大小改變時做一次）
-      scenery.trees = [];
-      for (let x = -2; x < gameWidth; x = x + random(4, 8)) {
-        scenery.trees.push({ x: Math.round(x), y: Math.round(waterTop * 0.62 + random(-2, 1)) });
-        // 在遠方草地上，每隔 4~8 格種一棵樹
-      }
-      scenery.flowers = [];
-      for (let i = 0; i < 14; i++) {
-        scenery.flowers.push({
-          x: Math.round(random(1, gameWidth - 2)),
-          y: Math.round(random(waterTop * 0.78, waterTop - 3)),
-          color: Math.random() < 0.5 ? '#ffffff' : '#ffe066'
-          // 一半白花、一半黃花
-        });
-      }
-      scenery.clouds = [];
-      for (let i = 0; i < 4; i++) {
-        scenery.clouds.push({ x: random(0, gameWidth), y: Math.round(random(3, waterTop * 0.3)), speed: random(0.6, 1.5) });
-        // 4 朵雲，每朵飄的速度不一樣
-      }
-      scenery.ripples = [];
-      for (let i = 0; i < 14; i++) {
-        scenery.ripples.push({ x: random(0, gameWidth), y: Math.round(random(waterTop + 2, gameHeight - 2)), length: Math.round(random(3, 8)) });
-        // 水面上淡淡的波紋
-      }
-    }
-
-
     // ---------- 7. 畫背景 ----------
-
-    function drawBackground() {
-      // 天空：上深下淺的三條藍色帶（點陣風格不用漸層，用一條一條的顏色）
-      rect(0, 0, gameWidth, waterTop, '#4dabf7');
-      rect(0, waterTop * 0.25, gameWidth, waterTop, '#74c0fc');
-      rect(0, waterTop * 0.45, gameWidth, waterTop, '#a5d8ff');
-
-      // 太陽：用方塊拼成的圓
-      drawSun(gameWidth - 12, 6);
-
-      // 雲
-      for (let i = 0; i < scenery.clouds.length; i++) {
-        const cloud = scenery.clouds[i];
-        let x = (cloud.x + totalTime * cloud.speed) % (gameWidth + 20) - 10;
-        // 雲慢慢往右飄，飄出右邊就從左邊回來（% 是「除完的餘數」）
-        x = Math.round(x);
-        // 對齊格子
-        rect(x + 2, cloud.y, 8, 2, '#ffffff');
-        rect(x, cloud.y + 2, 13, 2, '#ffffff');
-        // 兩個白色長方塊疊在一起，就是一朵點陣雲
-      }
-
-      // 山：一格一格算出每一直排的山有多高
-      const mountainBase = Math.round(waterTop * 0.68);
-      // 山腳的位置
-      const peaks = [[gameWidth * 0.13, 12], [gameWidth * 0.45, 16], [gameWidth * 0.8, 13]];
-      // 三座山的 [位置, 高度]（位置用「畫面寬的幾成」，畫面變寬時山也會跟著排好）
-      for (let x = 0; x < gameWidth; x++) {
-        let height = 0;
-        // 這一排山的高度，先設 0
-        for (let p = 0; p < peaks.length; p++) {
-          const h = peaks[p][1] - Math.abs(x - peaks[p][0]) * 0.8;
-          // 離山頂越遠越矮（像三角形）
-          if (h > height) {
-            height = h;
-            // 取最高的那座山
-          }
-        }
-        height = Math.round(height);
-        if (height > 0) {
-          rect(x, mountainBase - height, 1, height, '#4c6ef5');
-          // 山的本體（藍紫色）
-          rect(x, mountainBase - height, 1, Math.min(3, height), '#dbe4ff');
-          // 山頂上 3 格白雪
-        }
-      }
-
-      // 遠方的草地和樹
-      rect(0, mountainBase, gameWidth, waterTop - mountainBase, '#82c91e');
-      // 草地
-      for (let i = 0; i < scenery.trees.length; i++) {
-        drawSprite(ctx, TREE_SPRITE, TREE_COLORS, scenery.trees[i].x, scenery.trees[i].y, unit, false);
-        // 一棵一棵畫樹
-      }
-      rect(0, waterTop * 0.78, gameWidth, waterTop * 0.22, '#94d82d');
-      // 近處比較亮的草地
-      for (let i = 0; i < scenery.flowers.length; i++) {
-        rect(scenery.flowers[i].x, scenery.flowers[i].y, 1, 1, scenery.flowers[i].color);
-        // 小花（一格）
-      }
-      rect(0, waterTop - 2, gameWidth, 2, '#5c940d');
-      // 岸邊深綠色的邊
-
-      // 水：上淺下深的藍色帶
-      rect(0, waterTop, gameWidth, gameHeight - waterTop, '#339af0');
-      rect(0, waterTop + (gameHeight - waterTop) * 0.35, gameWidth, gameHeight, '#228be6');
-      rect(0, waterTop + (gameHeight - waterTop) * 0.7, gameWidth, gameHeight, '#1c7ed6');
-      for (let i = 0; i < scenery.ripples.length; i++) {
-        const ripple = scenery.ripples[i];
-        const x = Math.round(ripple.x + Math.sin(totalTime * 0.8 + i) * 2);
-        // 波紋左右輕輕晃動（sin 會在 -1 到 1 之間來回變化）
-        rect(x, ripple.y, ripple.length, 1, 'rgba(255, 255, 255, 0.25)');
-        // 半透明的白色短線
-      }
-    }
-
-    function drawSun(centerX, centerY) {
-      // 用方塊拼出一個點陣太陽
-      for (let dy = -4; dy <= 4; dy++) {
-        for (let dx = -4; dx <= 4; dx++) {
-          if (dx * dx + dy * dy <= 17) {
-            // 在半徑大約 4 格的圓裡面
-            rect(centerX + dx, centerY + dy, 1, 1, '#ffe066');
-          }
-        }
-      }
-    }
+    // 風景改用 scene-background.js 的 drawLandscape（關卡頁面也用同一個），在遊戲迴圈裡呼叫
 
 
     // ---------- 8. 魚 ----------
@@ -1003,13 +1009,8 @@
       // 身上的字
       const stage = getStage(character);
       // 這個字學到哪個階段（決定魚的大小）
-      let colors = FISH_COLORS[wordIndex(character) % FISH_COLORS.length];
-      // 每個字固定一種顏色（第 1 個字橘色、第 2 個字綠色……輪流），小朋友比較記得住
-      // %（餘數）讓字超過 4 個時，顏色會從頭輪一次
-      if (stage === 3) {
-        colors = GOLD_COLORS;
-        // 已經學會的字：金色
-      }
+      const colors = creatureColors(character, stage);
+      // 每個字固定一種顏色，小朋友比較記得住；學會了是金色
       const fish = {
         x: random(0, gameWidth - 22),
         // 橫的位置（格）
@@ -1023,6 +1024,8 @@
         // 每秒游幾格
         colors: colors,
         // 顏色
+        creature: creatureOf(character),
+        // 是魚（'fish'）還是蝦子（'shrimp'）
         character: character,
         // 身上的字
         stage: stage,
@@ -1078,8 +1081,10 @@
       // 還在學的字
       const mastered = [];
       // 已經學會的字
-      for (let i = 0; i < WORDS.length; i++) {
-        const character = WORDS[i].character;
+      const words = getScene(currentSceneId).words;
+      // 目前場景的字
+      for (let i = 0; i < words.length; i++) {
+        const character = words[i].character;
         let used = false;
         for (let j = 0; j < fishes.length; j++) {
           if (fishes[j].character === character) {
@@ -1105,7 +1110,7 @@
         return pickByPractice(learning);
         // 平常：出一條還在學的字（練習越少的字越容易出現）
       }
-      return WORDS[Math.floor(random(0, WORDS.length))].character;
+      return words[Math.floor(random(0, words.length))].character;
       // 所有字都已經在水裡了：隨便挑一個
     }
 
@@ -1153,6 +1158,18 @@
       return 13 * fish.scale;
     }
 
+    function creatureColors(character, stage) {
+      // 這個字的魚（或蝦子）是什麼顏色：學會了是金色；其他照字在場景裡的順序輪流換顏色
+      if (stage === 3) {
+        return GOLD_COLORS;
+      }
+      if (creatureOf(character) === 'shrimp') {
+        return SHRIMP_COLORS[wordIndex(character) % SHRIMP_COLORS.length];
+      }
+      return FISH_COLORS[wordIndex(character) % FISH_COLORS.length];
+      // %（餘數）讓字比顏色多時，顏色會從頭輪一次
+    }
+
     function keepFishInWater(fish) {
       // 魚的上下位置不要超出水的範圍
       fish.y = Math.min(Math.max(fish.y, waterTop + 4), gameHeight - 2 - fishHeight(fish));
@@ -1162,10 +1179,12 @@
       // 魚嘴巴的位置（格）：往左游時嘴在左邊，往右游時嘴在右邊
       const mouthY = fish.y + 6.5 * fish.scale;
       // 嘴巴在魚身高度的一半
+      const mouthX = CREATURES[fish.creature].mouthX * fish.scale;
+      // 嘴巴離頭那一邊幾格（蝦子的嘴在觸鬚後面一點）
       if (fish.direction === -1) {
-        return { x: fish.x, y: mouthY };
+        return { x: fish.x + mouthX, y: mouthY };
       }
-      return { x: fish.x + fishWidth(fish), y: mouthY };
+      return { x: fish.x + fishWidth(fish) - mouthX, y: mouthY };
     }
 
     function drawFish(fish, wiggle) {
@@ -1175,13 +1194,15 @@
       const y = Math.round(fish.y);
       const scale = fish.scale;
       // 魚的大小
-      drawSprite(ctx, FISH_SPRITE, fish.colors, x / scale, y / scale, unit * scale, fish.direction === 1);
+      const look = CREATURES[fish.creature];
+      // 這是魚還是蝦子：用哪張圖、字寫在哪
+      drawSprite(ctx, look.sprite, fish.colors, x / scale, y / scale, unit * scale, fish.direction === 1);
       // 每一格放大 scale 倍來畫（位置要先除以 scale，因為 drawSprite 是用「放大後的格子」來算位置）
       // 往右游時左右翻轉
-      let textCenterX = x + 10 * scale;
+      let textCenterX = x + look.textX * scale;
       // 肚子中間的位置（頭朝左時）
       if (fish.direction === 1) {
-        textCenterX = x + 12 * scale;
+        textCenterX = x + (22 - look.textX) * scale;
         // 翻轉後肚子的位置
       }
       if (fish.stage === 3) {
@@ -1196,7 +1217,7 @@
       // 左右置中
       ctx.textBaseline = 'middle';
       // 上下置中
-      ctx.fillText(fish.character, textCenterX * unit, (y + 6.8 * scale) * unit);
+      ctx.fillText(fish.character, textCenterX * unit, (y + look.textY * scale) * unit);
       // 寫上國字
     }
 
@@ -1582,7 +1603,8 @@
       // 依照魚的階段，顯示「釣到哪一種魚、要挑戰哪一關」
       caughtCharacterBox.textContent = fish.character;
       // 大大的國字
-      document.getElementById('caughtTitle').textContent = '釣到一條' + STAGE_NAMES[fish.stage] + '！' + (fish.stage === 3 ? '✨' : '🎉');
+      document.getElementById('caughtTitle').textContent = '釣到一' + measureWord(fish.character) + stageName(fish.character, fish.stage) + '！' + (fish.stage === 3 ? '✨' : '🎉');
+      // 例如「釣到一條中魚！」「釣到一隻小蝦！」（measureWord、stageName 在 game-data.js 裡）
       // 例如「釣到一條中魚！🎉」
       let levelText = LEVEL_NAMES[levelForStage(fish.stage)];
       // 例如「第二關：描紅」
@@ -1834,7 +1856,11 @@
       soundButton.classList.remove('hidden');
       updateSoundButton();
       // 音效開關也顯示出來
-      // 顯示左上角、右上角的按鈕
+      mapButton.classList.remove('hidden');
+      // 地圖按鈕
+      mapScreen.classList.add('hidden');
+      currentSceneId = getCurrentScene();
+      // 這個檔案在哪個場景（getCurrentScene 在 game-data.js 裡）
       fishes = [];
       // 換了檔案，每個字的階段不一樣，重新放魚
       for (let i = 0; i < FISH_COUNT; i++) {
@@ -1843,6 +1869,8 @@
       biter = null;
       hookState = 'idle';
       // 魚鉤收回來
+      checkNewUnlock();
+      // 看看有沒有剛解鎖的場景
     }
 
     document.getElementById('guestButton').addEventListener('click', function () {
@@ -1864,7 +1892,7 @@
     // ---------- 13-2. 記錄本 ----------
 
     function showBook() {
-      // 打開記錄本：每個字一張卡片
+      // 打開記錄本：每個場景一段，每個字一張卡片
       const progress = loadProgress();
       // 目前檔案的進度
       document.getElementById('bookTitle').textContent = '📖 ' + getPlayerName(getCurrentSlot()) + '的記錄本';
@@ -1872,28 +1900,40 @@
       const bookList = document.getElementById('bookList');
       bookList.innerHTML = '';
       // 清掉舊的卡片
-      for (let i = 0; i < WORDS.length; i++) {
-        const character = WORDS[i].character;
-        const record = progress[character];
-        // 這個字的紀錄（沒練過是 undefined）
-        const card = document.createElement('div');
-        card.className = 'book-card';
-        if (record) {
-          // 練過的字：畫出現在的魚
-          let colors = FISH_COLORS[i % FISH_COLORS.length];
-          if (record.stage === 3) {
-            colors = GOLD_COLORS;
-            // 學會了：金色
-          }
-          card.appendChild(makeFishCanvas(colors, FISH_SIZES[record.stage], character));
-          addCardText(card, STAGE_NAMES[record.stage], '練習 ' + record.practiceCount + ' 次');
-        } else {
-          // 還沒練過：灰色的影子和問號
-          const shadow = { O: '#adb5bd', B: '#ced4da', L: '#e9ecef', E: '#adb5bd' };
-          card.appendChild(makeFishCanvas(shadow, 1, '？'));
-          addCardText(card, '？？？', '還沒釣到');
+      for (let s = 0; s < SCENES.length; s++) {
+        const scene = SCENES[s];
+        const heading = document.createElement('div');
+        heading.className = 'book-heading';
+        heading.textContent = '🏞️ ' + scene.name + '（學會 ' + countMastered(progress, scene.words) + ' / ' + scene.words.length + '）';
+        bookList.appendChild(heading);
+        // 場景的標題，例如「🏞️ 小湖（學會 3 / 10）」
+        if (!isSceneUnlocked(scene.id)) {
+          const locked = document.createElement('div');
+          locked.className = 'book-locked';
+          const need = unlockProgress(scene.id);
+          locked.textContent = '🔒 ' + SCENES[s - 1].name + '的魚都長成大魚，就會解鎖（' + need.done + ' / ' + need.total + '）';
+          bookList.appendChild(locked);
+          continue;
+          // 還沒解鎖的場景：只顯示要怎麼解鎖，不顯示字
         }
-        bookList.appendChild(card);
+        for (let i = 0; i < scene.words.length; i++) {
+          const character = scene.words[i].character;
+          const record = progress[character];
+          // 這個字的紀錄（沒練過是 undefined）
+          const card = document.createElement('div');
+          card.className = 'book-card';
+          const creature = creatureOf(character);
+          if (record) {
+            // 練過的字：畫出現在的魚（或蝦子）
+            card.appendChild(makeFishCanvas(creatureColors(character, record.stage), FISH_SIZES[record.stage], character, creature));
+            addCardText(card, stageName(character, record.stage), '練習 ' + record.practiceCount + ' 次');
+          } else {
+            // 還沒練過：灰色的影子和問號
+            card.appendChild(makeFishCanvas(SHADOW_COLORS, 1, '？', creature));
+            addCardText(card, '？？？', '還沒釣到');
+          }
+          bookList.appendChild(card);
+        }
       }
       bookScreen.classList.remove('hidden');
       // 打開畫面
@@ -1911,8 +1951,9 @@
       card.appendChild(info);
     }
 
-    function makeFishCanvas(colors, scale, text) {
-      // 做一張小畫布，畫一條魚，肚子上寫字（記錄本用）
+    function makeFishCanvas(colors, scale, text, creature) {
+      // 做一張小畫布，畫一條魚（或蝦子），肚子上寫字（記錄本用）
+      const look = CREATURES[creature];
       const cellSize = 4 * scale;
       // 每一格幾像素（大魚的格子比較大）
       const width = 120;
@@ -1929,17 +1970,135 @@
       const left = (width - 22 * cellSize) / 2;
       const top = (height - 13 * cellSize) / 2;
       // 讓魚在畫布正中間
-      drawSprite(smallContext, FISH_SPRITE, colors, left / cellSize, top / cellSize, cellSize, false);
+      drawSprite(smallContext, look.sprite, colors, left / cellSize, top / cellSize, cellSize, false);
       smallContext.fillStyle = '#212529';
       smallContext.font = 'bold ' + Math.round(cellSize * 6.5) + 'px "BiauKai", "Kaiti TC", "STKaiti", "TW-Kai", "DFKai-SB", "標楷體", serif';
       smallContext.textAlign = 'center';
       smallContext.textBaseline = 'middle';
-      smallContext.fillText(text, left + 10 * cellSize, top + 6.8 * cellSize);
+      smallContext.fillText(text, left + look.textX * cellSize, top + look.textY * cellSize);
       // 在肚子上寫字
       return small;
     }
 
     bookButton.addEventListener('click', showBook);
+
+
+    // ---------- 13-3. 地圖、解鎖新場景 ----------
+
+    const mapButton = document.getElementById('mapButton');
+    // 地圖按鈕
+    const mapScreen = document.getElementById('mapScreen');
+    // 地圖畫面
+    const unlockScreen = document.getElementById('unlockScreen');
+    // 解鎖的慶祝視窗
+    let unlockedSceneId = null;
+    // 剛解鎖的是哪個場景（慶祝視窗按「去看看」時要去那裡）
+
+    function makeSceneCanvas(sceneId, width, height) {
+      // 做一張小畫布，畫一個場景的縮圖（地圖、解鎖視窗用）
+      const ratio = window.devicePixelRatio || 1;
+      const small = document.createElement('canvas');
+      small.style.width = width + 'px';
+      small.style.height = height + 'px';
+      small.width = width * ratio;
+      small.height = height * ratio;
+      const smallContext = small.getContext('2d');
+      smallContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const smallUnit = width / 60;
+      // 縮圖：橫的 60 格
+      const smallHeight = height / smallUnit;
+      drawLandscape(smallContext, smallUnit, 60, smallHeight, Math.round(smallHeight * 0.6), sceneId, 0);
+      // 用跟遊戲一樣的畫法畫風景（水面放在 60% 的地方，多看到一點天空和山）
+      return small;
+    }
+
+    function showMap() {
+      // 打開地圖：每個場景一張卡片
+      const mapList = document.getElementById('mapList');
+      mapList.innerHTML = '';
+      for (let i = 0; i < SCENES.length; i++) {
+        const scene = SCENES[i];
+        const unlocked = isSceneUnlocked(scene.id);
+        const card = document.createElement('button');
+        card.className = 'map-card pixel-button';
+        card.appendChild(makeSceneCanvas(scene.id, 220, 90));
+        card.appendChild(document.createTextNode('🏞️ ' + scene.name));
+        const status = document.createElement('div');
+        status.className = 'map-status';
+        if (!unlocked) {
+          const need = unlockProgress(scene.id);
+          status.textContent = '🔒 ' + SCENES[i - 1].name + '的魚都長成大魚就能來（' + need.done + ' / ' + need.total + '）';
+          card.classList.add('locked');
+          // 還沒解鎖：灰色、按了沒反應
+        } else if (scene.id === currentSceneId) {
+          status.textContent = '📍 你在這裡';
+        } else {
+          status.textContent = '點一下前往';
+        }
+        card.appendChild(status);
+        card.addEventListener('click', function () {
+          if (!unlocked) {
+            return;
+            // 還沒解鎖，不能去
+          }
+          goToScene(scene.id);
+        });
+        mapList.appendChild(card);
+      }
+      mapScreen.classList.remove('hidden');
+    }
+
+    function goToScene(sceneId) {
+      // 換到某個場景
+      setCurrentScene(sceneId);
+      // 存起來，下次打開也在這個場景（setCurrentScene 在 game-data.js 裡）
+      mapScreen.classList.add('hidden');
+      unlockScreen.classList.add('hidden');
+      startGame();
+      // 用新的場景重新開始（風景、魚都會換）
+    }
+
+    function checkNewUnlock() {
+      // 看看有沒有「剛解鎖、還沒慶祝過」的場景，有的話打開慶祝視窗
+      const slot = getCurrentSlot();
+      const data = loadSlot(slot);
+      if (!data.announced) {
+        data.announced = [];
+        // 慶祝過的場景清單
+      }
+      for (let i = 1; i < SCENES.length; i++) {
+        const scene = SCENES[i];
+        if (isSceneUnlocked(scene.id) && data.announced.indexOf(scene.id) === -1) {
+          // 解鎖了、而且還沒慶祝過
+          data.announced.push(scene.id);
+          saveSlot(slot, data);
+          // 記下來，之後不會再跳出來
+          unlockedSceneId = scene.id;
+          document.getElementById('unlockText').textContent = SCENES[i - 1].name + '的魚都長成大魚了！可以去「' + scene.name + '」釣魚囉！';
+          const preview = document.getElementById('unlockPreview');
+          preview.innerHTML = '';
+          preview.appendChild(makeSceneCanvas(scene.id, 240, 100));
+          unlockScreen.classList.remove('hidden');
+          playSound('grow');
+          // 慶祝的聲音
+          return;
+          // 一次只慶祝一個場景
+        }
+      }
+    }
+
+    mapButton.addEventListener('click', showMap);
+    document.getElementById('closeMapButton').addEventListener('click', function () {
+      mapScreen.classList.add('hidden');
+    });
+    document.getElementById('goUnlockedButton').addEventListener('click', function () {
+      goToScene(unlockedSceneId);
+      // 去剛解鎖的場景
+    });
+    document.getElementById('stayButton').addEventListener('click', function () {
+      unlockScreen.classList.add('hidden');
+      // 留在這裡，之後可以從地圖過去
+    });
 
     const soundButton = document.getElementById('soundButton');
     // 音效開關
@@ -2002,7 +2161,8 @@
         // 魚鉤和釣魚的流程
       }
 
-      drawBackground();
+      drawLandscape(ctx, unit, gameWidth, gameHeight, waterTop, currentSceneId, totalTime);
+      // 畫風景（scene-background.js）：小湖或溪邊，雲和水會隨著時間動
       // 1. 先畫背景
       for (let i = 0; i < fishes.length; i++) {
         let wiggle = 0;

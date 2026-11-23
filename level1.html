@@ -42,6 +42,24 @@
       /* 最上面的「第幾題 / 共幾題」 */
     }
 
+    .hint-line {
+      /* 提示句 */
+      font-size: 26px;
+      margin-top: 10px;
+    }
+
+    .blank {
+      /* 提示句裡要填的空格：一個底線方框 */
+      display: inline-block;
+      width: 1.3em;
+      height: 1.1em;
+      margin: 0 4px;
+      vertical-align: -0.15em;
+      /* 往下一點，跟字對齊 */
+      background: rgba(255, 255, 255, 0.7);
+      border-bottom: 4px solid #5c3d2e;
+    }
+
     #pictureCard {
       /* 放圖片的白色卡片：左邊是圖，右邊是直式注音 */
       width: 260px;
@@ -256,6 +274,9 @@
     <!-- 直式注音會放在圖片右邊 -->
   </div>
 
+  <div id="hint" class="hint-line"></div>
+  <!-- 提示句，例如「你是＿？」（很難畫成圖的字，用句子幫孩子猜） -->
+
   <div id="question">這是哪一個字？</div>
   <!-- 題目 -->
 
@@ -279,8 +300,8 @@
 
     // ---------- 1. 題目資料（想加字就照這個格式加一行） ----------
 
-    const QUESTIONS = WORDS;
-    // 題目資料來自 game-data.js 的 WORDS（想加字，請改 game-data.js）
+    const QUESTIONS = getScene(pageSceneId()).words;
+    // 題目資料來自 game-data.js 的 SCENES：用這一頁的字所在的場景（錯誤的選項也從同一個場景挑）
 
     const FISH_CHARACTER = getCharacterFromUrl();
     // 從釣魚畫面過來時，網址會帶著要練習的字（例如 level1.html?char=山）
@@ -382,6 +403,19 @@
     }
 
 
+    // ---------- 4-3. 小工具：提示句 ----------
+
+    function makeHintHTML(hint) {
+      // 把提示句裡的「＿」換成一個底線方框，例如「你是＿？」→「你是 □ ？」
+      if (!hint) {
+        return '';
+        // 沒有提示句就不顯示
+      }
+      return hint.split('＿').join('<span class="blank"></span>');
+      // split 把句子在「＿」的地方切開，join 再用方框接起來
+    }
+
+
     // ---------- 5. 出題 ----------
 
     function showQuestion() {
@@ -402,6 +436,8 @@
       // 顯示圖片（用 innerHTML，因為「大」的圖片裡有 HTML）
       zhuyinBox.innerHTML = makeVerticalZhuyin(item.zhuyin);
       // 把注音（例如「ㄎㄡˇ」）變成直式的 HTML 再放進去
+      document.getElementById('hint').innerHTML = makeHintHTML(item.hint);
+      // 提示句
       // 顯示注音
       messageBox.textContent = '';
       // 清空提示

@@ -1095,6 +1095,8 @@
       // 動畫速度（1 是正常速度）
       delayBetweenStrokes: 400,
       // 每一筆動畫之間停 0.4 秒，比較看得清楚
+      charDataLoader: loadCharacterData,
+      // 用 game-data.js 的 loadCharacterData 下載字的資料（會套用筆順修正，例如「右」）
       onLoadCharDataSuccess: function (data) {
         // 字的資料下載成功時會執行這裡
         characterData = data;

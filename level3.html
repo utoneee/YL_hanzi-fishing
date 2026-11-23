@@ -1314,6 +1314,8 @@
       // 不需要灰色外框
       strokeColor: '#333333',
       // 字是深灰色
+      charDataLoader: loadCharacterData,
+      // 用 game-data.js 的 loadCharacterData 下載字的資料（會套用筆順修正，例如「右」）
       onLoadCharDataSuccess: function (data) {
         characterData = data;
         // 存起來，評分時用

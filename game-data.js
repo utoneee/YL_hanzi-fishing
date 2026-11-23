@@ -1,7 +1,7 @@
 // ==========================================================
 // game-data.js：所有頁面共用的資料和小工具
 // 釣魚（index.html）、第一關、第二關、第三關都會載入這個檔案
-// 想新增練習的字，只要改這個檔案的 WORDS 就好
+// 想新增練習的字，只要改這個檔案的 SCENES 就好
 // ==========================================================
 
 
@@ -29,22 +29,61 @@ const WHITE_PAINT_PICTURE =
 // width="1.25em" height="1em"：圖的大小跟著字的大小變（em = 一個字的大小）
 
 
-const WORDS = [
-  { character: '山', picture: '⛰️', zhuyin: 'ㄕㄢ' },
-  { character: '口', picture: '👄', zhuyin: 'ㄎㄡˇ' },
-  { character: '人', picture: '🧍', zhuyin: 'ㄖㄣˊ' },
-  { character: '日', picture: '☀️', zhuyin: 'ㄖˋ' },
-  { character: '大', picture: '<span style="font-size: 40%">🐭</span>🐘', zhuyin: 'ㄉㄚˋ' },
-  { character: '拍', picture: '👏', zhuyin: 'ㄆㄞ' },
-  { character: '上', picture: '⬆️', zhuyin: 'ㄕㄤˋ' },
-  { character: '下', picture: '⬇️', zhuyin: 'ㄒㄧㄚˋ' },
-  { character: '手', picture: '✋', zhuyin: 'ㄕㄡˇ' },
-  { character: '白', picture: WHITE_PAINT_PICTURE, zhuyin: 'ㄅㄞˊ' }
+// 「白」的顏料圖目前沒有用到，留著之後可以再用
+
+const SCENES = [
+  {
+    id: 'lake',
+    name: '小湖',
+    words: [
+      { character: '拍', picture: '👏', zhuyin: 'ㄆㄞ', hint: '＿手' },
+      { character: '手', picture: '✋', zhuyin: 'ㄕㄡˇ', hint: '拍＿' },
+      { character: '左', picture: '⬅️', zhuyin: 'ㄗㄨㄛˇ', hint: '＿邊' },
+      { character: '右', picture: '➡️', zhuyin: 'ㄧㄡˋ', hint: '＿邊' },
+      { character: '你', picture: '👉🧒', zhuyin: 'ㄋㄧˇ', hint: '＿好' },
+      { character: '他', picture: '👦', zhuyin: 'ㄊㄚ', hint: '＿是哥哥\u{E01E1}' },
+      { character: '也', picture: '🙋🙋', zhuyin: 'ㄧㄝˇ', hint: '我＿要' },
+      { character: '上', picture: '⬆️', zhuyin: 'ㄕㄤˋ', hint: '往＿' },
+      { character: '下', picture: '⬇️', zhuyin: 'ㄒㄧㄚˋ', hint: '往＿' },
+      { character: '中', picture: '🎯', zhuyin: 'ㄓㄨㄥ', hint: '＿間' }
+    ]
+  },
+  {
+    id: 'stream',
+    name: '溪邊',
+    words: [
+      { character: '這', picture: '👇📕', zhuyin: 'ㄓㄜˋ', hint: '＿是書', creature: 'fish' },
+      { character: '是', picture: '✅', zhuyin: 'ㄕˋ', hint: '這＿我的', creature: 'shrimp' },
+      { character: '誰', picture: '🤔', zhuyin: 'ㄕㄟˊ', hint: '你是＿？', creature: 'fish' },
+      { character: '的', picture: '🎒', zhuyin: '˙ㄉㄜ', hint: '我＿書包', creature: 'shrimp' },
+      { character: '我', picture: '🙋', zhuyin: 'ㄨㄛˇ', hint: '＿是學生', creature: 'fish' },
+      { character: '分', picture: '🍰', zhuyin: 'ㄈㄣ', hint: '＿蛋糕', creature: 'shrimp' },
+      { character: '好', picture: '👍', zhuyin: 'ㄏㄠˇ', hint: '你＿', creature: 'fish' },
+      { character: '了', picture: '🍽️', zhuyin: '˙ㄌㄜ', hint: '吃飽＿', creature: 'shrimp' },
+      { character: '啊', picture: '😲', zhuyin: '˙ㄚ', hint: '好大＿！', creature: 'fish' },
+      { character: '多', picture: '🍎🍎🍎', zhuyin: 'ㄉㄨㄛ', hint: '好＿蘋果', creature: 'shrimp' }
+    ]
+  }
 ];
-// 想加新字：照上面的格式多加一行（記得上一行最後要有逗號）
-// 「上」「下」用箭頭，不用手指的圖，才不會跟「手」搞混
-// 「白」沒有適合的 emoji，所以用上面自己畫的「白色顏料」圖
-// character：字；picture：第一關的圖（emoji，可以寫 HTML）；zhuyin：注音
+// 遊戲裡的場景，照順序解鎖：小湖 → 溪邊（之後可以再加海邊）
+// 每個字的資料：
+//   character：字
+//   picture：第一關的圖（emoji，也可以寫 HTML 或 SVG）
+//   zhuyin：注音
+//   hint：第一關的提示句，「＿」是要選的字（很多字很難畫成圖，例如「你、的、了」，用句子幫孩子猜）
+//   creature：（可以不寫）'shrimp' 是蝦子，沒寫就是魚
+// 想加新字：照格式多加一行（記得上一行最後要有逗號）
+
+const WORDS = [];
+// 所有場景的字放在一起（查字的資料時用）
+for (let s = 0; s < SCENES.length; s++) {
+  for (let w = 0; w < SCENES[s].words.length; w++) {
+    const word = SCENES[s].words[w];
+    word.scene = SCENES[s].id;
+    // 記下這個字屬於哪個場景
+    WORDS.push(word);
+  }
+}
 
 
 // ---------- 2. 魚的階段 ----------
@@ -55,7 +94,13 @@ const WORDS = [
 //   階段 3：金色魚 → 已經學會，釣到後用第三關（抄寫）複習
 
 const STAGE_NAMES = ['小魚', '中魚', '大魚', '金色的魚'];
-// 每個階段的名字
+// 魚每個階段的名字
+
+const SHRIMP_STAGE_NAMES = ['小蝦', '中蝦', '大蝦', '金色的蝦'];
+// 蝦子每個階段的名字
+
+const UNLOCK_STAGE = 2;
+// 前一個場景的字都長到這個階段（2 = 大魚）以上，就解鎖下一個場景
 
 const LEVEL_NAMES = ['', '第一關：看圖選字', '第二關：描紅', '第三關：抄寫'];
 // 每一關的名字（第 0 個空著，這樣 LEVEL_NAMES[1] 就是第一關）
@@ -162,11 +207,14 @@ function saveProgress(progress) {
   saveSlot(slot, data);
 }
 
-function countMastered(progress) {
-  // 數一數學會了幾個字（金色的魚有幾條）
+function countMastered(progress, words) {
+  // 數一數 words 裡學會了幾個字（金色的魚有幾條）；沒給 words 就數全部的字
+  if (!words) {
+    words = WORDS;
+  }
   let count = 0;
-  for (let i = 0; i < WORDS.length; i++) {
-    const record = progress[WORDS[i].character];
+  for (let i = 0; i < words.length; i++) {
+    const record = progress[words[i].character];
     if (record && record.stage === 3) {
       count = count + 1;
     }
@@ -246,7 +294,7 @@ function recordAndDescribe(character, level, stars) {
 function growMessage(character, result) {
   // 依照結果，做出一句給小朋友看的話
   if (result.newStage > result.oldStage) {
-    return '🎉「' + character + '」長\u{E01E1}大了！<br>變成' + STAGE_NAMES[result.newStage];
+    return '🎉「' + character + '」長\u{E01E1}大了！<br>變成' + stageName(character, result.newStage);
     // <br> 讓「變成大魚」換到下一行，比較好讀
   }
   if (result.oldStage === 3) {
@@ -257,21 +305,176 @@ function growMessage(character, result) {
 }
 
 
-// ---------- 4. 其他小工具 ----------
+// ---------- 4. 場景 ----------
+
+function getScene(sceneId) {
+  // 用場景的 id（例如 'stream'）找出場景的資料（找不到就回傳第一個場景）
+  for (let i = 0; i < SCENES.length; i++) {
+    if (SCENES[i].id === sceneId) {
+      return SCENES[i];
+    }
+  }
+  return SCENES[0];
+}
+
+function sceneIndex(sceneId) {
+  // 場景是第幾個（小湖 0、溪邊 1）
+  for (let i = 0; i < SCENES.length; i++) {
+    if (SCENES[i].id === sceneId) {
+      return i;
+    }
+  }
+  return 0;
+}
+
+function unlockProgress(sceneId) {
+  // 要解鎖這個場景，前一個場景已經有幾個字長到大魚以上
+  // 回傳 { done: 幾個字長大了, total: 總共幾個字 }
+  const index = sceneIndex(sceneId);
+  if (index === 0) {
+    return { done: 0, total: 0 };
+    // 第一個場景不用解鎖
+  }
+  const previousWords = SCENES[index - 1].words;
+  let done = 0;
+  for (let i = 0; i < previousWords.length; i++) {
+    if (getStage(previousWords[i].character) >= UNLOCK_STAGE) {
+      done = done + 1;
+    }
+  }
+  return { done: done, total: previousWords.length };
+}
+
+function isSceneUnlocked(sceneId) {
+  // 這個場景解鎖了沒：第一個場景一開始就有；其他場景要前一個場景的字都長到大魚以上
+  const index = sceneIndex(sceneId);
+  if (index === 0) {
+    return true;
+  }
+  const progress = unlockProgress(sceneId);
+  return progress.done === progress.total && isSceneUnlocked(SCENES[index - 1].id);
+  // 前一個場景本身也要是解鎖的（一關一關往下）
+}
+
+function getCurrentScene() {
+  // 目前檔案在哪個場景（沒選過、或還沒解鎖的話，回到小湖）
+  const sceneId = loadSlot(getCurrentSlot()).scene;
+  if (sceneId && isSceneUnlocked(sceneId)) {
+    return sceneId;
+  }
+  return SCENES[0].id;
+}
+
+function setCurrentScene(sceneId) {
+  // 記住目前檔案在哪個場景
+  const slot = getCurrentSlot();
+  const data = loadSlot(slot);
+  data.scene = sceneId;
+  saveSlot(slot, data);
+}
+
+function pageSceneId() {
+  // 這一頁要用哪個場景的背景：從釣魚過來的關卡，用那個字的場景；其他情況用目前的場景
+  const character = getCharacterFromUrl();
+  if (character !== null && getWord(character) !== null) {
+    return getWord(character).scene;
+  }
+  return getCurrentScene();
+}
+
+
+// ---------- 5. 魚和蝦子 ----------
+
+function creatureOf(character) {
+  // 這個字是魚（'fish'）還是蝦子（'shrimp'）
+  const word = getWord(character);
+  if (word !== null && word.creature === 'shrimp') {
+    return 'shrimp';
+  }
+  return 'fish';
+}
+
+function stageName(character, stage) {
+  // 這個字在某個階段叫什麼，例如「中魚」或「中蝦」
+  if (creatureOf(character) === 'shrimp') {
+    return SHRIMP_STAGE_NAMES[stage];
+  }
+  return STAGE_NAMES[stage];
+}
+
+function measureWord(character) {
+  // 量詞：一「條」魚、一「隻」蝦
+  if (creatureOf(character) === 'shrimp') {
+    return '隻';
+  }
+  return '條';
+}
+
+
+// ---------- 6. 筆順修正 ----------
+// Hanzi Writer 的筆順資料來自中國大陸的開源資料，少數字的筆順跟教育部標準不一樣
+// 在這裡寫下正確的順序，遊戲會自動調整（筆順動畫、第三關的筆順判斷都會照這個順序）
+// 數字是「資料裡的第幾筆」（從 0 開始算），照教育部的順序排
+
+const STROKE_ORDER_FIXES = {
+  '右': [1, 0, 2, 3, 4]
+  // 右：教育部是「先撇、後橫」，資料裡是先橫，所以把第 0 筆和第 1 筆對調
+};
+
+function fixStrokeOrder(character, data) {
+  // 如果這個字需要修正，回傳筆順調整好的新資料；不需要就原樣回傳
+  const order = STROKE_ORDER_FIXES[character];
+  if (!order) {
+    return data;
+  }
+  const fixed = { strokes: [], medians: [] };
+  for (let i = 0; i < order.length; i++) {
+    fixed.strokes.push(data.strokes[order[i]]);
+    fixed.medians.push(data.medians[order[i]]);
+    // 照正確的順序，把每一筆的形狀和中心線重新排好
+  }
+  return fixed;
+}
+
+function loadCharacterData(character, onLoad, onError) {
+  // 給 Hanzi Writer 用的「讀取字的資料」：從網路下載，再套用筆順修正
+  fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(character) + '.json')
+    .then(function (response) {
+      return response.json();
+      // 把下載到的文字變成資料
+    })
+    .then(function (data) {
+      onLoad(fixStrokeOrder(character, data));
+      // 修正完交給 Hanzi Writer
+    })
+    .catch(function (error) {
+      onError(error);
+      // 下載失敗
+    });
+}
+
+
+// ---------- 7. 其他小工具 ----------
 
 function wordCharacters() {
-  // 把字表裡所有的字排成一個清單，例如 ['山', '口', '人', '日', '大']
+  // 目前場景裡所有的字排成一個清單，例如 ['拍', '手', '左', ...]
   const list = [];
-  for (let i = 0; i < WORDS.length; i++) {
-    list.push(WORDS[i].character);
+  const words = getScene(getCurrentScene()).words;
+  for (let i = 0; i < words.length; i++) {
+    list.push(words[i].character);
   }
   return list;
 }
 
 function wordIndex(character) {
-  // 某個字在字表裡是第幾個（找不到回傳 0）
-  for (let i = 0; i < WORDS.length; i++) {
-    if (WORDS[i].character === character) {
+  // 某個字在它的場景裡是第幾個（找不到回傳 0）；用來決定魚的顏色
+  const word = getWord(character);
+  if (word === null) {
+    return 0;
+  }
+  const words = getScene(word.scene).words;
+  for (let i = 0; i < words.length; i++) {
+    if (words[i].character === character) {
       return i;
     }
   }
@@ -356,14 +559,14 @@ function getPlayerName(slot) {
 }
 
 
-// ---------- 5. 注音字型的破音字 ----------
+// ---------- 8. 注音字型的破音字 ----------
 // 注音字型會自動幫每個字加上注音，但有些字有好幾種讀音（破音字），字型不一定猜得對
 // 在字的後面加上一個看不見的記號 \u{E01E1}，就是告訴字型「用這個字的第 2 種讀音」
-// 這個遊戲裡用到的有：長\u{E01E1}大（ㄓㄤˇ）、重\u{E01E1}寫（ㄔㄨㄥˊ）、格子\u{E01E1}（˙ㄗ）、哎呀\u{E01E1}（˙ㄧㄚ）
+// 這個遊戲裡用到的有：長\u{E01E1}大（ㄓㄤˇ）、重\u{E01E1}寫（ㄔㄨㄥˊ）、格子\u{E01E1}（˙ㄗ）、哎呀\u{E01E1}（˙ㄧㄚ）、哥哥\u{E01E1}（第二個哥念 ˙ㄍㄜ）
 // 在 HTML 裡要寫成 &#xE01E1;
 
 
-// ---------- 6. 星星動畫 ----------
+// ---------- 9. 星星動畫 ----------
 
 function starSVG(filled) {
   // 畫一顆星星的圖（filled 是 true：金色的星星；false：灰色的空框）
