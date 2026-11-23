@@ -23,6 +23,7 @@
 - `game-data.js`：共用的字表（分場景）、存檔、筆順修正。**新增練習的字請改這裡的 `SCENES`**
 - `game-sound.js`：8-bit 音效（用瀏覽器即時產生，不用音效檔）
 - `game-style.css`：共用樣式。說明文字用 Google Fonts 的「注音粉圓」（Bpmf Huninn），每個字旁邊有注音
+- `stroke-data-tw.js`：教育部標準筆順的字形資料（Hanzi Writer 的資料筆畫數不同的字，例如「這」11 畫），來自 [g0v zh-stroke-data](https://github.com/g0v/zh-stroke-data)
 - `scene-background.js`：點陣風景（小湖、溪邊），釣魚畫面和關卡頁面共用
 - `TODO.md`：待辦清單
 

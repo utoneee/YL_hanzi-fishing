@@ -412,8 +412,10 @@ function measureWord(character) {
 
 
 // ---------- 6. 筆順修正 ----------
-// Hanzi Writer 的筆順資料來自中國大陸的開源資料，少數字的筆順跟教育部標準不一樣
-// 在這裡寫下正確的順序，遊戲會自動調整（筆順動畫、第三關的筆順判斷都會照這個順序）
+// Hanzi Writer 的筆順資料來自中國大陸的開源資料，少數字的筆順跟教育部標準不一樣，有兩種修正方法：
+//   (1) 筆畫一樣、只是順序不同：在下面的 STROKE_ORDER_FIXES 寫下正確的順序（例如「右」）
+//   (2) 筆畫數不同：在 stroke-data-tw.js 放入教育部標準的字形資料（例如「這」11 畫）
+// 筆順動畫、第三關的筆順判斷都會照修正後的順序
 // 數字是「資料裡的第幾筆」（從 0 開始算），照教育部的順序排
 
 const STROKE_ORDER_FIXES = {
@@ -436,8 +438,24 @@ function fixStrokeOrder(character, data) {
   return fixed;
 }
 
+function getOverrideData(character) {
+  // 這個字有沒有教育部標準的字形資料（在 stroke-data-tw.js 裡）？有就回傳，沒有回傳 null
+  if (typeof CHARACTER_DATA_OVERRIDES !== 'undefined' && CHARACTER_DATA_OVERRIDES[character]) {
+    // typeof ... !== 'undefined'：先確認這一頁有載入 stroke-data-tw.js
+    return CHARACTER_DATA_OVERRIDES[character];
+  }
+  return null;
+}
+
 function loadCharacterData(character, onLoad, onError) {
-  // 給 Hanzi Writer 用的「讀取字的資料」：從網路下載，再套用筆順修正
+  // 給 Hanzi Writer 用的「讀取字的資料」
+  const override = getOverrideData(character);
+  if (override !== null) {
+    onLoad(override);
+    return;
+    // 有教育部標準的字形（例如「這」11 畫），直接用，不用下載
+  }
+  // 沒有的話：從網路下載 Hanzi Writer 的資料，再套用筆順修正
   fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(character) + '.json')
     .then(function (response) {
       return response.json();
