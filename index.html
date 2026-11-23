@@ -535,6 +535,12 @@
       background: #339af0;
     }
 
+    .practice-note {
+      /* 「這裡是複習」的小提示 */
+      margin: 12px 0 0 0;
+      line-height: 1.6;
+    }
+
     .practice-button.locked {
       /* 還不能選的難度：灰色 */
       background: #ced4da;
@@ -650,6 +656,7 @@
       <!-- 例如「現在是：中魚」 -->
       <div id="practiceList"></div>
       <!-- 三種難度的按鈕，由 JavaScript 放進來 -->
+      <div class="book-tip practice-note">這裡是複習，魚不會長大<br>想讓魚長大，要去釣魚喔！</div>
       <button id="practiceBackButton" class="guest-button">← 回記錄本</button>
     </div>
   </div>

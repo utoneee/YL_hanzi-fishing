@@ -586,6 +586,10 @@
           // 過關：加上「長大了！」之類的話
         } else {
           detail = detail + '<br>下次釣到再挑戰吧！';
+          if (cameFromBook()) {
+            detail = '答案是「' + item.character + '」<br>再練習一次吧！';
+            // 從記錄本來的複習
+          }
           // 沒過關：魚不會長大，下次釣到這條魚會再出這一題
         }
         nextButton.textContent = '回去釣魚 🎣';

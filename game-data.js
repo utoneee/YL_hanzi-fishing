@@ -276,8 +276,8 @@ function recordResult(character, level, stars) {
   record.practiceCount = record.practiceCount + 1;
   // 練習次數 +1（之後記錄本會用到）
 
-  if (level === levelForStage(oldStage) && stars >= STARS_TO_PASS[level] && oldStage < 3) {
-    // 條件：(1) 玩的是這條魚該玩的那一關 (2) 星星夠 (3) 還不是金色的魚
+  if (level === levelForStage(oldStage) && stars >= STARS_TO_PASS[level] && oldStage < 3 && !cameFromBook()) {
+    // 條件：(1) 玩的是這條魚該玩的那一關 (2) 星星夠 (3) 還不是金色的魚 (4) 不是從記錄本來的（記錄本只能複習）
     record.stage = oldStage + 1;
     // 魚長大一級
     justGrew = true;
@@ -297,6 +297,13 @@ let grewThisVisit = false;
 function recordAndDescribe(character, level, stars) {
   // 記錄結果，並回傳一句給小朋友看的話（每一關按下「確定」或答對時呼叫）
   const result = recordResult(character, level, stars);
+  if (cameFromBook()) {
+    // 從記錄本來的複習：魚不會長大，只告訴孩子複習得怎麼樣
+    if (stars >= STARS_TO_PASS[level]) {
+      return '✨ 複習完成！';
+    }
+    return '再練習一次吧！';
+  }
   if (result.newStage > result.oldStage) {
     grewThisVisit = true;
     // 記住：這次已經長大了
@@ -309,6 +316,10 @@ function recordAndDescribe(character, level, stars) {
 
 function growMessage(character, result) {
   // 依照結果，做出一句給小朋友看的話
+  if (cameFromBook()) {
+    return '✨ 複習完成！';
+    // 從記錄本來的複習：魚不會長大
+  }
   if (result.newStage > result.oldStage) {
     return '🎉「' + character + '」長\u{E01E1}大了！<br>變成' + stageName(character, result.newStage);
     // <br> 讓「變成大魚」換到下一行，比較好讀
