@@ -92,6 +92,8 @@
       /* 貼著底部對齊（大象和老鼠才會站在同一條地平線上） */
       justify-content: center;
       /* 左右置中 */
+      white-space: nowrap;
+      /* 好幾個 emoji 的圖（例如 🙋🙋）不要換行；太寬的話，程式會自動把圖縮小 */
     }
 
     #zhuyin {
@@ -403,7 +405,25 @@
     }
 
 
-    // ---------- 4-3. 小工具：提示句 ----------
+    // ---------- 4-3. 小工具：圖太寬時自動縮小 ----------
+
+    function fitPicture() {
+      // 好幾個 emoji 的圖（例如 🙋🙋、🍎🍎🍎）可能比卡片還寬，就把字（emoji）的大小一點一點縮小
+      const card = document.getElementById('pictureCard');
+      const maxWidth = card.clientWidth - zhuyinBox.offsetWidth - 30;
+      // 圖最寬可以多寬：卡片的寬度，扣掉注音和間距
+      let size = 96;
+      // 先用原本的大小（96px）
+      pictureBox.style.fontSize = size + 'px';
+      while (pictureBox.scrollWidth > maxWidth && size > 30) {
+        // scrollWidth 是圖實際需要的寬度；太寬就縮小 4px 再量一次（最小 30px）
+        size = size - 4;
+        pictureBox.style.fontSize = size + 'px';
+      }
+    }
+
+
+    // ---------- 4-4. 小工具：提示句 ----------
 
     function makeHintHTML(hint) {
       // 把提示句裡的「＿」換成一個底線方框，例如「你是＿？」→「你是 □ ？」
@@ -436,6 +456,8 @@
       // 顯示圖片（用 innerHTML，因為「大」的圖片裡有 HTML）
       zhuyinBox.innerHTML = makeVerticalZhuyin(item.zhuyin);
       // 把注音（例如「ㄎㄡˇ」）變成直式的 HTML 再放進去
+      fitPicture();
+      // 圖太寬的話自動縮小，才不會跑出卡片
       document.getElementById('hint').innerHTML = makeHintHTML(item.hint);
       // 提示句
       // 顯示注音
