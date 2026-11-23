@@ -34,13 +34,16 @@ const WHITE_PAINT_PICTURE =
 const THIRD_PERSON_PICTURE =
   '<span style="font-size: 75%">🧒👧</span>' +
   // 左邊：站在一起的兩個人（你和我），小一點
-  '<svg viewBox="0 0 44 24" width="0.55em" height="0.3em" style="margin: 0 0.06em 0.35em 0.06em" aria-hidden="true">' +
-    '<path d="M3 12 H34" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M26 4 L39 12 L26 20" fill="none" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '</svg>' +
-  // 中間：咖啡色的箭頭（不用 ➡️ emoji，因為「右」的圖就是 ➡️，會搞混）
-  '👦';
-  // 右邊：箭頭指著的另一個人
+  '<span style="display: inline-flex; flex-direction: column; align-items: center; margin-left: 0.3em">' +
+    // 右邊：一個人，頭上有箭頭（inline-flex 加 column：箭頭和人由上往下排）
+    '<svg viewBox="0 0 30 40" width="0.5em" height="0.65em" aria-hidden="true">' +
+      '<path d="M15 4 V30" stroke="#5c3d2e" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M4 21 L15 34 L26 21" fill="none" stroke="#5c3d2e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>' +
+    // 從上面往下指的咖啡色箭頭（不用 ➡️ emoji，因為「右」的圖就是 ➡️，會搞混）
+    '👦' +
+    // 箭頭指著的另一個人
+  '</span>';
 // 「他」的圖：你和我（兩個人）指著另一個人 → 「他」是你、我以外的第三個人
 
 

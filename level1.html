@@ -415,8 +415,10 @@
       let size = 96;
       // 先用原本的大小（96px）
       pictureBox.style.fontSize = size + 'px';
-      while (pictureBox.scrollWidth > maxWidth && size > 30) {
-        // scrollWidth 是圖實際需要的寬度；太寬就縮小 4px 再量一次（最小 30px）
+      const maxHeight = pictureBox.clientHeight;
+      // 圖最高可以多高（例如「他」的圖，頭上有箭頭，比較高）
+      while ((pictureBox.scrollWidth > maxWidth || pictureBox.scrollHeight > maxHeight) && size > 30) {
+        // scrollWidth、scrollHeight 是圖實際需要的寬度、高度；太寬或太高就縮小 4px 再量一次（最小 30px）
         size = size - 4;
         pictureBox.style.fontSize = size + 'px';
       }
