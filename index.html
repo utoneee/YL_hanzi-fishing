@@ -449,14 +449,37 @@
     }
 
     .book-heading {
-      /* 記錄本裡每個場景的標題 */
+      /* 記錄本裡每個場景的標題：一條可以點的長按鈕，點了展開或收起 */
       grid-column: 1 / -1;
       /* 佔滿一整排（兩欄） */
+      display: flex;
+      justify-content: space-between;
+      /* 左邊場景名字、右邊 ▼ ▶ */
+      align-items: center;
+      width: 100%;
+      padding: 8px 12px;
       text-align: left;
       font-size: 18px;
       font-weight: bold;
-      color: #5c3d2e;
-      margin-top: 6px;
+      color: #fff9db;
+      /* 米黃色的字 */
+      background: #9c6644;
+      /* 木頭色，跟關卡的招牌一樣 */
+    }
+
+    .book-section {
+      /* 一個場景的字卡區（可以收起來） */
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      /* 兩欄 */
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .book-section.collapsed {
+      display: none;
+      /* 收起來：整區藏起來 */
     }
 
     .book-locked {
@@ -1969,17 +1992,50 @@
       // 清掉舊的卡片
       for (let s = 0; s < SCENES.length; s++) {
         const scene = SCENES[s];
-        const heading = document.createElement('div');
-        heading.className = 'book-heading';
-        heading.textContent = '🏞️ ' + scene.name + '（學會 ' + countMastered(progress, scene.words) + ' / ' + scene.words.length + '）';
+        const unlocked = isSceneUnlocked(scene.id);
+        if (openSections[scene.id] === undefined) {
+          openSections[scene.id] = (scene.id === currentSceneId);
+          // 第一次打開記錄本：只展開目前所在的場景，其他收起來
+        }
+        const heading = document.createElement('button');
+        heading.className = 'book-heading pixel-button';
+        const label = document.createElement('span');
+        label.textContent = (unlocked ? '🏞️ ' : '🔒 ') + scene.name + '（學會 ' + countMastered(progress, scene.words) + ' / ' + scene.words.length + '）';
+        // 場景的標題，例如「🏞️ 小湖（學會 3 / 10）」；還沒解鎖的場景前面是 🔒
+        const arrow = document.createElement('span');
+        // 右邊的箭頭：▼ 展開中、▶ 收起來了
+        heading.appendChild(label);
+        heading.appendChild(arrow);
         bookList.appendChild(heading);
-        // 場景的標題，例如「🏞️ 小湖（學會 3 / 10）」
-        if (!isSceneUnlocked(scene.id)) {
+
+        const section = document.createElement('div');
+        section.className = 'book-section';
+        // 這個場景的字卡都放在 section 裡，收起來時整區藏起來
+        bookList.appendChild(section);
+
+        function updateOpen() {
+          // 依照 openSections 顯示或藏起這一區，並換箭頭
+          if (openSections[scene.id]) {
+            section.classList.remove('collapsed');
+            arrow.textContent = '▼';
+          } else {
+            section.classList.add('collapsed');
+            arrow.textContent = '▶';
+          }
+        }
+        updateOpen();
+        heading.addEventListener('click', function () {
+          openSections[scene.id] = !openSections[scene.id];
+          // 點標題：展開的收起來、收起來的展開（! 是「相反」）
+          updateOpen();
+        });
+
+        if (!unlocked) {
           const locked = document.createElement('div');
           locked.className = 'book-locked';
           const need = unlockProgress(scene.id);
           locked.textContent = '🔒 ' + SCENES[s - 1].name + '的魚都長成大魚，就會解鎖（' + need.done + ' / ' + need.total + '）';
-          bookList.appendChild(locked);
+          section.appendChild(locked);
           continue;
           // 還沒解鎖的場景：只顯示要怎麼解鎖，不顯示字
         }
@@ -2004,12 +2060,15 @@
             card.appendChild(makeFishCanvas(SHADOW_COLORS, 1, '？', creature));
             addCardText(card, '？？？', '還沒釣到');
           }
-          bookList.appendChild(card);
+          section.appendChild(card);
         }
       }
       bookScreen.classList.remove('hidden');
       // 打開畫面
     }
+
+    const openSections = {};
+    // 記錄本裡每個場景是展開（true）還是收起來（false）；沒記錄的話，第一次打開時決定
 
     function showPractice(character) {
       // 打開「再練習一次」的視窗：可以選的難度跟著這個字現在的階段
