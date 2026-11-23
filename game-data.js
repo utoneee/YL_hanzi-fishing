@@ -32,8 +32,8 @@ const WHITE_PAINT_PICTURE =
 // 「白」的顏料圖目前沒有用到，留著之後可以再用
 
 const THIRD_PERSON_PICTURE =
-  '<span style="font-size: 75%">🧒👧</span>' +
-  // 左邊：站在一起的兩個人（你和我），小一點
+  '🧒👧' +
+  // 左邊：站在一起的兩個人（你和我），三個人都一樣大
   '<span style="display: inline-flex; flex-direction: column; align-items: center; margin-left: 0.3em">' +
     // 右邊：一個人，頭上有箭頭（inline-flex 加 column：箭頭和人由上往下排）
     '<svg viewBox="0 0 30 40" width="0.5em" height="0.65em" aria-hidden="true">' +
