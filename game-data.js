@@ -31,6 +31,19 @@ const WHITE_PAINT_PICTURE =
 
 // 「白」的顏料圖目前沒有用到，留著之後可以再用
 
+const THIRD_PERSON_PICTURE =
+  '<span style="font-size: 75%">🧒👧</span>' +
+  // 左邊：站在一起的兩個人（你和我），小一點
+  '<svg viewBox="0 0 44 24" width="0.55em" height="0.3em" style="margin: 0 0.06em 0.35em 0.06em" aria-hidden="true">' +
+    '<path d="M3 12 H34" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M26 4 L39 12 L26 20" fill="none" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '</svg>' +
+  // 中間：咖啡色的箭頭（不用 ➡️ emoji，因為「右」的圖就是 ➡️，會搞混）
+  '👦';
+  // 右邊：箭頭指著的另一個人
+// 「他」的圖：你和我（兩個人）指著另一個人 → 「他」是你、我以外的第三個人
+
+
 const SCENES = [
   {
     id: 'lake',
@@ -41,7 +54,7 @@ const SCENES = [
       { character: '左', picture: '⬅️', zhuyin: 'ㄗㄨㄛˇ', hint: '＿邊' },
       { character: '右', picture: '➡️', zhuyin: 'ㄧㄡˋ', hint: '＿邊' },
       { character: '你', picture: '👉🧒', zhuyin: 'ㄋㄧˇ', hint: '＿好' },
-      { character: '他', picture: '👦', zhuyin: 'ㄊㄚ', hint: '＿是哥哥\u{E01E1}' },
+      { character: '他', picture: THIRD_PERSON_PICTURE, zhuyin: 'ㄊㄚ', hint: '＿是哥哥\u{E01E1}' },
       { character: '也', picture: '🙋🙋', zhuyin: 'ㄧㄝˇ', hint: '我＿要' },
       { character: '上', picture: '⬆️', zhuyin: 'ㄕㄤˋ', hint: '往＿' },
       { character: '下', picture: '⬇️', zhuyin: 'ㄒㄧㄚˋ', hint: '往＿' },
