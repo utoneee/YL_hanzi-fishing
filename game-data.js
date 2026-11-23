@@ -374,6 +374,10 @@ function unlockProgress(sceneId) {
 
 function isSceneUnlocked(sceneId) {
   // 這個場景解鎖了沒：第一個場景一開始就有；其他場景要前一個場景的字都長到大魚以上
+  if (loadSlot(getCurrentSlot()).testMode) {
+    return true;
+    // 測試模式（網址後面加 #test-stream）：所有場景都當作已解鎖
+  }
   const index = sceneIndex(sceneId);
   if (index === 0) {
     return true;

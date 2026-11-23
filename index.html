@@ -2319,7 +2319,15 @@
     }
     createPickButtons();
     // 做出選角色按鈕
-    if (isReturningFromLevel() && loadPlayer() >= 0) {
+    const testScene = window.location.hash.replace('#test-', '');
+    // 測試模式：網址後面加上 #test-場景代號（例如 #test-stream），直接進到那個場景
+    if (window.location.hash.indexOf('#test-') === 0 && getScene(testScene).id === testScene) {
+      saveSlot('guest', { player: 0, name: '測試', progress: {}, scene: testScene, testMode: true, announced: [testScene] });
+      // 用「訪客」檔案來測試（不會動到玩家一、玩家二），名字叫「測試」，所有場景都解鎖
+      setCurrentSlot('guest');
+      startGame();
+      showMessage('測試模式：' + getScene(testScene).name);
+    } else if (isReturningFromLevel() && loadPlayer() >= 0) {
       startGame();
       // 從關卡回來：用同一個檔案繼續玩（isReturningFromLevel 在 game-data.js 裡）
       if (readStorage(OPEN_BOOK_KEY) === '1') {
