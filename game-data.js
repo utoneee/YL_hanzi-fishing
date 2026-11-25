@@ -7,86 +7,46 @@
 
 // ---------- 1. 字表 ----------
 
-const WHITE_PAINT_PICTURE =
-  '<svg viewBox="0 0 80 64" width="1.25em" height="1em" aria-hidden="true">' +
-    '<g transform="rotate(-18 36 32)">' +
-      '<rect x="4" y="18" width="7" height="28" rx="1" fill="#adb5bd" stroke="#495057" stroke-width="2"/>' +
-      // 管子尾巴（壓扁的那一端）
-      '<path d="M11 16 H40 L48 25 V39 L40 48 H11 Z" fill="#dee2e6" stroke="#495057" stroke-width="2.5" stroke-linejoin="round"/>' +
-      // 銀色的管身（右邊漸漸變細）
-      '<rect x="17" y="22" width="17" height="20" rx="2" fill="#ffffff" stroke="#868e96" stroke-width="1.5"/>' +
-      // 白色的標籤：代表這是白色顏料
-      '<rect x="48" y="27" width="7" height="10" rx="1" fill="#495057"/>' +
-      // 管口
-    '</g>' +
-    '<path d="M56 27 C63 26 66 33 62 38 C58 43 61 48 67 48" fill="none" stroke="#868e96" stroke-width="16" stroke-linecap="round"/>' +
-    '<path d="M56 27 C63 26 66 33 62 38 C58 43 61 48 67 48" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>' +
-    // 從管口擠出來、彎彎的白色顏料：先畫一條粗的灰線，再在上面畫一條細一點的白線，
-    // 看起來就是「有灰色邊的白色顏料」（放在白色卡片上才看得到）
-  '</svg>';
-// 「白」的圖：一條擠出白色顏料的顏料管（emoji 裡沒有，所以用 SVG 自己畫）
-// SVG 是用程式畫圖：rect 是長方形、path 是用線連起來的形狀
-// width="1.25em" height="1em"：圖的大小跟著字的大小變（em = 一個字的大小）
-
-
-// 「白」的顏料圖目前沒有用到，留著之後可以再用
-
-const THIRD_PERSON_PICTURE =
-  '🧒👧' +
-  // 左邊：站在一起的兩個人（你和我），三個人都一樣大
-  '<span style="display: inline-flex; flex-direction: column; align-items: center; margin-left: 0.3em">' +
-    // 右邊：一個人，頭上有箭頭（inline-flex 加 column：箭頭和人由上往下排）
-    '<svg viewBox="0 0 30 40" width="0.5em" height="0.65em" aria-hidden="true">' +
-      '<path d="M15 4 V30" stroke="#5c3d2e" stroke-width="8" stroke-linecap="round"/>' +
-      '<path d="M4 21 L15 34 L26 21" fill="none" stroke="#5c3d2e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg>' +
-    // 從上面往下指的咖啡色箭頭（不用 ➡️ emoji，因為「右」的圖就是 ➡️，會搞混）
-    '👦' +
-    // 箭頭指著的另一個人
-  '</span>';
-// 「他」的圖：你和我（兩個人）指著另一個人 → 「他」是你、我以外的第三個人
-
-
 const SCENES = [
   {
     id: 'lake',
     name: '小湖',
     words: [
-      { character: '拍', picture: '👏', zhuyin: 'ㄆㄞ', hint: '＿手' },
-      { character: '手', picture: '✋', zhuyin: 'ㄕㄡˇ', hint: '拍＿' },
-      { character: '左', picture: '⬅️', zhuyin: 'ㄗㄨㄛˇ', hint: '＿邊' },
-      { character: '右', picture: '➡️', zhuyin: 'ㄧㄡˋ', hint: '＿邊' },
-      { character: '你', picture: '👉🧒', zhuyin: 'ㄋㄧˇ', hint: '＿好' },
-      { character: '他', picture: THIRD_PERSON_PICTURE, zhuyin: 'ㄊㄚ', hint: '＿是哥哥\u{E01E1}' },
-      { character: '也', picture: '🙋🙋', zhuyin: 'ㄧㄝˇ', hint: '我＿要' },
-      { character: '上', picture: '⬆️', zhuyin: 'ㄕㄤˋ', hint: '往＿' },
-      { character: '下', picture: '⬇️', zhuyin: 'ㄒㄧㄚˋ', hint: '往＿' }
+      { character: '拍', zhuyin: 'ㄆㄞ', hint: '＿手' },
+      { character: '手', zhuyin: 'ㄕㄡˇ', hint: '拍＿' },
+      { character: '左', zhuyin: 'ㄗㄨㄛˇ', hint: '＿邊' },
+      { character: '右', zhuyin: 'ㄧㄡˋ', hint: '＿邊' },
+      { character: '你', zhuyin: 'ㄋㄧˇ', hint: '＿好' },
+      { character: '他', zhuyin: 'ㄊㄚ', hint: '＿是哥哥\u{E01E1}' },
+      { character: '也', zhuyin: 'ㄧㄝˇ', hint: '我＿要' },
+      { character: '上', zhuyin: 'ㄕㄤˋ', hint: '往＿' },
+      { character: '下', zhuyin: 'ㄒㄧㄚˋ', hint: '往＿' }
     ]
   },
   {
     id: 'stream',
     name: '溪邊',
     words: [
-      { character: '這', picture: '👇📕', zhuyin: 'ㄓㄜˋ', hint: '＿是書', creature: 'fish' },
-      { character: '是', picture: '✅', zhuyin: 'ㄕˋ', hint: '這＿我的', creature: 'shrimp' },
-      { character: '誰', picture: '🤔', zhuyin: 'ㄕㄟˊ', hint: '你是＿？', creature: 'fish' },
-      { character: '的', picture: '🎒', zhuyin: '˙ㄉㄜ', hint: '我＿書包', creature: 'shrimp' },
-      { character: '我', picture: '🙋', zhuyin: 'ㄨㄛˇ', hint: '＿是學生', creature: 'fish' },
-      { character: '分', picture: '🍰', zhuyin: 'ㄈㄣ', hint: '＿蛋糕', creature: 'shrimp' },
-      { character: '好', picture: '👍', zhuyin: 'ㄏㄠˇ', hint: '你＿', creature: 'fish' },
-      { character: '了', picture: '🍽️', zhuyin: '˙ㄌㄜ', hint: '吃飽＿', creature: 'shrimp' },
-      { character: '啊', picture: '😲', zhuyin: '˙ㄚ', hint: '好大＿！', creature: 'fish' },
-      { character: '多', picture: '🍎🍎🍎', zhuyin: 'ㄉㄨㄛ', hint: '好＿蘋果', creature: 'shrimp' }
+      { character: '這', zhuyin: 'ㄓㄜˋ', hint: '＿是書', creature: 'fish' },
+      { character: '是', zhuyin: 'ㄕˋ', hint: '這＿我的', creature: 'shrimp' },
+      { character: '誰', zhuyin: 'ㄕㄟˊ', hint: '你是＿？', creature: 'fish' },
+      { character: '的', zhuyin: '˙ㄉㄜ', hint: '我＿書包', creature: 'shrimp' },
+      { character: '我', zhuyin: 'ㄨㄛˇ', hint: '＿是學生', creature: 'fish' },
+      { character: '分', zhuyin: 'ㄈㄣ', hint: '＿蛋糕', creature: 'shrimp' },
+      { character: '好', zhuyin: 'ㄏㄠˇ', hint: '你＿', creature: 'fish' },
+      { character: '了', zhuyin: '˙ㄌㄜ', hint: '吃飽＿', creature: 'shrimp' },
+      { character: '啊', zhuyin: '˙ㄚ', hint: '好大＿！', creature: 'fish' },
+      { character: '多', zhuyin: 'ㄉㄨㄛ', hint: '好＿蘋果', creature: 'shrimp' }
     ]
   }
 ];
 // 遊戲裡的場景，照順序解鎖：小湖 → 溪邊（之後可以再加海邊）
 // 每個字的資料：
 //   character：字
-//   picture：第一關的圖（emoji，也可以寫 HTML 或 SVG）
 //   zhuyin：注音
 //   hint：第一關的提示句，「＿」是要選的字（很多字很難畫成圖，例如「你、的、了」，用句子幫孩子猜）
 //   creature：（可以不寫）'shrimp' 是蝦子，沒寫就是魚
+// 第一關的圖：在 pixel-pictures.js 的 PIXEL_PICTURES 裡，用字當名字（例如 '拍'）
 // 想加新字：照格式多加一行（記得上一行最後要有逗號）
 
 const WORDS = [];

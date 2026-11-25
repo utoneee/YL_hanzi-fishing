@@ -14,6 +14,8 @@
 
   <script src="game-data.js"></script>
   <script src="game-sound.js"></script>
+  <script src="pixel-pictures.js"></script>
+  <!-- 第一關的點陣圖 -->
   <!-- 載入共用的音效（要放在 game-data.js 後面） -->
   <!-- 載入共用的字表和進度紀錄 -->
 
@@ -79,21 +81,15 @@
     }
 
     #picture {
-      /* 圖片（emoji） */
-      font-size: 96px;
-      /* emoji 是文字，所以用字的大小控制圖片大小 */
-      line-height: 1.2;
-      /* 行高 */
+      /* 點陣圖（pixel-pictures.js 畫的小畫布會放在這裡） */
       height: 120px;
       /* 固定高度，換題時畫面才不會跳 */
       display: flex;
-      /* 用 flex 讓 emoji 上下、左右置中 */
-      align-items: flex-end;
-      /* 貼著底部對齊（大象和老鼠才會站在同一條地平線上） */
+      /* 用 flex 讓點陣圖上下、左右置中 */
+      align-items: center;
+      /* 上下置中 */
       justify-content: center;
       /* 左右置中 */
-      white-space: nowrap;
-      /* 好幾個 emoji 的圖（例如 🙋🙋）不要換行；太寬的話，程式會自動把圖縮小 */
     }
 
     #zhuyin {
@@ -271,7 +267,7 @@
   <div id="pictureCard" class="pixel-panel">
     <!-- 圖片卡片 -->
     <div id="picture"></div>
-    <!-- 圖片（emoji）會放在這裡 -->
+    <!-- 點陣圖會放在這裡 -->
     <div id="zhuyin"></div>
     <!-- 直式注音會放在圖片右邊 -->
   </div>
@@ -405,23 +401,19 @@
     }
 
 
-    // ---------- 4-3. 小工具：圖太寬時自動縮小 ----------
+    // ---------- 4-3. 小工具：顯示點陣圖 ----------
 
-    function fitPicture() {
-      // 好幾個 emoji 的圖（例如 🙋🙋、🍎🍎🍎）可能比卡片還寬，就把字（emoji）的大小一點一點縮小
+    function showPicture(name) {
+      // 把點陣圖（pixel-pictures.js 裡叫做 name 的圖）放進圖片區，大小自動配合卡片
+      pictureBox.innerHTML = '';
+      // 先清掉上一題的圖
       const card = document.getElementById('pictureCard');
       const maxWidth = card.clientWidth - zhuyinBox.offsetWidth - 30;
       // 圖最寬可以多寬：卡片的寬度，扣掉注音和間距
-      let size = 96;
-      // 先用原本的大小（96px）
-      pictureBox.style.fontSize = size + 'px';
       const maxHeight = pictureBox.clientHeight;
-      // 圖最高可以多高（例如「他」的圖，頭上有箭頭，比較高）
-      while ((pictureBox.scrollWidth > maxWidth || pictureBox.scrollHeight > maxHeight) && size > 30) {
-        // scrollWidth、scrollHeight 是圖實際需要的寬度、高度；太寬或太高就縮小 4px 再量一次（最小 30px）
-        size = size - 4;
-        pictureBox.style.fontSize = size + 'px';
-      }
+      // 圖最高可以多高：圖片區的高度
+      pictureBox.appendChild(makePictureCanvas(name, maxWidth, maxHeight));
+      // makePictureCanvas 在 pixel-pictures.js 裡：畫好一張剛好放得下的小畫布
     }
 
 
@@ -454,12 +446,10 @@
         // 從釣魚過來的只有一題，改成顯示關卡名稱
       }
       // 更新進度
-      pictureBox.innerHTML = item.picture;
-      // 顯示圖片（用 innerHTML，因為「大」的圖片裡有 HTML）
       zhuyinBox.innerHTML = makeVerticalZhuyin(item.zhuyin);
-      // 把注音（例如「ㄎㄡˇ」）變成直式的 HTML 再放進去
-      fitPicture();
-      // 圖太寬的話自動縮小，才不會跑出卡片
+      // 把注音（例如「ㄎㄡˇ」）變成直式的 HTML 再放進去（要先放注音，才知道圖可以多寬）
+      showPicture(item.character);
+      // 顯示這個字的點陣圖
       document.getElementById('hint').innerHTML = makeHintHTML(item.hint);
       // 提示句
       // 顯示注音
@@ -642,10 +632,10 @@
       const maxStars = questionOrder.length * 3;
       // 最多可以拿幾顆星
       progressBox.textContent = '全部完成！';
-      pictureBox.innerHTML = '🎣';
-      // 成績畫面的圖片：釣竿
       zhuyinBox.innerHTML = '';
       // 不用注音
+      showPicture('done');
+      // 成績畫面的圖片：一條魚
       choicesBox.innerHTML = '';
       // 拿掉選項按鈕
       messageBox.innerHTML = '你一共拿到<br>⭐ ' + totalStars + ' / ' + maxStars + ' 顆星';

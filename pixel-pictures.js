@@ -1,0 +1,488 @@
+// ==========================================================
+// pixel-pictures.js：第一關（看圖選字）的點陣圖
+// 每張圖是好幾行文字，每一個字母代表一種顏色（顏色在下面的 PICTURE_COLORS），「.」是透明
+// 跟釣魚畫面的魚、角色用一樣的畫法，整個遊戲的美術才會一致
+// 想改圖：直接改字母就好，例如把 'R' 改成 'B'，那一格就從紅色變藍色
+// ==========================================================
+
+
+const PICTURE_COLORS = {
+  O: '#3b2a20',  // 外框（深咖啡色）
+  S: '#ffd8a8',  // 皮膚
+  P: '#faa2c1',  // 臉頰的腮紅
+  M: '#c92a2a',  // 嘴巴
+  K: '#212529',  // 眼睛（黑色）
+  H: '#5c3d2e',  // 頭髮、箭頭（咖啡色）
+  W: '#ffffff',  // 白色
+  w: '#dee2e6',  // 淺灰色
+  Q: '#868e96',  // 灰色
+  R: '#fa5252',  // 紅色
+  r: '#c92a2a',  // 深紅色
+  E: '#ff922b',  // 橘色
+  Y: '#ffd43b',  // 黃色
+  y: '#f59f00',  // 深黃色
+  G: '#51cf66',  // 綠色
+  g: '#2b8a3e',  // 深綠色
+  B: '#4dabf7',  // 藍色
+  b: '#1864ab',  // 深藍色
+  V: '#b197fc',  // 紫色
+  C: '#fff3bf',  // 奶油色
+  c: '#f783ac',  // 粉紅色
+  N: '#9c6644',  // 淺咖啡色
+  L: '#495057'   // 褲子（深灰色）
+};
+
+
+const PIXEL_PICTURES = {
+  '拍': [
+    // 兩隻手拍在一起，旁邊有黃色的「啪」
+    '............y............',
+    '............y............',
+    '.y.....................y.',
+    '..y.....OOO..OOO......y..',
+    '...y...OSSSOOSSSO....y...',
+    '....y..OSSSOOSSSO...y....',
+    '.......OSSSOOSSSO........',
+    '......OOSSSOOSSSOO.......',
+    'yyyy..OSOSSOOSSOSO...yyyy',
+    '......OSOSSOOSSOSO.......',
+    '......OSSSSOOSSSSO.......',
+    '.......OSSSOOSSSO........',
+    '.......OSSSOOSSSO........',
+    '.......OBBBOOBBBO........',
+    '.......OBBBOOBBBO........',
+    '.......OOOOOOOOOO........',
+    '.........................'
+  ],
+  '手': [
+    // 張開的手掌
+    '.......OO.......',
+    '....OOOSSOOO....',
+    '...OSSOSSOSSOOO.',
+    '...OSSOSSOSSOSSO',
+    '...OSSOSSOSSOSSO',
+    '...OSSOSSOSSOSSO',
+    'OO.OSSOSSOSSOSSO',
+    'OSSOSSOSSOSSOSSO',
+    'OSSSSSSSSSSSSSSO',
+    'OSSSSSSSSSSSSSSO',
+    '.OSSSSSSSSSSSSSO',
+    '..OSSSSSSSSSSSO.',
+    '...OSSSSSSSSSO..',
+    '...OBBBBBBBBBO..',
+    '...OBBBBBBBBBO..',
+    '...OOOOOOOOOOO..'
+  ],
+  '右': [
+    // 往右的箭頭
+    '..........OO.......',
+    '.........OGGO......',
+    '.........OGGGO.....',
+    '.OOOOOOOOOGGGGO....',
+    'OGGGGGGGGGGGGGGO...',
+    'OGGGGGGGGGGGGGGGO..',
+    'OGGGGGGGGGGGGGGGGO.',
+    'OGGGGGGGGGGGGGGGGGO',
+    'OGGGGGGGGGGGGGGGGO.',
+    'OGGGGGGGGGGGGGGGO..',
+    'OGGGGGGGGGGGGGGO...',
+    '.OOOOOOOOOGGGGO....',
+    '.........OGGGO.....',
+    '.........OGGO......',
+    '..........OO.......'
+  ],
+  '左': [
+    // 往左的箭頭
+    '.......OO..........',
+    '......OGGO.........',
+    '.....OGGGO.........',
+    '....OGGGGOOOOOOOOO.',
+    '...OGGGGGGGGGGGGGGO',
+    '..OGGGGGGGGGGGGGGGO',
+    '.OGGGGGGGGGGGGGGGGO',
+    'OGGGGGGGGGGGGGGGGGO',
+    '.OGGGGGGGGGGGGGGGGO',
+    '..OGGGGGGGGGGGGGGGO',
+    '...OGGGGGGGGGGGGGGO',
+    '....OGGGGOOOOOOOOO.',
+    '.....OGGGO.........',
+    '......OGGO.........',
+    '.......OO..........'
+  ],
+  '上': [
+    // 往上的箭頭
+    '.......O.......',
+    '......OEO......',
+    '.....OEEEO.....',
+    '....OEEEEEO....',
+    '...OEEEEEEEO...',
+    '..OEEEEEEEEEO..',
+    '.OEEEEEEEEEEEO.',
+    'OEEEEEEEEEEEEEO',
+    'OEEEEEEEEEEEEEO',
+    '.OOOEEEEEEEOOO.',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '....OOOOOOO....'
+  ],
+  '下': [
+    // 往下的箭頭
+    '....OOOOOOO....',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '...OEEEEEEEO...',
+    '.OOOEEEEEEEOOO.',
+    'OEEEEEEEEEEEEEO',
+    'OEEEEEEEEEEEEEO',
+    '.OEEEEEEEEEEEO.',
+    '..OEEEEEEEEEO..',
+    '...OEEEEEEEO...',
+    '....OEEEEEO....',
+    '.....OEEEO.....',
+    '......OEO......',
+    '.......O.......'
+  ],
+  '你': [
+    // 手指著對面的小朋友：你
+    '...................OOOO.....',
+    '.................OOHHHHOO...',
+    '................OHHHHHHHHO..',
+    '...............OHHHHHHHHHHO.',
+    '...............OHHSSSSSSHHO.',
+    '...............OHSSSSSSSSHO.',
+    '....OOOOOOOOO..OSSKSSSSKSSO.',
+    '.OOOSSSSSSSSO..OSSKSSSSKSSO.',
+    '.OBOSSSOOOOOO..OSPSSSSSSPSO.',
+    '.OBOSSSSSSO.....OSSSMMSSSO..',
+    '.OBOSSSSSSO......OOSSSSOO...',
+    '.OBOSSSSSO.......OBBBBBBO...',
+    '.OOOOOOOOO......OBBBBBBBBO..',
+    '...............OBOBBBBBBOBO.',
+    '...............OSOBBBBBBOSO.',
+    '................O.OLLLLO.O..',
+    '..................OLOOLO....',
+    '..................OO..OO....'
+  ],
+  '他': [
+    // 左邊兩個人（你和我），右邊一個人頭上有箭頭：他是你、我以外的第三個人
+    '......................................OOO.....',
+    '.....................................OHHHO....',
+    '.....................................OHHHO....',
+    '.....................................OHHHO....',
+    '...................................OOOHHHOOO..',
+    '..................................OHHHHHHHHHO.',
+    '...................................OHHHHHHHO..',
+    '....................................OHHHHHO...',
+    '.....................................OHHHO....',
+    '......................................OOO.....',
+    '.................OOOO.........................',
+    '....OOOO.......OOHHHHOO..............OOOO.....',
+    '..OOHHHHOO....OHHHHHHHHO...........OOHHHHOO...',
+    '.OHHHHHHHHO..OHHHHHHHHHHO.........OHHHHHHHHO..',
+    'OHHHHHHHHHHOOHHHSSSSSSHHHO.......OHHHHHHHHHHO.',
+    'OHHSSSSSSHHOOHHSSSSSSSSHHO.......OHHSSSSSSHHO.',
+    'OHSSSSSSSSHOOHSSKSSSSKSSHO.......OHSSSSSSSSHO.',
+    'OSSKSSSSKSSOOHSSKSSSSKSSHO.......OSSKSSSSKSSO.',
+    'OSSKSSSSKSSOOHSPSSSSSSPSHO.......OSSKSSSSKSSO.',
+    'OSPSSSSSSPSOOHOSSSMMSSSOHO.......OSPSSSSSSPSO.',
+    '.OSSSMMSSSO..O.OOSSSSOO.O.........OSSSMMSSSO..',
+    '..OOSSSSOO.....OYYYYYYO............OOSSSSOO...',
+    '..ORRRRRRO....OYYYYYYYYO...........OGGGGGGO...',
+    '.ORRRRRRRRO..OYOYYYYYYOYO.........OGGGGGGGGO..',
+    'ORORRRRRRORO.OSOYYYYYYOSO........OGOGGGGGGOGO.',
+    'OSORRRRRROSO..O.OYYYYO.O.........OSOGGGGGGOSO.',
+    '.O.OLLLLO.O....OYYYYYYO...........O.OLLLLO.O..',
+    '...OLOOLO.......OSOOSO..............OLOOLO....',
+    '...OO..OO.......OO..OO..............OO..OO....'
+  ],
+  '也': [
+    // 兩個小朋友都舉手：我也要
+    '....OOOO.............OOOO........',
+    '..OOHHHHOO..OO.....OOHHHHOO..OO..',
+    '.OHHHHHHHHOOSSO...OHHHHHHHHOOSSO.',
+    'OHHHHHHHHHHOSSO..OHHHHHHHHHHOSSO.',
+    'OHHSSSSSSHHOBBO..OHHSSSSSSHHOccO.',
+    'OHSSSSSSSSHOBBO..OHSSSSSSSSHOccO.',
+    'OSSKSSSSKSSOBBO..OSSKSSSSKSSOccO.',
+    'OSSKSSSSKSSOBBO..OSSKSSSSKSSOccO.',
+    'OSPSSSSSSPSOBBO..OSPSSSSSSPSOccO.',
+    '.OSSSMMSSSOOBBO...OSSSMMSSSOOccO.',
+    '..OOSSSSOOOOBBO....OOSSSSOOOOccO.',
+    '..OBBBBBBBBBBBO....OcccccccccccO.',
+    '.OBBBBBBBBBBO.....OccccccccccO...',
+    'OBOBBBBBBO.......OcOccccccO......',
+    'OSOBBBBBBO.......OSOccccccO......',
+    '.O.OLLLLO.........O.OLLLLO.......',
+    '...OLOOLO...........OLOOLO.......',
+    '...OO..OO...........OO..OO.......',
+    '.................................'
+  ],
+  '這': [
+    // 手指往下指著一本書：這是書
+    '.....OOOOOO.......',
+    '.....OBBBBO.......',
+    '.....OOOOOO.......',
+    '.....OSSSSSO......',
+    '.....OSSSSSO......',
+    '.....OSSSSSO......',
+    '.....OSSSOSO......',
+    '.....OSSSOSO......',
+    '.....OOSSOSO......',
+    '.......OOOSO......',
+    '.OOOOOOOOOSOOOOOO.',
+    '.ORRRRRRROOORRRRO.',
+    '.ORRWWWWWWWWWWRRO.',
+    '.ORRWQQQQQQQQWRRO.',
+    '.ORRWWWWWWWWWWRRO.',
+    '.ORRRRRRRRRRRRRRO.',
+    '.ORRRRRRRRRRRRRRO.',
+    '.ORRRRRRRRRRRRRRO.',
+    '.ORRRRRRRRRRRRRRO.',
+    '.OrrrrrrrrrrrrrrO.',
+    '.OWWWWWWWWWWWWWWO.',
+    '.OOOOOOOOOOOOOOOO.'
+  ],
+  '是': [
+    // 綠色的勾勾：對、是
+    '...............OO..',
+    '..............OGGO.',
+    '.............OGGGGO',
+    '............OGGGGGO',
+    '...........OGGGGGO.',
+    '..OO......OGGGGGO..',
+    '.OGGO....OGGGGGO...',
+    'OGGGGO..OGGGGGO....',
+    'OGGGGGOOGGGGGO.....',
+    '.OGGGGGGGGGGO......',
+    '..OGGGGGGGGO.......',
+    '...OGGGGGGO........',
+    '....OGGGGO.........',
+    '.....OGGO..........',
+    '......OO...........'
+  ],
+  '誰': [
+    // 看不清楚的人（灰色影子）和問號：他是誰？
+    '......OOOO..............',
+    '....OOQQQQOO.....OOOOO..',
+    '...OQQQQQQQQO...OYYYYYO.',
+    '..OQQQQQQQQQQO..OYOOOYO.',
+    '..OQQQQQQQQQQO..OOO.OYO.',
+    '..OQQQQQQQQQQO.....OYYO.',
+    '..OQQQQQQQQQQO....OYYO..',
+    '..OQQQQQQQQQQO....OYO...',
+    '..OQQQQQQQQQQO....OOO...',
+    '...OQQQQQQQQO.....OYO...',
+    '....OOQQQQOO......OOO...',
+    '....OQQQQQQO............',
+    '...OQQQQQQQQO...........',
+    '..OQOQQQQQQOQO..........',
+    '..OQOQQQQQQOQO..........',
+    '...O.OQQQQO.O...........',
+    '.....OQOOQO.............',
+    '.....OO..OO.............'
+  ],
+  '的': [
+    // 書包：我的書包
+    '....OOOOOO....',
+    '...ONNNNNNO...',
+    '..ONO....ONO..',
+    '.OOOOOOOOOOOO.',
+    'OBBBBBBBBBBBBO',
+    'OBBBBBBBBBBBBO',
+    'ObbbbbbbbbbbbO',
+    'OBBOOOOOOOOBBO',
+    'OBOBBBBBBBBOBO',
+    'OBOBBBYYBBBOBO',
+    'OBOBBBBBBBBOBO',
+    'OBOOOOOOOOOOBO',
+    'OBBBBBBBBBBBBO',
+    'ObbbbbbbbbbbbO',
+    '.OOOOOOOOOOOO.'
+  ],
+  '我': [
+    // 一個小朋友舉手：我！
+    '....OOOO.......',
+    '..OOHHHHOO..OO.',
+    '.OHHHHHHHHOOSSO',
+    'OHHHHHHHHHHOSSO',
+    'OHHSSSSSSHHOGGO',
+    'OHSSSSSSSSHOGGO',
+    'OSSKSSSSKSSOGGO',
+    'OSSKSSSSKSSOGGO',
+    'OSPSSSSSSPSOGGO',
+    '.OSSSMMSSSOOGGO',
+    '..OOSSSSOOOOGGO',
+    '..OGGGGGGGGGGGO',
+    '.OGGGGGGGGGGO..',
+    'OGOGGGGGGO.....',
+    'OSOGGGGGGO.....',
+    '.O.OLLLLO......',
+    '...OLOOLO......',
+    '...OO..OO......'
+  ],
+  '分': [
+    // 蛋糕切下一塊：分蛋糕
+    '.......OOO...........OO...',
+    '......ORRRO.........ORRO..',
+    '......ORRRO........ORRRRO.',
+    '.OOOOOORRROOOOOO...OORROO.',
+    'OcccccccccccccccO.OccccccO',
+    'OcccccccccccccccO.OccccccO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'OcccccccccccccccO.OccccccO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'ONNNNNNNNNNNNNNNO.ONNNNNNO',
+    '.OOOOOOOOOOOOOOO...OOOOOO.'
+  ],
+  '好': [
+    // 比讚：好！
+    '...OOO......',
+    '..OSSSO.....',
+    '..OSSSO.....',
+    '..OSSSO.....',
+    'OOOSSSOOOOO.',
+    'OBOSSSSSSSSO',
+    'OBOSSSOOOOOO',
+    'OBOSSSSSSSSO',
+    'OBOSSSOOOOOO',
+    'OBOSSSSSSSSO',
+    'OBOSSSOOOOO.',
+    'OBOSSSSSSSO.',
+    'OOOOOOOOOOO.'
+  ],
+  '了': [
+    // 吃完的空盤子，旁邊有叉子和湯匙：吃飽了
+    '...............OOOOOOOO...............',
+    '.............OOwwwwwwwwOO.............',
+    'O.O.O......OOwwwwwwwwwwwwOO.......OOO.',
+    'OwOwO.....OwwwwwwWWWWwwwwwwO.....OwwwO',
+    'OwOwO....OwwwwWWWWWWWWWWwwwwO....OwwwO',
+    'OwwwO...OwwwwWWWWWWWWWWWWwwwwO...OwwwO',
+    '.OwO....OwwwWWWWWWWWEWWWWWwwwO....OwO.',
+    '.OwO....OwwwWWWWEWWWWWWWWWwwwO....OwO.',
+    '.OwO....OwwwWWWWWWWWWWWWWWwwwO....OwO.',
+    '.OwO....OwwwWWWWWWWWWEWWWWwwwO....OwO.',
+    '.OwO....OwwwwWWWWWWWWWWWWwwwwO....OwO.',
+    '.OwO.....OwwwwWWWWWWWWWWwwwwO.....OwO.',
+    '.OwO......OwwwwwwWWWWwwwwwwO......OwO.',
+    '.OwO.......OOwwwwwwwwwwwwOO.......OwO.',
+    '.OOO.........OOwwwwwwwwOO.........OOO.',
+    '...............OOOOOOOO...............'
+  ],
+  '啊': [
+    // 嚇一跳的臉：啊！
+    '....................',
+    '.......OOOOOO.......',
+    '.....OOYYYYYYOO.....',
+    '....OYYYYYYYYYYO....',
+    '...OYyyyYYYYyyyYO...',
+    '..OYYYYYYYYYYYYYYO..',
+    '..OYYYWKYYYYWKYYYO..',
+    '.OYYYYKKYYYYKKYYYYO.',
+    '.OYYYYYYYYYYYYYYYYO.',
+    '.OYYYYYYYYYYYYYYYYO.',
+    '.OYYYPYYYYYYYYPYYYO.',
+    '.OYYYYYYYrrYYYYYYYO.',
+    '.OYYYYYYrrrrYYYYYYO.',
+    '..OYYYYYrrrrYYYYYO..',
+    '..OYYYYYrrrrYYYYYO..',
+    '...OYYYYYrrYYYYYO...',
+    '....OYYYYYYYYYYO....',
+    '.....OOYYYYYYOO.....',
+    '.......OOOOOO.......',
+    '....................'
+  ],
+  '多': [
+    // 一堆蘋果：好多蘋果
+    '................................',
+    '..........OOO.......OOO.........',
+    '.........ONGGO.....ONGGO........',
+    '........OONOGO....OONOGO........',
+    '.......ORRRRO....ORRRRO.........',
+    '......ORWRRRRO..ORWRRRRO........',
+    '.....ORRRRRRRROORRRRRRRRO.......',
+    '.....ORRRRRRRROORRRRRRRRO.......',
+    '.....ORRRRRRRROORRRRRRRRO.......',
+    '.....ORRRRRRRROORRRRRRRRO.......',
+    '.....OORRRRRRO.OORRRRRRO.OOO....',
+    '....ONGGOOOOO.ONGGOOOOO.ONGGO...',
+    '...OONOGO....OONOGO....OONOGO...',
+    '..ORRRRO....ORRRRO....ORRRRO....',
+    '.ORWRRRRO..ORWRRRRO..ORWRRRRO...',
+    'ORRRRRRRROORRRRRRRROORRRRRRRRO..',
+    'ORRRRRRRROORRRRRRRROORRRRRRRRO..',
+    'ORRRRRRRROORRRRRRRROORRRRRRRRO..',
+    'ORRRRRRRROORRRRRRRROORRRRRRRRO..',
+    '.ORRRRRRO..ORRRRRRO..ORRRRRRO...',
+    '..OOOOOO....OOOOOO....OOOOOO....'
+  ],
+  'done': [
+    // 成績畫面用的魚
+    '........OOOOOO........',
+    '......OOEEEEEEOO......',
+    '....OOEEEEEEEEEEOO...O',
+    '...OEEEEEEEEEEEEEEO.OO',
+    '..OEEECCCCCCCCEEEEEOEO',
+    '.OEKECCCCCCCCCCEEEEEEO',
+    'OEEEECCCCCCCCCCEEEEEEO',
+    '.OEEECCCCCCCCCCEEEEEEO',
+    '..OEEECCCCCCCCEEEEEOEO',
+    '...OEEEEEEEEEEEEEEO.OO',
+    '....OOEEEEEEEEEEOO...O',
+    '......OOEEEEEEOO......',
+    '........OOOOOO........'
+  ]
+};
+
+
+function makePictureCanvas(name, maxWidth, maxHeight) {
+  // 把 PIXEL_PICTURES 裡叫做 name 的圖畫在一張新的小畫布上，然後回傳這張畫布
+  //   maxWidth、maxHeight：圖最大可以多寬、多高（像素）
+  const picture = PIXEL_PICTURES[name];
+  const width = picture[0].length;
+  // 圖有幾格寬
+  const height = picture.length;
+  // 圖有幾格高
+  let cellSize = Math.floor(Math.min(maxWidth / width, maxHeight / height, 7));
+  // 一格要畫幾像素：放得下的最大整數（最多 7）。用整數，每一格才會一樣大、邊緣才會清楚
+  if (cellSize < 1) {
+    cellSize = 1;
+  }
+  const ratio = window.devicePixelRatio || 1;
+  // 手機螢幕的像素倍數（通常是 2 或 3），畫布要放大這麼多倍才不會糊
+  const canvas = document.createElement('canvas');
+  canvas.style.width = width * cellSize + 'px';
+  canvas.style.height = height * cellSize + 'px';
+  // 看起來的大小
+  canvas.width = width * cellSize * ratio;
+  canvas.height = height * cellSize * ratio;
+  // 實際的像素
+  const context = canvas.getContext('2d');
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      const letter = picture[row][col];
+      if (letter === '.') {
+        continue;
+        // 透明的格子不用畫
+      }
+      context.fillStyle = PICTURE_COLORS[letter];
+      context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+      // 一格畫一個方塊
+    }
+  }
+  return canvas;
+}
