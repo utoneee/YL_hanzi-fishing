@@ -60,8 +60,7 @@ const SCENES = [
       { character: '他', picture: THIRD_PERSON_PICTURE, zhuyin: 'ㄊㄚ', hint: '＿是哥哥\u{E01E1}' },
       { character: '也', picture: '🙋🙋', zhuyin: 'ㄧㄝˇ', hint: '我＿要' },
       { character: '上', picture: '⬆️', zhuyin: 'ㄕㄤˋ', hint: '往＿' },
-      { character: '下', picture: '⬇️', zhuyin: 'ㄒㄧㄚˋ', hint: '往＿' },
-      { character: '中', picture: '🎯', zhuyin: 'ㄓㄨㄥ', hint: '＿間' }
+      { character: '下', picture: '⬇️', zhuyin: 'ㄒㄧㄚˋ', hint: '往＿' }
     ]
   },
   {
@@ -444,14 +443,15 @@ function measureWord(character) {
 
 // ---------- 6. 筆順修正 ----------
 // Hanzi Writer 的筆順資料來自中國大陸的開源資料，少數字的筆順跟教育部標準不一樣，有兩種修正方法：
-//   (1) 筆畫一樣、只是順序不同：在下面的 STROKE_ORDER_FIXES 寫下正確的順序（例如「右」）
-//   (2) 筆畫數不同：在 stroke-data-tw.js 放入教育部標準的字形資料（例如「這」11 畫）
+//   (1) 筆畫一樣、只是順序不同：在下面的 STROKE_ORDER_FIXES 寫下正確的順序（例如「我」）
+//   (2) 筆畫數不同：在 stroke-data-tw.js 放入教育部標準的字形資料（例如「這」11 畫、「啊」11 畫）
+// 每個字都對照過課本的筆順（右：先橫、後撇，資料本來就對，不用修正）
 // 筆順動畫、第三關的筆順判斷都會照修正後的順序
 // 數字是「資料裡的第幾筆」（從 0 開始算），照教育部的順序排
 
 const STROKE_ORDER_FIXES = {
-  '右': [1, 0, 2, 3, 4]
-  // 右：教育部是「先撇、後橫」，資料裡是先橫，所以把第 0 筆和第 1 筆對調
+  '我': [0, 1, 2, 3, 4, 6, 5]
+  // 我：課本是第 6 筆「點」、第 7 筆「撇」，資料裡是先撇後點，所以把最後兩筆對調
 };
 
 function fixStrokeOrder(character, data) {
