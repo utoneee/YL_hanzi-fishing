@@ -32,7 +32,7 @@ const SCENES = [
       { character: '誰', zhuyin: 'ㄕㄟˊ', hint: '你是＿？', creature: 'fish' },
       { character: '的', zhuyin: '˙ㄉㄜ', hint: '我＿書包', creature: 'shrimp' },
       { character: '我', zhuyin: 'ㄨㄛˇ', hint: '＿是學生', creature: 'fish' },
-      { character: '分', zhuyin: 'ㄈㄣ', hint: '＿蛋糕', creature: 'shrimp' },
+      { character: '分', zhuyin: 'ㄈㄣ', hint: '＿披薩', creature: 'shrimp' },
       { character: '好', zhuyin: 'ㄏㄠˇ', hint: '你＿', creature: 'fish' },
       { character: '了', zhuyin: '˙ㄌㄜ', hint: '吃飽＿', creature: 'shrimp' },
       { character: '啊', zhuyin: '˙ㄚ', hint: '好大＿！', creature: 'fish' },
