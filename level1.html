@@ -582,9 +582,9 @@
           }
           // 沒過關：魚不會長大，下次釣到這條魚會再出這一題
         }
-        nextButton.textContent = '回去釣魚 🎣';
+        nextButton.innerHTML = '回去釣魚 ' + iconHTML('rod');
         if (cameFromBook()) {
-          nextButton.textContent = '回記錄本 📖';
+          nextButton.innerHTML = '回記錄本 ' + iconHTML('book');
           // 從記錄本點進來練習的：回到記錄本（cameFromBook 在 game-data.js 裡）
         }
         nextButton.style.background = '#20c997';

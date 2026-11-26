@@ -9,6 +9,7 @@
 const PICTURE_COLORS = {
   O: '#3b2a20',  // 外框（深咖啡色）
   S: '#ffd8a8',  // 皮膚
+  D: '#f4b183',  // 皮膚比較暗的地方（後面那隻手）
   P: '#faa2c1',  // 臉頰的腮紅
   M: '#c92a2a',  // 嘴巴
   K: '#212529',  // 眼睛（黑色）
@@ -35,24 +36,29 @@ const PICTURE_COLORS = {
 
 const PIXEL_PICTURES = {
   '拍': [
-    // 兩隻手拍在一起，旁邊有黃色的「啪」
-    '............y............',
-    '............y............',
-    '.y.....................y.',
-    '..y.....OOO..OOO......y..',
-    '...y...OSSSOOSSSO....y...',
-    '....y..OSSSOOSSSO...y....',
-    '.......OSSSOOSSSO........',
-    '......OOSSSOOSSSOO.......',
-    'yyyy..OSOSSOOSSOSO...yyyy',
-    '......OSOSSOOSSOSO.......',
-    '......OSSSSOOSSSSO.......',
-    '.......OSSSOOSSSO........',
-    '.......OSSSOOSSSO........',
-    '.......OBBBOOBBBO........',
-    '.......OBBBOOBBBO........',
-    '.......OOOOOOOOOO........',
-    '.........................'
+    // 笑瞇瞇的小朋友，兩隻手斜斜的拍在一起，旁邊有黃色的「啪」
+    '.....OOOO..............OOO..y.......',
+    '...OOHHHHOO...........ODDDOy........',
+    '..OHHHHHHHHO.........ODDODOO........',
+    '.OHHHHHHHHHHO.......ODDODOSSO.......',
+    '.OHHSSSSSSHHO......ODDODOSSO..yy....',
+    '.OHSSSSSSSSHO.....ODDDDOSSOSOy......',
+    '.OSSKSSSSKSSO...OODDDDOSSOSO........',
+    '.OSKSKSSKSKSO..ODDDDDOSSOSO.........',
+    '.OSPSSSSSSPSO.ODDDDDOSSSSO..........',
+    '..OSSMMMMSSO..ODDDDOSSSSO.....yyy...',
+    '...OOSMMSOO..ODDDDOSSSSO............',
+    '..OOOOOOOOOOOBBDDOSSSSO.............',
+    '.OBBBBBBBBBOBBBBOSSSSSO.............',
+    '.OBBBBBBBBBBOBBBBSSSSO..............',
+    '.OBBBBBBBBBBOOBBBBSOO...............',
+    '.OBBBBBBBBBBO.OBBBO.................',
+    '.OBBBBBBBBBBO..OBO..................',
+    '.OBBBBBBBBBBO...O...................',
+    '.OBBBBBBBBBBO.......................',
+    '.OBBBBBBBBBBO.......................',
+    '.OBBBBBBBBBBO.......................',
+    '.OBBBBBBBBBBO.......................'
   ],
   '手': [
     // 張開的手掌
@@ -293,22 +299,31 @@ const PIXEL_PICTURES = {
     '.....OO..OO.............'
   ],
   '的': [
-    // 書包：我的書包
-    '....OOOOOO....',
-    '...ONNNNNNO...',
-    '..ONO....ONO..',
-    '.OOOOOOOOOOOO.',
-    'OBBBBBBBBBBBBO',
-    'OBBBBBBBBBBBBO',
-    'ObbbbbbbbbbbbO',
-    'OBBOOOOOOOOBBO',
-    'OBOBBBBBBBBOBO',
-    'OBOBBBYYBBBOBO',
-    'OBOBBBBBBBBOBO',
-    'OBOOOOOOOOOOBO',
-    'OBBBBBBBBBBBBO',
-    'ObbbbbbbbbbbbO',
-    '.OOOOOOOOOOOO.'
+    // 小朋友用手抱著自己的書，旁邊黃色的弧線表示「這是我的！」
+    '............OOOO............',
+    '..........OOHHHHOO..........',
+    '.........OHHHHHHHHO.........',
+    '........OHHHHHHHHHHO........',
+    '........OHHSSSSSSHHO........',
+    '........OHSSSSSSSSHO........',
+    '........OSSKSSSSKSSO........',
+    '........OSKSKSSKSKSO........',
+    '........OSPSSSSSSPSO........',
+    '.........OSSMMMMSSO.........',
+    '..........OOSMMSOO..........',
+    '......OOOOOOOOOOOOOOOO......',
+    'y....ORRRRRRRRRRRRRRRROy....',
+    '.....ORRRROOOOOOOOORRRO.....',
+    '.y...ORRRObBBBBBBBBORRO.y...',
+    '.....ORROOOBBBYBBBOOORO.....',
+    '..y..OROSSSOBYYYBOSSSOO..y..',
+    '.....OROSSSOYYYYYOSSSOO.....',
+    '..y..OROSSSOBYYYBOSSSOO..y..',
+    '.....OROSSSOBYBYBOSSSOO.....',
+    '.y...OROSSSOBBBBBOSSSOO.y...',
+    '.....ORROOOBBBBBBBOOORO.....',
+    'y....ORRRROWWWWWWWWWOROy....',
+    '.....ORRRRROOOOOOOOORRO.....'
   ],
   '我': [
     // 一個小朋友舉手：我！
@@ -332,20 +347,27 @@ const PIXEL_PICTURES = {
     '...OO..OO......'
   ],
   '分': [
-    // 蛋糕切下一塊：分蛋糕
-    '.......OOO...........OO...',
-    '......ORRRO.........ORRO..',
-    '......ORRRO........ORRRRO.',
-    '.OOOOOORRROOOOOO...OORROO.',
-    'OcccccccccccccccO.OccccccO',
-    'OcccccccccccccccO.OccccccO',
-    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
-    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
-    'OcccccccccccccccO.OccccccO',
-    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
-    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
-    'ONNNNNNNNNNNNNNNO.ONNNNNNO',
-    '.OOOOOOOOOOOOOOO...OOOOOO.'
+    // 一顆蘋果切成兩半：分開
+    '...............y...y..........',
+    '...............y...y..........',
+    '...........GG..y..y...........',
+    '..........NGG..y..y...........',
+    '.......OOONOO.....OOOOOO......',
+    '....OOORRRRCCO...ORRRRRRO.....',
+    '...OWWRRRRRCCO..ORRCCCCRRO....',
+    '...OWRRRRRRCCO.ORRCCCCCCRRO...',
+    '...ORRRRRRRCCO.ORCCCCCCCCRO...',
+    '..ORRRRRRRRCCOORRCCCCYCCCRRO..',
+    '..ORRRRRRRRCCOORCCCCCYCCCCRO..',
+    '..ORRRRRRRRCCOORCCCCHYCCCCRO..',
+    '..ORRRRRRRRCCOORCCCCCYCCCCRO..',
+    '..ORRRRRRRRCCOORCCCCCYHCCCRO..',
+    '..ORRRRRRRRCCOORRCCCCYCCCRRO..',
+    '...ORRRRRRRCCO.ORCCCCYCCCRO...',
+    '....ORRRRRRCCO.ORRCCCCCCRRO...',
+    '.....ORRRRRCCO..ORRCCCCRRO....',
+    '......ORRRRCCO...ORRRRRRO.....',
+    '.......OOOOOO.....OOOOOO......'
   ],
   '好': [
     // 比讚：好！
@@ -486,3 +508,139 @@ function makePictureCanvas(name, maxWidth, maxHeight) {
   }
   return canvas;
 }
+
+
+
+// ---------- 按鈕上的小圖示（取代 emoji） ----------
+// 顏色一樣用上面的 PICTURE_COLORS
+
+const PIXEL_ICONS = {
+  soundOn: [
+    // 音效開：喇叭和藍色的聲波
+    '.....OO.........',
+    '....OWO....b....',
+    '...OWWO.....b...',
+    'OOOWWWO.b....b..',
+    'OWWWWWO..b...b..',
+    'OWWWWWO..b...b..',
+    'OWWWWWO..b...b..',
+    'OWWWWWO..b...b..',
+    'OOOWWWO.b....b..',
+    '...OWWO.....b...',
+    '....OWO....b....',
+    '.....OO.........'
+  ],
+  soundOff: [
+    // 音效關：喇叭和紅色的叉叉
+    '.....OO.........',
+    '....OWO.........',
+    '...OWWO.........',
+    'OOOWWWO..RR..RR.',
+    'OWWWWWO...RRRR..',
+    'OWWWWWO....RR...',
+    'OWWWWWO...RRRR..',
+    'OWWWWWO..RR..RR.',
+    'OOOWWWO.........',
+    '...OWWO.........',
+    '....OWO.........',
+    '.....OO.........'
+  ],
+  map: [
+    // 地圖：藏寶圖（樹、小路、紅色叉叉、水）
+    'OOOOOOOOOOOOOOOO',
+    'OCCCCCCCCCCCCCCO',
+    'OCGGCCCCCCRCCRCO',
+    'OGGGGCCCCCCRRCCO',
+    'OCGGCCCCCCCRRCCO',
+    'OCCNCCCCCCRCCRCO',
+    'OCCCCCCCCHCCCCCO',
+    'OCCCCCCCHCCCCCCO',
+    'OCCCCCHCCCCCCBBO',
+    'OCHCHCCCCCCCBBBO',
+    'OCCCCCCCCCCBBBBO',
+    'OOOOOOOOOOOOOOOO'
+  ],
+  rod: [
+    // 釣魚：釣竿和紅色的魚鉤
+    '...........OO...',
+    '..........ONNOQ.',
+    '.........ONNO.Q.',
+    '........ONNO..Q.',
+    '.......ONNO...Q.',
+    '......ONNO....Q.',
+    '.....ONNO.....Q.',
+    '..OOONNO......Q.',
+    '.OQQONO.....R.R.',
+    '.OQQOO......R.R.',
+    'ONNOO.......RRR.',
+    'OOO.............'
+  ],
+  book: [
+    // 記錄本：打開的書
+    '.OOOOOO..OOOOOO.',
+    'OWWWWWWOOWWWWWWO',
+    'OWQQQQWOOWQQQQWO',
+    'OWWWWWWOOWWWWWWO',
+    'OWQQQQWOOWQQQQWO',
+    'OWWWWWWOOWWWWWWO',
+    'OWQQQWWOOWQQQQWO',
+    'OWWWWWWOOWWWWWWO',
+    'OBBBBBBOOBBBBBBO',
+    '.OOOOOOOOOOOOOO.'
+  ],
+  player: [
+    // 玩家：小朋友的頭像
+    '....OOOOOO....',
+    '...OHHHHHHO...',
+    '..OHHHHHHHHO..',
+    '..OHSSSSSSHO..',
+    '..OSSKSSKSSO..',
+    '..OSPSSSSPSO..',
+    '...OSSMMSSO...',
+    '....OOSSOO....',
+    '..OOBBBBBBOO..',
+    '.OBBBBBBBBBBO.',
+    '.OBBBBBBBBBBO.',
+    '.OOOOOOOOOOOO.'
+  ]
+};
+
+const iconImageCache = {};
+// 畫好的小圖示先存起來，同一個圖示不用每次重畫
+
+function iconHTML(name) {
+  // 回傳一段 HTML：<img> 小圖示，可以直接放進按鈕的文字裡，例如 '回去釣魚 ' + iconHTML('rod')
+  // 圖示的大小跟著旁邊的字變（CSS 的 .pixel-icon 在 game-style.css 裡）
+  if (!iconImageCache[name]) {
+    const sprite = PIXEL_ICONS[name];
+    const cellSize = 4;
+    // 先用一格 4 像素畫好，再用 CSS 縮放（縮放時保持方塊清楚，不會糊掉）
+    const canvas = document.createElement('canvas');
+    canvas.width = sprite[0].length * cellSize;
+    canvas.height = sprite.length * cellSize;
+    const context = canvas.getContext('2d');
+    for (let row = 0; row < sprite.length; row++) {
+      for (let col = 0; col < sprite[row].length; col++) {
+        const letter = sprite[row][col];
+        if (letter !== '.') {
+          context.fillStyle = PICTURE_COLORS[letter];
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+    iconImageCache[name] = canvas.toDataURL();
+    // toDataURL：把畫布變成一張圖片的網址，<img> 就可以直接用
+  }
+  return '<img class="pixel-icon" alt="" src="' + iconImageCache[name] + '">';
+}
+
+function fillIcons() {
+  // 網頁上寫了 <span data-icon="rod"></span> 的地方，自動放進對應的小圖示
+  const spots = document.querySelectorAll('[data-icon]');
+  for (let i = 0; i < spots.length; i++) {
+    spots[i].innerHTML = iconHTML(spots[i].getAttribute('data-icon'));
+  }
+}
+
+document.addEventListener('DOMContentLoaded', fillIcons);
+// 網頁載入完成時執行一次

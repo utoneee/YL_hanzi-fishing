@@ -195,3 +195,15 @@ body, button, input {
   /* 田字格下面的影子，看起來有厚度 */
   box-shadow: 0 6px 0 var(--shadow);
 }
+
+.pixel-icon {
+  /* 按鈕上的點陣小圖示（pixel-pictures.js 的 iconHTML 畫的） */
+  height: 1.2em;
+  /* 跟旁邊的字差不多高（em = 一個字的大小） */
+  width: auto;
+  /* 寬度照比例 */
+  vertical-align: -0.25em;
+  /* 往下一點，跟字對齊 */
+  image-rendering: pixelated;
+  /* 放大時保持一格一格清楚的方塊，不要變糊 */
+}
