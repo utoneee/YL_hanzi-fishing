@@ -77,7 +77,7 @@ const SHRIMP_STAGE_NAMES = ['小蝦', '中蝦', '大蝦', '金色的蝦'];
 const UNLOCK_STAGE = 2;
 // 前一個場景的字都長到這個階段（2 = 大魚）以上，就解鎖下一個場景
 
-const LEVEL_NAMES = ['', '第一關：看圖選字', '第二關：描紅', '第三關：抄寫'];
+const LEVEL_NAMES = ['', '第一關：配對', '第二關：描寫', '第三關：抄寫'];
 // 每一關的名字（第 0 個空著，這樣 LEVEL_NAMES[1] 就是第一關）
 
 const STARS_TO_PASS = [0, 1, 2, 2];
