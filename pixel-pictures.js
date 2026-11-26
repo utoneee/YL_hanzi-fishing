@@ -712,15 +712,15 @@ const PIXEL_ICONS = {
     'OOOOOOOOOOOO'
   ],
   fishSmall: [
-    // 小魚：只有黑色線條
+    // 小魚：白色的魚、小眼睛
     '....OOOOO........',
-    '..OO.....OO.....O',
-    '.O.........O...OO',
-    'O...........O.O.O',
-    'O............O..O',
-    'O...........O.O.O',
-    '.O.........O...OO',
-    '..OO.....OO.....O',
+    '..OOWWWWWOO.....O',
+    '.OWWWWWWWWWO...OO',
+    'OWWKWWWWWWWWO.OWO',
+    'OWWWWWWWWWWWWOWWO',
+    'OWWWWWWWWWWWO.OWO',
+    '.OWWWWWWWWWO...OO',
+    '..OOWWWWWOO.....O',
     '....OOOOO........'
   ],
   fishMid: [
@@ -736,17 +736,17 @@ const PIXEL_ICONS = {
     '....OOOOO.........'
   ],
   fishBig: [
-    // 大魚：像鯊魚的藍色魚
+    // 大魚：灰色的鯊魚
     '..........OO..........',
-    '.........OBO..........',
-    '........OBBO..........',
-    '.....OOOBBBBOOO.....OO',
-    '...OOBBBBBBBBBBOO..OBO',
-    '..OBBKBBBBBBBBBBBOOBBO',
-    '.OBBBBBBBBBBBBBBBBBBBO',
-    '..OOOWWWWWWWWWBBBOOBBO',
-    '.OWWWWWWWWWWWWBBO..OBO',
-    '..OOWWWWWWWWWBBO....OO',
+    '.........OQO..........',
+    '........OQQO..........',
+    '.....OOOQQQQOOO.....OO',
+    '...OOQQQQQQQQQQOO..OQO',
+    '..OQQKQQQQQQQQQQQOOQQO',
+    '.OQQQQQQQQQQQQQQQQQQQO',
+    '..OOOWWWWWWWWWQQQOOQQO',
+    '.OWWWWWWWWWWWWQQO..OQO',
+    '..OOWWWWWWWWWQQO....OO',
     '....OOOOOWWOOOO.......',
     '........OWO...........',
     '........OO............'
@@ -860,16 +860,16 @@ const PIXEL_ICONS = {
     'OO....'
   ],
   fishSmallWhite: [
-    // 小魚（白色線條）：放在咖啡色木牌上
-    '....WWWWW........',
-    '..WW.....WW.....W',
-    '.W.........W...WW',
-    'W...........W.W.W',
-    'W............W..W',
-    'W...........W.W.W',
-    '.W.........W...WW',
-    '..WW.....WW.....W',
-    '....WWWWW........'
+    // 小魚（木牌上用的，跟 fishSmall 一樣）
+    '....OOOOO........',
+    '..OOWWWWWOO.....O',
+    '.OWWWWWWWWWO...OO',
+    'OWWKWWWWWWWWO.OWO',
+    'OWWWWWWWWWWWWOWWO',
+    'OWWWWWWWWWWWO.OWO',
+    '.OWWWWWWWWWO...OO',
+    '..OOWWWWWOO.....O',
+    '....OOOOO........'
   ]
 };
 
