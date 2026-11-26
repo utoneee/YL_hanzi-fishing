@@ -342,6 +342,14 @@
     const CONNECT_LIMIT = 80;
     // 小朋友寫的兩筆，距離超過這個數字，就算「沒有接好」。越大越寬鬆
 
+    const CROSS_STANDARD = 30;
+    // 標準字裡，兩筆交叉、而且兩筆都穿過去超過這個長度，就當作這兩筆「應該交叉、凸出來」
+    // 例如「也」的第 1 筆（橫折鉤）要穿過第 3 筆（豎曲鉤）、往左凸出來
+
+    const CROSS_MIN = 20;
+    // 小朋友寫的兩筆，穿過去（凸出來）的長度至少要有這麼多，才算有交叉。越小越寬鬆
+    // （整個字是 1024 × 1024，20 大約是字寬的 2%）
+
     const MIN_SIZE_RATIO = 0.65;
     // 整個字至少要有標準字 65% 的大小，太小扣一顆星。越小越寬鬆
 
@@ -681,6 +689,61 @@
         }
       }
       return nearest;
+    }
+
+    function segmentCrossPoint(p, q, r, s) {
+      // 線段 p→q 和線段 r→s 有沒有交叉？有的話回傳交叉的點，沒有回傳 null
+      const d = (q.x - p.x) * (s.y - r.y) - (q.y - p.y) * (s.x - r.x);
+      if (d === 0) {
+        return null;
+        // 兩條線平行，不會交叉
+      }
+      const t = ((r.x - p.x) * (s.y - r.y) - (r.y - p.y) * (s.x - r.x)) / d;
+      // 交叉點在 p→q 的幾分之幾
+      const u = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d;
+      // 交叉點在 r→s 的幾分之幾
+      if (t < 0 || t > 1 || u < 0 || u > 1) {
+        return null;
+        // 交叉點不在兩條線段上
+      }
+      return { x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) };
+    }
+
+    function shorterSide(points, index, crossPoint) {
+      // 從交叉點往筆畫的兩頭走，比較短的那一邊有多長（= 這一筆「凸出來」多少）
+      let total = 0;
+      // 整筆的長度
+      let before = 0;
+      // 從起點走到交叉點的長度
+      for (let i = 0; i < points.length - 1; i++) {
+        const piece = distance(points[i], points[i + 1]);
+        if (i < index) {
+          before = before + piece;
+        }
+        total = total + piece;
+      }
+      before = before + distance(points[index], crossPoint);
+      return Math.min(before, total - before);
+    }
+
+    function findCrossing(pointsA, pointsB) {
+      // 兩筆有沒有交叉？有的話回傳 { a: A 凸出來多少, b: B 凸出來多少 }，沒有回傳 null
+      for (let i = 0; i < pointsA.length - 1; i++) {
+        for (let j = 0; j < pointsB.length - 1; j++) {
+          const crossPoint = segmentCrossPoint(pointsA[i], pointsA[i + 1], pointsB[j], pointsB[j + 1]);
+          if (crossPoint !== null) {
+            return { a: shorterSide(pointsA, i, crossPoint), b: shorterSide(pointsB, j, crossPoint) };
+          }
+        }
+      }
+      return null;
+    }
+
+    function endNearOther(points, otherPoints) {
+      // 這一筆的兩個端點，離另一筆最近有多近（用來判斷是哪一筆「沒有穿過去」）
+      const start = closestDistance([points[0]], otherPoints);
+      const end = closestDistance([points[points.length - 1]], otherPoints);
+      return Math.min(start, end);
     }
 
     function makeDensePoints(median) {
@@ -1098,6 +1161,56 @@
             strokeHints[childB] = '沒有接到第 ' + (childA + 1) + ' 筆';
             // 提醒：跟哪一筆沒接好（「第幾筆」都是照小朋友寫的順序算）
           }
+        }
+      }
+
+      // 檢查「該交叉、凸出來的筆畫有沒有穿過去」
+      // 例如「也」的第 1 筆（橫折鉤）要穿過第 3 筆（豎曲鉤），往左凸出來
+      for (let a = 0; a < totalStrokes; a++) {
+        for (let b = a + 1; b < totalStrokes; b++) {
+          const standardCross = findCrossing(standardStrokes[a], standardStrokes[b]);
+          if (standardCross === null || Math.min(standardCross.a, standardCross.b) < CROSS_STANDARD) {
+            continue;
+            // 標準字裡這兩筆本來就沒有交叉（或只是碰到），跳過
+          }
+          const childA = matchedBy[a];
+          const childB = matchedBy[b];
+          // 小朋友寫的哪兩筆對應到 a、b
+          if (childA === -1 || childB === -1) {
+            continue;
+            // 有一筆沒寫到，跳過
+          }
+          if (strokeResults[childA] === 'place' || strokeResults[childB] === 'place') {
+            continue;
+            // 已經判成位置錯了，不用重複扣
+          }
+          const childCross = findCrossing(strokes[childA], strokes[childB]);
+          if (childCross !== null && childCross.a >= CROSS_MIN && childCross.b >= CROSS_MIN) {
+            continue;
+            // 有交叉，而且兩筆都穿過去了：寫對
+          }
+          // 沒有穿過去：找出是哪一筆不夠長、沒有凸出來
+          let shortStroke = childB;
+          // 先假設是後面寫的那一筆
+          let otherStroke = childA;
+          if (childCross !== null) {
+            if (childCross.a < childCross.b) {
+              shortStroke = childA;
+              otherStroke = childB;
+              // A 凸出來比較少：怪 A
+            }
+          } else if (endNearOther(strokes[childA], strokes[childB]) < endNearOther(strokes[childB], strokes[childA])) {
+            shortStroke = childA;
+            otherStroke = childB;
+            // 完全沒交叉：哪一筆的端點停在另一筆旁邊，就是那一筆沒穿過去
+          }
+          if (strokeResults[shortStroke] === 'good') {
+            goodCount = goodCount - 1;
+            // 原本算寫對，要扣回來
+          }
+          strokeResults[shortStroke] = 'place';
+          strokeHints[shortStroke] = '要穿過第 ' + (otherStroke + 1) + ' 筆、凸出來喔';
+          // 提醒：要穿過哪一筆（「第幾筆」照小朋友寫的順序算）
         }
       }
 
