@@ -876,9 +876,10 @@ const PIXEL_ICONS = {
 const iconImageCache = {};
 // 畫好的小圖示先存起來，同一個圖示不用每次重畫
 
-function iconHTML(name) {
+function iconHTML(name, width) {
   // 回傳一段 HTML：<img> 小圖示，可以直接放進按鈕的文字裡，例如 '回去釣魚 ' + iconHTML('rod')
   // 圖示的大小跟著旁邊的字變（CSS 的 .pixel-icon 在 game-style.css 裡）
+  // width（可以不寫）：指定圖示要多寬（像素），高度照比例，例如 iconHTML('fishBig', 56)
   if (!iconImageCache[name]) {
     const sprite = PIXEL_ICONS[name];
     const cellSize = 4;
@@ -899,7 +900,12 @@ function iconHTML(name) {
     iconImageCache[name] = canvas.toDataURL();
     // toDataURL：把畫布變成一張圖片的網址，<img> 就可以直接用
   }
-  return '<img class="pixel-icon" alt="" src="' + iconImageCache[name] + '">';
+  let style = '';
+  if (width) {
+    style = ' style="width: ' + width + 'px; height: auto"';
+    // 指定寬度時，高度自動照比例
+  }
+  return '<img class="pixel-icon" alt=""' + style + ' src="' + iconImageCache[name] + '">';
 }
 
 function fillIcons() {

@@ -2099,15 +2099,19 @@
       const list = document.getElementById('practiceList');
       list.innerHTML = '';
       const icons = ['fishSmall', 'fishMid', 'fishBig'];
+      const iconWidths = [32, 40, 56];
+      // 三種魚的小圖示要多寬（像素）：大魚最大、小魚最小
+      const practiceNames = ['配對', '描寫', '抄寫'];
+      // 按鈕上的難度名稱
       // 三種難度的小圖示
       for (let level = 1; level <= 3; level++) {
         const button = document.createElement('button');
         button.className = 'practice-button pixel-button';
-        const name = stageName(character, level - 1) + '（' + LEVEL_NAMES[level].split('：')[1] + '）';
-        // 例如「中魚（描紅）」：LEVEL_NAMES[2] 是「第二關：描紅」，split('：') 用冒號切開，拿後面那段
+        const name = stageName(character, level - 1) + '－' + practiceNames[level - 1];
+        // 例如「中魚－描寫」
         if (level - 1 <= stage) {
           // 這個難度可以練：魚現在的階段，以及比較簡單的難度
-          button.innerHTML = iconHTML(icons[level - 1]) + ' ' + name;
+          button.innerHTML = iconHTML(icons[level - 1], iconWidths[level - 1]) + ' ' + name;
           button.addEventListener('click', function () {
             window.location.href = 'level' + level + '.html?char=' + encodeURIComponent(character) + '&from=book';
             // 去那一關練習；from=book 讓關卡知道是從記錄本來的，練完會回到記錄本
