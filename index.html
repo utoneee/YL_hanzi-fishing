@@ -1417,7 +1417,8 @@
 
     function playerPosition() {
       // 角色坐在岸邊右邊（格）
-      return { x: gameWidth - 22, y: waterTop - 17 };
+      return { x: gameWidth - 22, y: waterTop - 17 - seatHeight(currentSceneId) };
+      // 溪邊的角色坐在大石頭上，要往上移一點（seatHeight 在 scene-background.js 裡）
     }
 
     function rodTip() {

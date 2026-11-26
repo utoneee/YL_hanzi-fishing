@@ -4,7 +4,7 @@
 //
 // 有兩種場景：
 //   'lake'   小湖：藍色的湖水、慢慢晃動的波紋
-//   'stream' 溪邊：清澈的藍綠色溪水、往右流動的水紋、岸邊的石頭、遠方的小瀑布
+//   'stream' 溪邊：有縱深的樹林、石頭小山的瀑布、岸邊的石頭和花、往右流動的溪水（drawStreamScene）
 //
 // 關卡頁面：在 </body> 前面加上 <script src="scene-background.js"></script>，
 //           會自動在最底層畫出風景（場景跟著這一頁的字決定，pageSceneId 在 game-data.js 裡）
@@ -27,10 +27,9 @@ const LANDSCAPE_TREE_COLORS = { T: '#2b8a3e', W: '#7f5539' };
 // 松樹的顏色
 
 const WATER_COLORS = {
-  lake:   ['#339af0', '#228be6', '#1c7ed6'],
-  stream: ['#3bc9db', '#22b8cf', '#1098ad']
+  lake:   ['#339af0', '#228be6', '#1c7ed6']
 };
-// 水的顏色（上、中、下三層）：小湖是藍色，溪邊是比較清澈的藍綠色
+// 小湖的水的顏色（上、中、下三層）。溪邊的水寫在 drawStreamScene 裡
 
 
 function drawLandscape(context, unit, gameWidth, gameHeight, waterTop, sceneId, time) {
@@ -60,6 +59,12 @@ function drawLandscape(context, unit, gameWidth, gameHeight, waterTop, sceneId, 
         }
       }
     }
+  }
+
+  if (sceneId === 'stream') {
+    drawStreamScene(rect, gameWidth, gameHeight, waterTop, time);
+    return;
+    // 溪邊有自己的畫法（有縱深的樹林、瀑布、石頭和花），畫完就結束
   }
 
   // ----- 天空：上深下淺的三條藍色帶 -----
@@ -111,28 +116,11 @@ function drawLandscape(context, unit, gameWidth, gameHeight, waterTop, sceneId, 
     }
   }
 
-  if (sceneId === 'stream') {
-    // ----- 溪邊：左邊的山有一條小瀑布 -----
-    const fallX = Math.round(gameWidth * 0.13) + 2;
-    // 瀑布的位置：左邊那座山，偏右一點
-    const fallTop = mountainBase - 8;
-    rect(fallX, fallTop, 2, waterTop - fallTop, '#e7f5ff');
-    // 白色的水柱（從山上一路流到水面）
-    for (let y = fallTop; y < waterTop; y = y + 3) {
-      const shift = Math.floor(time * 6 + y) % 3;
-      // 讓水柱上的淡藍色小點往下流動
-      rect(fallX + (y % 2), y + shift, 1, 1, '#a5d8ff');
-    }
-  }
 
   // ----- 遠方的草地和樹 -----
   rect(0, mountainBase, gameWidth, waterTop - mountainBase, '#82c91e');
   for (let x = -2, i = 0; x < gameWidth; x = x + 6, i++) {
     // 每隔 6 格種一棵樹（i 用來讓樹的高低有一點變化）
-    if (sceneId === 'stream' && Math.abs(x - gameWidth * 0.13) < 4) {
-      continue;
-      // 溪邊：瀑布前面不種樹，才看得到瀑布
-    }
     drawTree(Math.round(x), Math.round(waterTop * 0.62) - (i % 2));
   }
   rect(0, waterTop * 0.78, gameWidth, waterTop * 0.22, '#94d82d');
@@ -152,39 +140,236 @@ function drawLandscape(context, unit, gameWidth, gameHeight, waterTop, sceneId, 
   rect(0, waterTop + (gameHeight - waterTop) * 0.35, gameWidth, gameHeight, water[1]);
   rect(0, waterTop + (gameHeight - waterTop) * 0.7, gameWidth, gameHeight, water[2]);
 
+  // ----- 小湖：淡淡的白色波紋，左右輕輕晃動 -----
+  for (let i = 0; i < 14; i++) {
+    const rx = Math.round((i * 23) % gameWidth + Math.sin(time * 0.8 + i) * 2);
+    const ry = Math.round(waterTop + 2 + (i * 17) % Math.max(1, gameHeight - waterTop - 4));
+    rect(rx, ry, 3 + (i % 5), 1, 'rgba(255, 255, 255, 0.25)');
+  }
+}
+
+
+const SEAT_ROCK_HEIGHT = 4;
+// 溪邊右邊有一顆讓角色坐的大石頭，有幾格高（釣魚畫面會把角色往上移這麼多）
+
+function seatHeight(sceneId) {
+  // 這個場景的角色要往上移幾格（坐在石頭上）
   if (sceneId === 'stream') {
-    // ----- 溪邊：水底的小石頭 -----
-    for (let i = 0; i < 16; i++) {
-      const px = Math.round((i * 29 + 5) % gameWidth);
-      const py = Math.round(gameHeight - 2 - (i * 7) % 6);
-      rect(px, py, 2 + (i % 2), 1, i % 3 === 0 ? '#868e96' : '#adb5bd');
+    return SEAT_ROCK_HEIGHT;
+  }
+  return 0;
+}
+
+
+function drawStreamScene(rect, W, H, T, time) {
+  // 畫「溪邊」：從遠到近一層一層畫上去，後畫的會蓋住先畫的，看起來就有前後的縱深
+  //   rect：畫方塊的小工具；W、H：畫面幾格寬、幾格高；T：水面在第幾格；time：經過幾秒
+
+  function pine(x, baseY, height, dark, light, trunk) {
+    // 畫一棵點陣松樹：x 是中間、baseY 是樹的底部、height 是幾格高
+    // 左半邊用亮的綠色、右半邊用暗的綠色，看起來有光照到
+    const trunkHeight = Math.max(1, Math.round(height / 6));
+    rect(x, baseY - trunkHeight, 1, trunkHeight, trunk);
+    // 樹幹
+    const leafHeight = height - trunkHeight;
+    for (let row = 0; row < leafHeight; row++) {
+      const fromTop = row / leafHeight;
+      // 從樹頂往下的比例（0 是樹頂、1 是最下面）
+      const tier = (row % 4) / 4;
+      // 每 4 格一層，讓葉子一層一層的（像聖誕樹）
+      const half = Math.round((fromTop * 0.75 + tier * 0.25) * height * 0.35);
+      // 這一列的葉子往左右各伸出幾格
+      const y = baseY - trunkHeight - leafHeight + row;
+      rect(x - half, y, half + 1, 1, light);
+      rect(x + 1, y, half, 1, dark);
     }
-    // ----- 溪邊：往右流動的水紋（比湖水的波紋多、而且一直往右流） -----
-    for (let i = 0; i < 22; i++) {
-      const baseX = (i * 23) % gameWidth;
-      const x = Math.round((baseX + time * (6 + (i % 3) * 3)) % (gameWidth + 10) - 5);
-      // 每條水紋往右流的速度有快有慢；流出右邊就從左邊回來
-      const y = Math.round(waterTop + 2 + (i * 17) % Math.max(1, gameHeight - waterTop - 6));
-      rect(x, y, 4 + (i % 4), 1, 'rgba(255, 255, 255, 0.35)');
+  }
+
+  function rock(x, y, w, h, base, top, shadow) {
+    // 畫一顆圓圓的石頭：上面亮、下面暗，四個角削掉一格看起來是圓的
+    rect(x + 1, y, w - 2, h, base);
+    rect(x, y + 1, w, h - 2, base);
+    rect(x + 1, y, w - 2, 1, top);
+    rect(x + 1, y + 1, Math.max(1, Math.round(w / 3)), 1, top);
+    // 左上角的亮光
+    rect(x + 1, y + h - 1, w - 2, 1, shadow);
+    rect(x + w - 1, y + 1, 1, h - 2, shadow);
+    // 右邊和下面的影子
+  }
+
+  function daisy(x, y) {
+    // 白色小雛菊：十字形的白色花瓣，中間黃色
+    rect(x, y - 1, 1, 1, '#ffffff');
+    rect(x - 1, y, 3, 1, '#ffffff');
+    rect(x, y + 1, 1, 1, '#ffffff');
+    rect(x, y, 1, 1, '#fcc419');
+  }
+
+  function pinkFlower(x, y) {
+    // 粉紅色的小花
+    rect(x, y, 2, 1, '#f783ac');
+    rect(x, y + 1, 2, 1, '#e64980');
+  }
+
+  // ----- 1. 天空 -----
+  rect(0, 0, W, T, '#74c0fc');
+  rect(0, T * 0.12, W, T, '#a5d8ff');
+  rect(0, T * 0.24, W, T, '#d0ebff');
+  // 上深下淺
+  const clouds = [[0.12, 0.05, 0.8], [0.55, 0.02, 0.5], [0.82, 0.1, 1.1]];
+  for (let i = 0; i < clouds.length; i++) {
+    const x = Math.round((W * clouds[i][0] + time * clouds[i][2]) % (W + 20) - 4);
+    const y = Math.round(T * clouds[i][1]) + 1;
+    rect(x + 2, y, 7, 2, '#ffffff');
+    rect(x, y + 2, 11, 2, '#ffffff');
+    // 慢慢往右飄的雲
+  }
+
+  // ----- 2. 遠方的樹林（淡淡的、小小的，看起來很遠） -----
+  const farBase = Math.round(T * 0.5);
+  rect(0, farBase, W, T - farBase, '#8cc9a0');
+  for (let x = -1, i = 0; x < W + 2; x = x + 3, i++) {
+    pine(x, farBase + 1, 7 + (i * 5) % 4, '#7dbb93', '#a3d9b1', '#6f9e7f');
+    // 每隔 3 格一棵，高度 7～10 格輪流變化
+  }
+
+  // ----- 3. 近一點的樹林（深綠色、比較大，前後交錯） -----
+  const midBase = Math.round(T * 0.7);
+  rect(0, midBase - 2, W, T - midBase + 2, '#3d8b40');
+  for (let x = 1, i = 0; x < W + 4; x = x + 4 + (i * 3) % 3, i++) {
+    // 樹和樹之間隔 4～6 格，不要排得太整齊
+    if (x < 14) {
+      continue;
+      // 左邊是石頭小山，不種樹
     }
-    // ----- 溪邊：岸邊的石頭（一半在水裡） -----
-    const rocks = [[0.05, 5], [0.3, 4], [0.58, 6], [0.9, 4]];
-    // 每顆石頭的 [位置（畫面寬的幾成）, 寬度]
-    for (let i = 0; i < rocks.length; i++) {
-      const rx = Math.round(gameWidth * rocks[i][0]);
-      const rw = rocks[i][1];
-      rect(rx + 1, waterTop - 2, rw - 2, 1, '#adb5bd');
-      rect(rx, waterTop - 1, rw, 2, '#868e96');
-      rect(rx + 1, waterTop + 1, rw - 1, 1, '#495057');
-      // 上面淺灰、中間灰、下面深灰（泡在水裡的部分比較暗）
+    pine(x, midBase + (i * 2) % 3, 12 + (i * 7) % 7, '#1f6b2c', '#2f9e44', '#6b4423');
+    // 高度 12～18 格、底部高低差一點點，看起來有前有後
+  }
+
+  // ----- 4. 樹林裡一閃一閃的光點 -----
+  for (let i = 0; i < 10; i++) {
+    if (Math.sin(time * 2 + i * 1.9) > 0.3) {
+      const x = Math.round((i * 37 + 5) % W);
+      const y = Math.round(T * 0.28 + (i * 13) % Math.max(1, T * 0.35));
+      rect(x, y, 1, 1, '#fff3bf');
+      // 只有一部分的時間亮著，看起來在閃
     }
-  } else {
-    // ----- 小湖：淡淡的白色波紋，左右輕輕晃動 -----
-    for (let i = 0; i < 14; i++) {
-      const rx = Math.round((i * 23) % gameWidth + Math.sin(time * 0.8 + i) * 2);
-      const ry = Math.round(waterTop + 2 + (i * 17) % Math.max(1, gameHeight - waterTop - 4));
-      rect(rx, ry, 3 + (i % 5), 1, 'rgba(255, 255, 255, 0.25)');
+  }
+
+  // ----- 5. 草地（岸邊） -----
+  const grassTop = Math.round(T * 0.76);
+  rect(0, grassTop, W, T - grassTop, '#94d82d');
+  rect(0, grassTop, W, 1, '#a9e34b');
+  // 草地最上面亮一點
+
+  // ----- 6. 左邊的石頭小山和瀑布：水從山頂的大石頭下面流出來，一路流到溪裡 -----
+  const fallX = 6;
+  // 瀑布的左邊在第幾格（寬 6 格，放在畫面最左邊的石頭小山裡）
+  const fallWidth = 6;
+  const hillTop = Math.round(T * 0.42);
+  // 石頭小山的山頂在哪
+  const fallTop = hillTop + 4;
+  // 瀑布從山頂的大石頭下面開始流
+  const sand = ['#d4a373', '#ecc99b', '#a1724e'];
+  const dark = ['#c99a6b', '#e2bb8c', '#966646'];
+  // 兩種石頭的顏色：[本體、亮的地方、暗的地方]
+  rect(0, hillTop + 2, fallX + fallWidth + 8, T - hillTop - 2, '#a1724e');
+  // 小山的底色（石頭和石頭中間的縫）
+  rock(-3, hillTop + 1, 10, 9, dark[0], dark[1], dark[2]);
+  rock(-2, hillTop + 9, 9, 9, sand[0], sand[1], sand[2]);
+  rock(-3, T - 9, 10, 9, dark[0], dark[1], dark[2]);
+  // 瀑布左邊的石頭（由上往下疊）
+  rock(fallX + fallWidth - 1, hillTop + 3, 8, 8, sand[0], sand[1], sand[2]);
+  rock(fallX + fallWidth, hillTop + 10, 9, 9, dark[0], dark[1], dark[2]);
+  rock(fallX + fallWidth + 1, T - 8, 10, 8, sand[0], sand[1], sand[2]);
+  rock(fallX + fallWidth + 9, T - 5, 7, 5, dark[0], dark[1], dark[2]);
+  // 瀑布右邊的石頭（越往下越往右，像山坡）
+
+  const fallColors = ['#a5d8ff', '#e7f5ff', '#ffffff', '#d0ebff', '#e7f5ff', '#74c0fc'];
+  // 瀑布每一直條的顏色：中間亮、兩邊暗，看起來是圓圓的一道水
+  const fallHeight = T - fallTop;
+  for (let col = 0; col < fallWidth; col++) {
+    rect(fallX + col, fallTop, 1, fallHeight, fallColors[col]);
+    // 一直條、一直條的水
+    const speed = 12 + (col % 3) * 4;
+    // 每一條流的速度不太一樣，看起來比較自然
+    for (let k = 0; k < 2; k++) {
+      const y = fallTop + (time * speed + col * 5 + k * fallHeight / 2) % fallHeight;
+      rect(fallX + col, y, 1, 2, col === 0 || col === fallWidth - 1 ? '#d0ebff' : '#ffffff');
+      // 白色的水痕一直往下流（流到底再從上面出來）
     }
+  }
+  rock(fallX - 3, hillTop - 1, fallWidth + 6, 6, sand[0], sand[1], sand[2]);
+  // 山頂的大石頭：蓋住瀑布的最上面，看起來水是從石頭下面流出來的
+  rect(fallX, hillTop + 5, fallWidth, 1, '#74c0fc');
+  // 水剛流出來的地方，顏色深一點
+  rect(fallX - 1, hillTop - 2, 3, 1, '#74b816');
+  rect(fallX + fallWidth - 1, hillTop - 2, 4, 1, '#74b816');
+  // 山頂石頭上長的小草
+
+  // ----- 7. 岸邊的花 -----
+  const daisies = [[0.34, 6], [0.43, 7], [0.5, 8], [0.6, 7], [0.69, 4], [0.47, 3], [0.95, 4]];
+  for (let i = 0; i < daisies.length; i++) {
+    daisy(Math.round(W * daisies[i][0]), T - daisies[i][1]);
+  }
+  pinkFlower(fallX + fallWidth + 17, T - 3);
+  pinkFlower(fallX + fallWidth + 20, T - 2);
+  pinkFlower(Math.round(W * 0.62), T - 3);
+  // 粉紅色的花
+  rect(0, T - 1, W, 1, '#8d6e52');
+  // 岸邊的泥土
+
+  // ----- 7-2. 岸邊的石頭：有的一半泡在水裡 -----
+  const bankRocks = [[0.36, 7, 6], [0.45, 5, 4], [0.52, 8, 6], [0.62, 6, 5]];
+  // 每顆石頭的 [位置（畫面寬的幾成）, 寬度, 高度]
+  for (let i = 0; i < bankRocks.length; i++) {
+    const x = Math.round(W * bankRocks[i][0]);
+    const h = bankRocks[i][2];
+    rock(x, T - h + 2, bankRocks[i][1], h, '#adb5bd', '#dee2e6', '#868e96');
+    // 灰色的石頭，下面兩格泡在水裡
+    rect(x + 1, T - h + 1, 2, 1, '#74b816');
+    // 石頭上一點青苔
+  }
+
+  // ----- 7-3. 角色坐的大石頭（在右邊） -----
+  const seatX = W - 24;
+  rock(seatX, T - SEAT_ROCK_HEIGHT - 1, 18, SEAT_ROCK_HEIGHT + 3, sand[0], sand[1], sand[2]);
+  // 扁扁的大石頭，角色坐在上面（釣魚畫面會用 seatHeight 把角色往上移）
+  rect(seatX + 2, T - SEAT_ROCK_HEIGHT - 2, 3, 1, '#74b816');
+  rect(seatX + 13, T - SEAT_ROCK_HEIGHT - 2, 2, 1, '#74b816');
+  // 石頭上的一點青苔
+
+  // ----- 8. 溪水：遠的地方淺、近的地方深 -----
+  const deep = H - T;
+  rect(0, T, W, deep, '#66d9e8');
+  rect(0, T + deep * 0.15, W, deep, '#3bc9db');
+  rect(0, T + deep * 0.45, W, deep, '#22b8cf');
+  rect(0, T + deep * 0.75, W, deep, '#1098ad');
+  for (let i = 0; i < 26; i++) {
+    const near = ((i * 17) % 100) / 100;
+    // 這條水紋離我們多近（0 最遠、1 最近）
+    const y = Math.round(T + 2 + near * (deep - 5));
+    const length = 2 + Math.round(near * 5);
+    // 近的水紋比較長、遠的比較短（有縱深的感覺）
+    const speed = 4 + near * 10;
+    // 近的水看起來流得比較快
+    const x = Math.round(((i * 23) % W + time * speed) % (W + 10) - 5);
+    rect(x, y, length, 1, 'rgba(255, 255, 255, 0.4)');
+  }
+  // 瀑布落下的地方：白色的水花
+  for (let i = 0; i < 6; i++) {
+    const wobble = Math.round(Math.sin(time * 6 + i) * 1);
+    rect(fallX - 1 + i * 2, T + (i % 2) + wobble * 0, 2, 1, '#ffffff');
+    rect(fallX + i * 2 + wobble, T + 2, 1, 1, '#e7f5ff');
+  }
+  // 水邊長青苔的石頭（參考圖二）
+  const mossRocks = [[0.47, 4], [0.66, 5]];
+  for (let i = 0; i < mossRocks.length; i++) {
+    const x = Math.round(W * mossRocks[i][0]);
+    rect(x + 1, T - 1, mossRocks[i][1] - 2, 1, '#74b816');
+    rect(x, T, mossRocks[i][1], 2, '#868e96');
+    rect(x, T, mossRocks[i][1], 1, '#94d82d');
+    rect(x + 1, T + 2, mossRocks[i][1] - 2, 1, '#495057');
   }
 }
 
