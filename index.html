@@ -616,10 +616,22 @@
   <div id="slotScreen" class="overlay">
     <!-- 一開始：選檔案的畫面 -->
     <div class="pixel-box">
-      <div class="title">國字釣魚 <span data-icon="rod"></span><br>一起來釣魚吧！</div>
+      <div id="slotTitle" class="title">國字釣魚 <span data-icon="rod"></span><br>一起來釣魚吧！</div>
+      <!-- 標題：大人長按 2 秒會打開「測試入口」 -->
       <div id="slotList"></div>
       <!-- 玩家一、玩家二的檔案按鈕會由 JavaScript 放進來 -->
       <button id="guestButton" class="guest-button">訪客（不會存檔）</button>
+    </div>
+  </div>
+
+  <div id="testScreen" class="overlay hidden">
+    <!-- 測試入口：在選檔案畫面長按標題 2 秒才會出現（給大人測試用） -->
+    <div class="pixel-box">
+      <div class="title">測試入口</div>
+      <div class="unlock-text">用「訪客」檔案測試，所有場景都解鎖<br>不會影響玩家一、玩家二的存檔</div>
+      <div id="testList"></div>
+      <!-- 每個場景一個按鈕，由 JavaScript 放進來 -->
+      <button id="testCancelButton" class="guest-button"><span data-icon="arrowLeft"></span> 返回</button>
     </div>
   </div>
 
@@ -1929,6 +1941,76 @@
     });
 
 
+    // ---------- 測試入口（給大人用） ----------
+    // 在選檔案畫面「長按標題 2 秒」，會打開測試入口，可以直接進到任何一個場景
+    // 小朋友平常點一下標題不會有反應，不容易不小心打開
+
+    const testScreen = document.getElementById('testScreen');
+    // 測試入口的視窗
+    const TEST_HOLD_SECONDS = 2;
+    // 要按住標題幾秒才會打開
+    let testHoldTimer = null;
+    // 按住標題的計時器（null 代表沒有在按）
+
+    function startTestMode(sceneId) {
+      // 用「訪客」檔案進到 sceneId 這個場景測試
+      saveSlot('guest', { player: 0, name: '測試', progress: {}, scene: sceneId, testMode: true, announced: [sceneId] });
+      // 名字叫「測試」、所有場景都解鎖（testMode）、進度從頭開始，不會動到玩家一、玩家二
+      setCurrentSlot('guest');
+      testScreen.classList.add('hidden');
+      startGame();
+      showMessage('測試模式：' + getScene(sceneId).name);
+    }
+
+    function showTestScreen() {
+      // 打開測試入口：每個場景一個按鈕
+      const list = document.getElementById('testList');
+      list.innerHTML = '';
+      for (let i = 0; i < SCENES.length; i++) {
+        const scene = SCENES[i];
+        const button = document.createElement('button');
+        button.className = 'big-button pixel-button';
+        button.style.background = '#339af0';
+        // 藍色的按鈕
+        button.innerHTML = iconHTML('scene') + ' ' + scene.name;
+        button.addEventListener('click', function () {
+          startTestMode(scene.id);
+        });
+        list.appendChild(button);
+      }
+      testScreen.classList.remove('hidden');
+    }
+
+    function stopTestHold() {
+      // 手指放開（或滑走）了：取消計時
+      if (testHoldTimer !== null) {
+        clearTimeout(testHoldTimer);
+        testHoldTimer = null;
+      }
+    }
+
+    const slotTitle = document.getElementById('slotTitle');
+    slotTitle.addEventListener('pointerdown', function () {
+      stopTestHold();
+      testHoldTimer = setTimeout(function () {
+        testHoldTimer = null;
+        showTestScreen();
+        // 按滿 2 秒：打開測試入口
+      }, TEST_HOLD_SECONDS * 1000);
+    });
+    slotTitle.addEventListener('pointerup', stopTestHold);
+    slotTitle.addEventListener('pointerleave', stopTestHold);
+    slotTitle.addEventListener('pointercancel', stopTestHold);
+    slotTitle.addEventListener('contextmenu', function (event) {
+      event.preventDefault();
+      // 長按時不要跳出瀏覽器的選單
+    });
+    document.getElementById('testCancelButton').addEventListener('click', function () {
+      testScreen.classList.add('hidden');
+      // 返回選檔案畫面
+    });
+
+
     // ---------- 13. 選檔案、選角色 ----------
 
     function makeSpriteCanvas(sprite, colors, cellSize) {
@@ -2552,12 +2634,9 @@
     // 做出選角色按鈕
     const testScene = window.location.hash.replace('#test-', '');
     // 測試模式：網址後面加上 #test-場景代號（例如 #test-stream），直接進到那個場景
+    // （也可以在選檔案畫面長按標題 2 秒，從「測試入口」進去）
     if (window.location.hash.indexOf('#test-') === 0 && getScene(testScene).id === testScene) {
-      saveSlot('guest', { player: 0, name: '測試', progress: {}, scene: testScene, testMode: true, announced: [testScene] });
-      // 用「訪客」檔案來測試（不會動到玩家一、玩家二），名字叫「測試」，所有場景都解鎖
-      setCurrentSlot('guest');
-      startGame();
-      showMessage('測試模式：' + getScene(testScene).name);
+      startTestMode(testScene);
     } else if (isReturningFromLevel() && loadPlayer() >= 0) {
       startGame();
       // 從關卡回來：用同一個檔案繼續玩（isReturningFromLevel 在 game-data.js 裡）
