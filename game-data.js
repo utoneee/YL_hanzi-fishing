@@ -259,7 +259,7 @@ function recordAndDescribe(character, level, stars) {
   if (cameFromBook()) {
     // 從記錄本來的複習：魚不會長大，只告訴孩子複習得怎麼樣
     if (stars >= STARS_TO_PASS[level]) {
-      return '✨ 複習完成！';
+      return iconHTML('sparkle') + ' 複習完成！';
     }
     return '再練習一次吧！';
   }
@@ -267,7 +267,7 @@ function recordAndDescribe(character, level, stars) {
     grewThisVisit = true;
     // 記住：這次已經長大了
   } else if (grewThisVisit) {
-    return '🎉「' + character + '」已經長\u{E01E1}大了，回去釣魚吧！';
+    return iconHTML('party') + '「' + character + '」已經長\u{E01E1}大了，回去釣魚吧！';
     // 長大之後又重寫一次，還是告訴小朋友已經長大了
   }
   return growMessage(character, result);
@@ -276,15 +276,15 @@ function recordAndDescribe(character, level, stars) {
 function growMessage(character, result) {
   // 依照結果，做出一句給小朋友看的話
   if (cameFromBook()) {
-    return '✨ 複習完成！';
+    return iconHTML('sparkle') + ' 複習完成！';
     // 從記錄本來的複習：魚不會長大
   }
   if (result.newStage > result.oldStage) {
-    return '🎉「' + character + '」長\u{E01E1}大了！<br>變成' + stageName(character, result.newStage);
+    return iconHTML('party') + '「' + character + '」長\u{E01E1}大了！<br>變成' + stageName(character, result.newStage);
     // <br> 讓「變成大魚」換到下一行，比較好讀
   }
   if (result.oldStage === 3) {
-    return '✨ 複習完成！';
+    return iconHTML('sparkle') + ' 複習完成！';
   }
   return '拿到 ' + STARS_TO_PASS[result.level] + ' 顆星以上，「' + character + '」就會長\u{E01E1}大喔！';
   // 還沒過關：告訴小朋友要幾顆星（可以當場再寫一次）
@@ -625,7 +625,7 @@ function praiseFor(stars) {
   if (stars === 1) {
     return '不錯喔！';
   }
-  return '再試一次！加油 💪';
+  return '再試一次！加油 ' + iconHTML('muscle');
 }
 
 function showStars(box, stars, detailHTML) {
@@ -671,7 +671,8 @@ function showStars(box, stars, detailHTML) {
   }
 
   setTimeout(function () {
-    praise.textContent = praiseFor(stars);
+    praise.innerHTML = praiseFor(stars);
+    // 用 innerHTML：「加油」後面有小圖示
     praise.className = 'fade-in';
     // 星星都亮完後，評語出現
     detail.innerHTML = detailHTML;

@@ -267,7 +267,7 @@
     <div>
       <div class="pixel-sign level3-sign">第三關<br>抄寫</div>
       <!-- 木頭招牌（放在範例格左邊，畫面才不會變高） -->
-      <div>請照著<br>寫寫看 👉</div>
+      <div>請照著<br>寫寫看 <span data-icon="point"></span></div>
     </div>
     <!-- 說明文字 -->
     <div id="sampleArea" class="grid-shadow">
@@ -1180,7 +1180,7 @@
     // ---------- 12. 其他按鈕 ----------
 
     // ---------- 打勾按鈕變成「回去釣魚」 ----------
-    // 從釣魚過來時，按下「確定」看完星星，打勾按鈕會原地變成 🎣「回去釣魚」
+    // 從釣魚過來時，按下「確定」看完星星，打勾按鈕會原地變成釣竿小圖示＋「回去」
     // 孩子的手指就在那裡，不用到畫面最上面找按鈕；如果又開始寫或擦，會變回打勾
 
     const checkButton = document.getElementById('checkButton');
@@ -1194,7 +1194,7 @@
       checkGoesBack = goesBack;
       if (goesBack) {
         checkButton.innerHTML = '<span class="back-icon">' + backButtonLabel() + '</span><span class="back-text">回去</span>';
-        // 從釣魚來的是 🎣、從記錄本來的是 📖（backButtonLabel 在 game-data.js 裡）
+        // 從釣魚來的是釣竿、從記錄本來的是記錄本（backButtonLabel 在 game-data.js 裡）
         checkButton.style.background = '#20c997';
         // 湖水綠的「回去釣魚」
       } else {

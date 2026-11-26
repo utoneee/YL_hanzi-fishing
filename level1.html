@@ -284,7 +284,7 @@
   <div id="message"></div>
   <!-- 提示文字 -->
 
-  <button id="nextButton" class="pixel-button">下一題 ➜</button>
+  <button id="nextButton" class="pixel-button">下一題 <span data-icon="arrowRight"></span></button>
   <!-- 下一題按鈕 -->
 
   </main>
@@ -442,7 +442,7 @@
 
       progressBox.textContent = '第 ' + (questionIndex + 1) + ' 題 / 共 ' + questionOrder.length + ' 題';
       if (FISH_CHARACTER !== null) {
-        progressBox.textContent = '🐟 ' + LEVEL_NAMES[1];
+        progressBox.innerHTML = iconHTML('fishSmall') + ' ' + LEVEL_NAMES[1];
         // 從釣魚過來的只有一題，改成顯示關卡名稱
       }
       // 更新進度
@@ -523,7 +523,7 @@
           // 0 顆星：沒過關
           return;
         }
-        messageBox.textContent = '再想想看喔！🤔';
+        messageBox.innerHTML = '再想想看喔！' + iconHTML('think');
         return;
         // 讓小朋友再選一次
       }
@@ -590,10 +590,10 @@
         nextButton.style.background = '#20c997';
         // 湖水綠，跟其他關卡的「回去」按鈕同一個顏色
       } else if (questionIndex === questionOrder.length - 1) {
-        nextButton.textContent = '看看成績 🎉';
+        nextButton.innerHTML = '看看成績 ' + iconHTML('party');
         // 最後一題：按鈕改成「看看成績」
       } else {
-        nextButton.textContent = '下一題 ➜';
+        nextButton.innerHTML = '下一題 ' + iconHTML('arrowRight');
         // 其他題：「下一題」
       }
       showStars(messageBox, stars, detail);
@@ -638,9 +638,9 @@
       // 成績畫面的圖片：一條魚
       choicesBox.innerHTML = '';
       // 拿掉選項按鈕
-      messageBox.innerHTML = '你一共拿到<br>⭐ ' + totalStars + ' / ' + maxStars + ' 顆星';
+      messageBox.innerHTML = '你一共拿到<br>' + iconHTML('star') + ' ' + totalStars + ' / ' + maxStars + ' 顆星';
       // 顯示總星數
-      nextButton.textContent = '再玩一次 🔁';
+      nextButton.innerHTML = '再玩一次 ' + iconHTML('replay');
       nextButton.style.display = 'inline-block';
     }
 

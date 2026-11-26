@@ -616,6 +616,248 @@ const PIXEL_ICONS = {
     '.OBBBBBBBBBBO.',
     '.OBBBBBBBBBBO.',
     '.OOOOOOOOOOOO.'
+  ],
+  sparkle: [
+    // 閃亮：複習完成、釣到金色的魚
+    '......O.......',
+    '.....OYO......',
+    '.....OYO...O..',
+    '..OOOYYYOOOYO.',
+    '.OYYYYYYYYOYO.',
+    '..OOOYYYOO.O..',
+    '.....OYO......',
+    '.....OYO..O...',
+    '......O..OYO..',
+    '.........OYO..',
+    '..O....OOYYYOO',
+    '.OYO....OOYOO.',
+    '..O.......YO..',
+    '.........OO...'
+  ],
+  party: [
+    // 拉炮：長大了、解鎖新地點、釣到魚
+    '..R.....B..Y..',
+    '.....G........',
+    '.Y.......R....',
+    '......B....G..',
+    '...R......Y...',
+    '........G.....',
+    '.....OOOO..B..',
+    '....OEEEEO....',
+    '...OEYEEO..R..',
+    '..OEEEYO......',
+    '.OEYEEO...Y...',
+    'OEEEYO........',
+    'OOEEO.........',
+    '.OOO..........'
+  ],
+  muscle: [
+    // 加油的手臂：再試一次
+    '........OOOO..',
+    '.......OSSSSO.',
+    '.......OSSSSO.',
+    '........OSSO..',
+    '..OOO...OSSO..',
+    '.OSSSOO.OSSO..',
+    'OSSSSSSOOSSO..',
+    'OSSSSSSSSSSO..',
+    'OBBSSSSSSSO...',
+    'OBBOOOOOOO....',
+    'OOO...........'
+  ],
+  pencil: [
+    // 鉛筆：開始挑戰
+    '..........OOO.',
+    '.........OccO.',
+    '........OOOOO.',
+    '.......OYYYO..',
+    '......OYYYO...',
+    '.....OYYYO....',
+    '....OYYYO.....',
+    '...OYYYO......',
+    '..OCCCO.......',
+    '.OCCCO........',
+    '.OKCO.........',
+    'OKOO..........',
+    'OO............'
+  ],
+  scene: [
+    // 風景：場景的名字
+    'OOOOOOOOOOOOOO',
+    'OBBBBBBBBBYYBO',
+    'OBBBBBBBBBYYBO',
+    'OBBBBWBBBBBBBO',
+    'OBBBWWWBBBBBBO',
+    'OBBWWbbbBBBBBO',
+    'OBbbbbbbbBBBBO',
+    'OGGGGGGGGGGGGO',
+    'OBBBBBBBBBBBBO',
+    'ObbbbbbWWbbbbO',
+    'OBBBBBBBBBBBBO',
+    'OOOOOOOOOOOOOO'
+  ],
+  lock: [
+    // 鎖頭：還沒解鎖
+    '...OOOOOO...',
+    '..OQQQQQQO..',
+    '.OQO....OQO.',
+    '.OQO....OQO.',
+    '.OQO....OQO.',
+    'OOOOOOOOOOOO',
+    'OYYYYYYYYYYO',
+    'OYYYYOOYYYYO',
+    'OYYYYOOYYYYO',
+    'OYYYYYOYYYYO',
+    'OyyyyyyyyyyO',
+    'OOOOOOOOOOOO'
+  ],
+  fishSmall: [
+    // 小魚：只有黑色線條
+    '....OOOOO........',
+    '..OO.....OO.....O',
+    '.O.........O...OO',
+    'O...........O.O.O',
+    'O............O..O',
+    'O...........O.O.O',
+    '.O.........O...OO',
+    '..OO.....OO.....O',
+    '....OOOOO........'
+  ],
+  fishMid: [
+    // 中魚：圓滾滾的橘色魚
+    '...OOOOOO.........',
+    '.OOEEEEEEOO.....OO',
+    'OEEEEEEEEEEO...OEO',
+    'OEKEEEEEEEEEOOOEEO',
+    'OEEEEEEEEEEEEEEEEO',
+    'OEEEEEEEEEEEOOOEEO',
+    '.OEEEEEEEEEO...OEO',
+    '..OOEEEEEOO.....OO',
+    '....OOOOO.........'
+  ],
+  fishBig: [
+    // 大魚：像鯊魚的藍色魚
+    '..........OO..........',
+    '.........OBO..........',
+    '........OBBO..........',
+    '.....OOOBBBBOOO.....OO',
+    '...OOBBBBBBBBBBOO..OBO',
+    '..OBBKBBBBBBBBBBBOOBBO',
+    '.OBBBBBBBBBBBBBBBBBBBO',
+    '..OOOWWWWWWWWWBBBOOBBO',
+    '.OWWWWWWWWWWWWBBO..OBO',
+    '..OOWWWWWWWWWBBO....OO',
+    '....OOOOOWWOOOO.......',
+    '........OWO...........',
+    '........OO............'
+  ],
+  pin: [
+    // 圖釘：你在這裡
+    '...OOOO...',
+    '..ORRRRO..',
+    '.ORWRRRRO.',
+    '.ORRRRRRO.',
+    '.ORRRRRRO.',
+    '..ORRRRO..',
+    '...OQQO...',
+    '...OQQO...',
+    '....OO....',
+    '....OO....'
+  ],
+  think: [
+    // 想一想的臉：再想想看
+    '.OOOO................',
+    'OBBBBO.....OOOOOOO...',
+    'OBOOBO....OYYYYYYYO..',
+    '.O.OBO...OYOOYYYOYYO.',
+    '..OBO...OYOYYOYYYOOYO',
+    '..OBO...OYYYYYYYYYYYO',
+    '..OOO..OYYYYKYYYYKYYY',
+    '..OBO..OYYYYYYYYYYYYY',
+    '..OOO..OYYYYYYYYYYYYY',
+    '.......OYYYYYYYYYYYYY',
+    '........OYYYYYYYYYYYO',
+    '........OYYYYYOOYYYYO',
+    '.........OYYYOYYOYYO.',
+    '..........OYYYYYYYO..',
+    '...........OOOOOOO...'
+  ],
+  star: [
+    // 星星
+    '......O......',
+    '.....OYO.....',
+    '.....OYO.....',
+    '....OYYYO....',
+    'OOOOOYYYOOOOO',
+    '.OYYYYYYYYYO.',
+    '..OYYYYYYYO..',
+    '...OYYYYYO...',
+    '...OYYOYYO...',
+    '..OYYO.OYYO..',
+    '..OOO...OOO..'
+  ],
+  replay: [
+    // 再一次：再玩一次
+    '....OOOOO.O.',
+    '..OOGGGGGOGO',
+    '.OGGOOOOOGGO',
+    '.OGO....OGGO',
+    'OGO....OGGGO',
+    'OGO....OOOOO',
+    'OGO.........',
+    'OGO.....OGO.',
+    '.OGO...OGGO.',
+    '.OGGOOOOGO..',
+    '..OOGGGGO...',
+    '....OOOO....'
+  ],
+  point: [
+    // 手指往右：請照著寫寫看
+    '...OOOOOOOOO',
+    'OOOSSSSSSSSO',
+    'OBOSSSOOOOOO',
+    'OBOSSSSSSO..',
+    'OBOSSSSSSO..',
+    'OBOSSSSSO...',
+    'OOOOOOOOO...'
+  ],
+  arrowLeft: [
+    // 往左的箭頭：返回
+    '...OO.......',
+    '..OHO.......',
+    '.OHHOOOOOOO.',
+    'OHHHHHHHHHHO',
+    '.OHHOOOOOOO.',
+    '..OHO.......',
+    '...OO.......'
+  ],
+  arrowRight: [
+    // 往右的箭頭：下一題
+    '.......OO...',
+    '.......OHO..',
+    '.OOOOOOOHHO.',
+    'OHHHHHHHHHHO',
+    '.OOOOOOOHHO.',
+    '.......OHO..',
+    '.......OO...'
+  ],
+  open: [
+    // 展開（往下的三角形）
+    'OOOOOOO',
+    'OCCCCCO',
+    '.OCCCO.',
+    '..OCO..',
+    '...O...'
+  ],
+  closed: [
+    // 收起（往右的三角形）
+    'OO....',
+    'OCOO..',
+    'OCCCOO',
+    'OCCCCO',
+    'OCCCOO',
+    'OCOO..',
+    'OO....'
   ]
 };
 

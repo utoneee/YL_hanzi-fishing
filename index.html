@@ -456,7 +456,7 @@
       /* 佔滿一整排（兩欄） */
       display: flex;
       justify-content: space-between;
-      /* 左邊場景名字、右邊 ▼ ▶ */
+      /* 左邊場景名字、右邊展開／收起的小三角形 */
       align-items: center;
       width: 100%;
       padding: 8px 12px;
@@ -620,7 +620,7 @@
       <div class="title">選一個好朋友<br>一起去釣魚吧！</div>
       <div id="pickList"></div>
       <!-- 三個角色按鈕會由 JavaScript 放進來 -->
-      <button id="pickBackButton" class="guest-button">← 返回</button>
+      <button id="pickBackButton" class="guest-button"><span data-icon="arrowLeft"></span> 返回</button>
     </div>
   </div>
 
@@ -649,11 +649,11 @@
   <div id="unlockScreen" class="overlay hidden">
     <!-- 解鎖新場景時的慶祝視窗 -->
     <div class="pixel-box">
-      <div class="title">🎉 新的地點解鎖了！</div>
+      <div class="title"><span data-icon="party"></span> 新的地點解鎖了！</div>
       <div id="unlockText" class="unlock-text"></div>
       <div id="unlockPreview"></div>
       <!-- 新場景的小圖 -->
-      <button id="goUnlockedButton" class="big-button pixel-button">去看看 ➜</button>
+      <button id="goUnlockedButton" class="big-button pixel-button">去看看 <span data-icon="arrowRight"></span></button>
       <button id="stayButton" class="big-button pixel-button">等一下</button>
     </div>
   </div>
@@ -682,20 +682,20 @@
       <div id="practiceList"></div>
       <!-- 三種難度的按鈕，由 JavaScript 放進來 -->
       <div class="book-tip practice-note">這裡是複習，魚不會長大<br>想讓魚長大，要去釣魚喔！</div>
-      <button id="practiceBackButton" class="guest-button">← 回記錄本</button>
+      <button id="practiceBackButton" class="guest-button"><span data-icon="arrowLeft"></span> 回記錄本</button>
     </div>
   </div>
 
   <div id="caughtScreen" class="overlay hidden">
     <!-- 釣到魚的視窗（一開始藏起來） -->
     <div class="pixel-box">
-      <div id="caughtTitle" class="title">釣到一條小魚！🎉</div>
+      <div id="caughtTitle" class="title">釣到一條小魚！</div>
       <!-- 標題：釣到哪一種魚 -->
       <div id="caughtCharacter">山</div>
       <!-- 魚身上的字 -->
       <div id="caughtLevel" class="level-name">第一關：看圖選字</div>
       <!-- 要挑戰哪一關 -->
-      <button id="practiceButton" class="big-button pixel-button">開始挑戰 ✏️</button>
+      <button id="practiceButton" class="big-button pixel-button">開始挑戰 <span data-icon="pencil"></span></button>
       <button id="keepFishingButton" class="big-button pixel-button">放牠回去 <span data-icon="rod"></span></button>
     </div>
   </div>
@@ -1695,9 +1695,10 @@
       // 依照魚的階段，顯示「釣到哪一種魚、要挑戰哪一關」
       caughtCharacterBox.textContent = fish.character;
       // 大大的國字
-      document.getElementById('caughtTitle').textContent = '釣到一' + measureWord(fish.character) + stageName(fish.character, fish.stage) + '！' + (fish.stage === 3 ? '✨' : '🎉');
+      document.getElementById('caughtTitle').innerHTML = '釣到一' + measureWord(fish.character) + stageName(fish.character, fish.stage) + '！' + iconHTML(fish.stage === 3 ? 'sparkle' : 'party');
+      // 金色的魚旁邊是閃亮的小圖示，其他是拉炮
       // 例如「釣到一條中魚！」「釣到一隻小蝦！」（measureWord、stageName 在 game-data.js 裡）
-      // 例如「釣到一條中魚！🎉」
+      // 例如「釣到一條中魚！」後面加拉炮小圖示
       let levelText = LEVEL_NAMES[levelForStage(fish.stage)];
       // 例如「第二關：描紅」
       if (fish.stage === 3) {
@@ -2006,10 +2007,10 @@
         const heading = document.createElement('button');
         heading.className = 'book-heading pixel-button';
         const label = document.createElement('span');
-        label.textContent = (unlocked ? '🏞️ ' : '🔒 ') + scene.name + '（學會 ' + countMastered(progress, scene.words) + ' / ' + scene.words.length + '）';
-        // 場景的標題，例如「🏞️ 小湖（學會 3 / 10）」；還沒解鎖的場景前面是 🔒
+        label.innerHTML = iconHTML(unlocked ? 'scene' : 'lock') + ' ' + scene.name + '（學會 ' + countMastered(progress, scene.words) + ' / ' + scene.words.length + '）';
+        // 場景的標題，例如「（風景小圖示）小湖（學會 3 / 10）」；還沒解鎖的場景前面是鎖頭小圖示
         const arrow = document.createElement('span');
-        // 右邊的箭頭：▼ 展開中、▶ 收起來了
+        // 右邊的小三角形：往下是展開中、往右是收起來了
         heading.appendChild(label);
         heading.appendChild(arrow);
         bookList.appendChild(heading);
@@ -2023,10 +2024,10 @@
           // 依照 openSections 顯示或藏起這一區，並換箭頭
           if (openSections[scene.id]) {
             section.classList.remove('collapsed');
-            arrow.textContent = '▼';
+            arrow.innerHTML = iconHTML('open');
           } else {
             section.classList.add('collapsed');
-            arrow.textContent = '▶';
+            arrow.innerHTML = iconHTML('closed');
           }
         }
         updateOpen();
@@ -2040,7 +2041,7 @@
           const locked = document.createElement('div');
           locked.className = 'book-locked';
           const need = unlockProgress(scene.id);
-          locked.textContent = '🔒 ' + SCENES[s - 1].name + '的魚都長成大魚，就會解鎖（' + need.done + ' / ' + need.total + '）';
+          locked.innerHTML = iconHTML('lock') + ' ' + SCENES[s - 1].name + '的魚都長成大魚，就會解鎖（' + need.done + ' / ' + need.total + '）';
           section.appendChild(locked);
           continue;
           // 還沒解鎖的場景：只顯示要怎麼解鎖，不顯示字
@@ -2088,7 +2089,7 @@
       document.getElementById('practiceStage').textContent = '現在是：' + stageName(character, stage);
       const list = document.getElementById('practiceList');
       list.innerHTML = '';
-      const icons = ['🐟', '🐠', '🐋'];
+      const icons = ['fishSmall', 'fishMid', 'fishBig'];
       // 三種難度的小圖示
       for (let level = 1; level <= 3; level++) {
         const button = document.createElement('button');
@@ -2097,13 +2098,13 @@
         // 例如「中魚（描紅）」：LEVEL_NAMES[2] 是「第二關：描紅」，split('：') 用冒號切開，拿後面那段
         if (level - 1 <= stage) {
           // 這個難度可以練：魚現在的階段，以及比較簡單的難度
-          button.textContent = icons[level - 1] + ' ' + name;
+          button.innerHTML = iconHTML(icons[level - 1]) + ' ' + name;
           button.addEventListener('click', function () {
             window.location.href = 'level' + level + '.html?char=' + encodeURIComponent(character) + '&from=book';
             // 去那一關練習；from=book 讓關卡知道是從記錄本來的，練完會回到記錄本
           });
         } else {
-          button.textContent = '🔒 ' + name;
+          button.innerHTML = iconHTML('lock') + ' ' + name;
           button.classList.add('locked');
           button.disabled = true;
           // 還沒長到這麼大，不能選
@@ -2203,16 +2204,16 @@
         const card = document.createElement('button');
         card.className = 'map-card pixel-button';
         card.appendChild(makeSceneCanvas(scene.id, 220, 90));
-        card.appendChild(document.createTextNode('🏞️ ' + scene.name));
+        card.insertAdjacentHTML('beforeend', iconHTML('scene') + ' ' + scene.name);
         const status = document.createElement('div');
         status.className = 'map-status';
         if (!unlocked) {
           const need = unlockProgress(scene.id);
-          status.textContent = '🔒 ' + SCENES[i - 1].name + '的魚都長成大魚就能來（' + need.done + ' / ' + need.total + '）';
+          status.innerHTML = iconHTML('lock') + ' ' + SCENES[i - 1].name + '的魚都長成大魚就能來（' + need.done + ' / ' + need.total + '）';
           card.classList.add('locked');
           // 還沒解鎖：灰色、按了沒反應
         } else if (scene.id === currentSceneId) {
-          status.textContent = '📍 你在這裡';
+          status.innerHTML = iconHTML('pin') + ' 你在這裡';
         } else {
           status.textContent = '點一下前往';
         }
