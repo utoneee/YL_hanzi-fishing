@@ -303,22 +303,32 @@ const PIXEL_PICTURES = {
     '.....OO..OO.............'
   ],
   '的': [
-    // 書包：我的書包
-    '....OOOOOO....',
-    '...ONNNNNNO...',
-    '..ONO....ONO..',
-    '.OOOOOOOOOOOO.',
-    'OBBBBBBBBBBBBO',
-    'OBBBBBBBBBBBBO',
-    'ObbbbbbbbbbbbO',
-    'OBBOOOOOOOOBBO',
-    'OBOBBBBBBBBOBO',
-    'OBOBBBYYBBBOBO',
-    'OBOBBBBBBBBOBO',
-    'OBOOOOOOOOOOBO',
-    'OBBBBBBBBBBBBO',
-    'ObbbbbbbbbbbbO',
-    '.OOOOOOOOOOOO.'
+    // 小朋友用兩隻手圈住自己的書：我的書
+    '.........OOOOOO.........',
+    '........OHHHHHHO........',
+    '.......OHHHHHSSSO.......',
+    '......OHHHHHHSSSSO......',
+    '......OHHSKSSSKSSO......',
+    '......OHHSKSSSKSSO......',
+    '......OSSPSSSSSPSO......',
+    '......OSSSMMMMMSSO......',
+    '.....OOOSSSMMMSSOOO.....',
+    '....ORRROSSSSSSORRRO....',
+    '...ORRROOOOOOOOOORRRO...',
+    '..ORRRObBBBBBBBBBORRRO..',
+    '..ORROObBBBBBBBBBOORRO..',
+    '..ORROObBBBBYBBBBOORRO..',
+    '.ORRO.ObBBBYYYBBBO.ORRO.',
+    '.ORRO.ObBYYYYYYYBO.ORRO.',
+    '.ORRROObBBYYYYYBBOORRRO.',
+    '..ORROOOBBBYYYBBOOORRO..',
+    '..ORRROSOBYYBYYOSORRRO..',
+    '...OROSSSOBBBBOSSSORO...',
+    '....OSSSSSOBBOSSSSSO....',
+    '.....OSSSOOOOOOSSSO.....',
+    '......OSO......OSO......',
+    '.......O........O.......',
+    '........................'
   ],
   '我': [
     // 一個小朋友舉手：我！
