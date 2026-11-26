@@ -36,29 +36,24 @@ const PICTURE_COLORS = {
 
 const PIXEL_PICTURES = {
   '拍': [
-    // 笑瞇瞇的小朋友，兩隻手斜斜的拍在一起，旁邊有黃色的「啪」
-    '.....OOOO..............OOO..y.......',
-    '...OOHHHHOO...........ODDDOy........',
-    '..OHHHHHHHHO.........ODDODOO........',
-    '.OHHHHHHHHHHO.......ODDODOSSO.......',
-    '.OHHSSSSSSHHO......ODDODOSSO..yy....',
-    '.OHSSSSSSSSHO.....ODDDDOSSOSOy......',
-    '.OSSKSSSSKSSO...OODDDDOSSOSO........',
-    '.OSKSKSSKSKSO..ODDDDDOSSOSO.........',
-    '.OSPSSSSSSPSO.ODDDDDOSSSSO..........',
-    '..OSSMMMMSSO..ODDDDOSSSSO.....yyy...',
-    '...OOSMMSOO..ODDDDOSSSSO............',
-    '..OOOOOOOOOOOBBDDOSSSSO.............',
-    '.OBBBBBBBBBOBBBBOSSSSSO.............',
-    '.OBBBBBBBBBBOBBBBSSSSO..............',
-    '.OBBBBBBBBBBOOBBBBSOO...............',
-    '.OBBBBBBBBBBO.OBBBO.................',
-    '.OBBBBBBBBBBO..OBO..................',
-    '.OBBBBBBBBBBO...O...................',
-    '.OBBBBBBBBBBO.......................',
-    '.OBBBBBBBBBBO.......................',
-    '.OBBBBBBBBBBO.......................',
-    '.OBBBBBBBBBBO.......................'
+    // 兩隻手拍在一起，旁邊有黃色的「啪」
+    '............y............',
+    '............y............',
+    '.y.....................y.',
+    '..y.....OOO..OOO......y..',
+    '...y...OSSSOOSSSO....y...',
+    '....y..OSSSOOSSSO...y....',
+    '.......OSSSOOSSSO........',
+    '......OOSSSOOSSSOO.......',
+    'yyyy..OSOSSOOSSOSO...yyyy',
+    '......OSOSSOOSSOSO.......',
+    '......OSSSSOOSSSSO.......',
+    '.......OSSSOOSSSO........',
+    '.......OSSSOOSSSO........',
+    '.......OBBBOOBBBO........',
+    '.......OBBBOOBBBO........',
+    '.......OOOOOOOOOO........',
+    '.........................'
   ],
   '手': [
     // 張開的手掌
@@ -299,31 +294,22 @@ const PIXEL_PICTURES = {
     '.....OO..OO.............'
   ],
   '的': [
-    // 小朋友用手抱著自己的書，旁邊黃色的弧線表示「這是我的！」
-    '............OOOO............',
-    '..........OOHHHHOO..........',
-    '.........OHHHHHHHHO.........',
-    '........OHHHHHHHHHHO........',
-    '........OHHSSSSSSHHO........',
-    '........OHSSSSSSSSHO........',
-    '........OSSKSSSSKSSO........',
-    '........OSKSKSSKSKSO........',
-    '........OSPSSSSSSPSO........',
-    '.........OSSMMMMSSO.........',
-    '..........OOSMMSOO..........',
-    '......OOOOOOOOOOOOOOOO......',
-    'y....ORRRRRRRRRRRRRRRROy....',
-    '.....ORRRROOOOOOOOORRRO.....',
-    '.y...ORRRObBBBBBBBBORRO.y...',
-    '.....ORROOOBBBYBBBOOORO.....',
-    '..y..OROSSSOBYYYBOSSSOO..y..',
-    '.....OROSSSOYYYYYOSSSOO.....',
-    '..y..OROSSSOBYYYBOSSSOO..y..',
-    '.....OROSSSOBYBYBOSSSOO.....',
-    '.y...OROSSSOBBBBBOSSSOO.y...',
-    '.....ORROOOBBBBBBBOOORO.....',
-    'y....ORRRROWWWWWWWWWOROy....',
-    '.....ORRRRROOOOOOOOORRO.....'
+    // 書包：我的書包
+    '....OOOOOO....',
+    '...ONNNNNNO...',
+    '..ONO....ONO..',
+    '.OOOOOOOOOOOO.',
+    'OBBBBBBBBBBBBO',
+    'OBBBBBBBBBBBBO',
+    'ObbbbbbbbbbbbO',
+    'OBBOOOOOOOOBBO',
+    'OBOBBBBBBBBOBO',
+    'OBOBBBYYBBBOBO',
+    'OBOBBBBBBBBOBO',
+    'OBOOOOOOOOOOBO',
+    'OBBBBBBBBBBBBO',
+    'ObbbbbbbbbbbbO',
+    '.OOOOOOOOOOOO.'
   ],
   '我': [
     // 一個小朋友舉手：我！
@@ -347,27 +333,20 @@ const PIXEL_PICTURES = {
     '...OO..OO......'
   ],
   '分': [
-    // 一顆蘋果切成兩半：分開
-    '...............y...y..........',
-    '...............y...y..........',
-    '...........GG..y..y...........',
-    '..........NGG..y..y...........',
-    '.......OOONOO.....OOOOOO......',
-    '....OOORRRRCCO...ORRRRRRO.....',
-    '...OWWRRRRRCCO..ORRCCCCRRO....',
-    '...OWRRRRRRCCO.ORRCCCCCCRRO...',
-    '...ORRRRRRRCCO.ORCCCCCCCCRO...',
-    '..ORRRRRRRRCCOORRCCCCYCCCRRO..',
-    '..ORRRRRRRRCCOORCCCCCYCCCCRO..',
-    '..ORRRRRRRRCCOORCCCCHYCCCCRO..',
-    '..ORRRRRRRRCCOORCCCCCYCCCCRO..',
-    '..ORRRRRRRRCCOORCCCCCYHCCCRO..',
-    '..ORRRRRRRRCCOORRCCCCYCCCRRO..',
-    '...ORRRRRRRCCO.ORCCCCYCCCRO...',
-    '....ORRRRRRCCO.ORRCCCCCCRRO...',
-    '.....ORRRRRCCO..ORRCCCCRRO....',
-    '......ORRRRCCO...ORRRRRRO.....',
-    '.......OOOOOO.....OOOOOO......'
+    // 蛋糕切下一塊：分蛋糕
+    '.......OOO...........OO...',
+    '......ORRRO.........ORRO..',
+    '......ORRRO........ORRRRO.',
+    '.OOOOOORRROOOOOO...OORROO.',
+    'OcccccccccccccccO.OccccccO',
+    'OcccccccccccccccO.OccccccO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'OcccccccccccccccO.OccccccO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'OCCCCCCCCCCCCCCCO.OCCCCCCO',
+    'ONNNNNNNNNNNNNNNO.ONNNNNNO',
+    '.OOOOOOOOOOOOOOO...OOOOOO.'
   ],
   '好': [
     // 比讚：好！
