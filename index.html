@@ -766,6 +766,12 @@
     const REEL_TIME = 6;
     // 魚咬鉤後，有幾秒可以把魚拉上來，超過就跑掉
 
+    const HAPPY_SECONDS = 1.5;
+    // 釣到魚時，角色開心地跳幾秒（跳 3 下）
+
+    const SAD_SECONDS = 2;
+    // 魚跑掉時，角色難過幾秒
+
 
     // ---------- 2. 點陣圖（每一個字母代表一種顏色，「.」代表透明） ----------
 
@@ -979,6 +985,13 @@
     // 畫面上方的提示文字
     let messageTimer = 0;
     // 暫時的提示（例如「魚跑掉了」）還要顯示幾秒
+
+    let happyTime = 0;
+    // 角色「開心」還要持續幾秒（釣到魚時跳起來）
+    let sadTime = 0;
+    // 角色「難過」還要持續幾秒（魚跑掉時）
+    let tugTime = 0;
+    // 拉魚時每點一下，角色「用力一下」還要持續幾秒
 
     let currentSceneId = 'lake';
     // 現在在哪個場景（'lake' 小湖、'stream' 溪邊）
@@ -1413,13 +1426,132 @@
       return { x: player.x - 20, y: player.y - 7 };
     }
 
+    function playerMood() {
+      // 角色現在的心情：'happy' 開心、'sad' 難過、'strain' 用力拉魚、'normal' 平常
+      if (happyTime > 0) {
+        return 'happy';
+      }
+      if (sadTime > 0) {
+        return 'sad';
+      }
+      if (hookState === 'hooked') {
+        return 'strain';
+      }
+      return 'normal';
+    }
+
+    function playerOffset() {
+      // 依照心情，角色要往哪裡移動幾格（x 往右是正、y 往下是正）
+      const mood = playerMood();
+      if (mood === 'happy') {
+        const t = HAPPY_SECONDS - happyTime;
+        // 開心了幾秒
+        return { x: 0, y: -Math.round(Math.abs(Math.sin(t / HAPPY_SECONDS * Math.PI * 3)) * 3) };
+        // 跳 3 下：sin 在這段時間裡會有 3 個「山」，每個山就是跳一下，最高跳 3 格
+      }
+      if (mood === 'sad') {
+        return { x: 0, y: 1 };
+        // 難過：身體往下沉一格
+      }
+      if (mood === 'strain') {
+        let x = 1;
+        // 拉魚：身體往後（往右）仰一格
+        if (Math.sin(totalTime * 30) > 0) {
+          x = 2;
+          // 左右晃（很快地在 1 格和 2 格之間換來換去）
+        }
+        if (tugTime > 0) {
+          return { x: x + 1, y: -1 };
+          // 剛剛點了一下：再用力往後拉一格、往上一點
+        }
+        return { x: x, y: 0 };
+      }
+      return { x: 0, y: Math.floor(totalTime) % 2 };
+      // 平常：每一秒輕輕上下動一格，像在呼吸（% 2 讓它在 0 和 1 之間輪流）
+    }
+
+    const PLAYER_FACE_LETTER = ['W', 'W', 'B'];
+    // 每個角色眼睛旁邊的臉是什麼顏色（點陣圖裡的字母）：小貓白、企鵝白、水獺咖啡色
+
+    const FACE_COLORS = { sweat: '#74c0fc', mouth: '#e8590c', sparkle: '#ffe066' };
+    // 汗、張開的嘴、開心的光點的顏色
+
+    function drawFace(x, y) {
+      // 在角色臉上畫表情（x、y 是角色左上角的位置）
+      const mood = playerMood();
+      if (mood === 'normal') {
+        return;
+        // 平常的表情就是點陣圖本來的樣子，不用改
+      }
+      const colors = PLAYERS[playerIndex].colors;
+      const eye = colors.E;
+      // 眼睛的顏色
+      const skin = colors[PLAYER_FACE_LETTER[playerIndex]];
+      // 臉的顏色
+      function dot(dx, dy, color) {
+        rect(x + dx, y + dy, 1, 1, color);
+        // 在角色的第 dx 欄、第 dy 列畫一格
+      }
+      const eyeSpots = [[4, 6], [4, 7], [9, 6], [9, 7]];
+      for (let i = 0; i < eyeSpots.length; i++) {
+        dot(eyeSpots[i][0], eyeSpots[i][1], skin);
+        // 先用臉的顏色把原本的眼睛蓋掉
+      }
+      let cells = [];
+      // 這個表情要畫的眼睛格子
+      if (mood === 'strain') {
+        cells = [[3, 5], [4, 6], [3, 7], [10, 5], [9, 6], [10, 7]];
+        // 用力：眼睛瞇成 > <
+        const sweat = [[15, -1], [14, 0], [15, 0], [14, 1], [15, 1], [16, 3], [16, 4]];
+        for (let i = 0; i < sweat.length; i++) {
+          dot(sweat[i][0], sweat[i][1], FACE_COLORS.sweat);
+          // 頭旁邊的汗珠
+        }
+      } else if (mood === 'happy') {
+        cells = [[3, 7], [4, 6], [5, 7], [8, 7], [9, 6], [10, 7]];
+        // 開心：眼睛彎成 ^ ^
+        if (PLAYERS[playerIndex].sprite[9][6] !== 'A') {
+          dot(6, 9, FACE_COLORS.mouth);
+          dot(7, 9, FACE_COLORS.mouth);
+          // 張嘴笑（企鵝有橘色的喙，就不另外畫嘴巴）
+        }
+        const centers = [[-2, 2], [15, 1]];
+        // 兩邊的小光點
+        for (let i = 0; i < centers.length; i++) {
+          const cx = centers[i][0];
+          const cy = centers[i][1];
+          dot(cx, cy, FACE_COLORS.sparkle);
+          dot(cx - 1, cy, FACE_COLORS.sparkle);
+          dot(cx + 1, cy, FACE_COLORS.sparkle);
+          dot(cx, cy - 1, FACE_COLORS.sparkle);
+          dot(cx, cy + 1, FACE_COLORS.sparkle);
+          // 十字形的光點
+        }
+      } else if (mood === 'sad') {
+        cells = [[4, 7], [9, 7], [4, 5], [3, 6], [9, 5], [10, 6]];
+        // 難過：眼睛往下看，眉毛往外下垂
+        dot(4, 8, FACE_COLORS.sweat);
+        dot(4, 9, FACE_COLORS.sweat);
+        // 掉一滴眼淚
+      }
+      for (let i = 0; i < cells.length; i++) {
+        dot(cells[i][0], cells[i][1], eye);
+        // 畫上新的眼睛
+      }
+    }
+
     function drawPlayerAndRod() {
       if (playerIndex === -1) {
         return;
         // 還沒選角色就不畫
       }
-      const player = playerPosition();
-      const tip = rodTip();
+      const offset = playerOffset();
+      // 角色現在的動作，要往哪裡移動幾格（呼吸、晃動、跳起來、往下沉）
+      const home = playerPosition();
+      const homeTip = rodTip();
+      const player = { x: home.x + offset.x, y: home.y + offset.y };
+      const tip = { x: homeTip.x + offset.x, y: homeTip.y + offset.y };
+      // 角色和釣竿一起移動，釣竿才不會跟手分開
       let bend = 0;
       if (hookState === 'hooked') {
         bend = Math.round(Math.sin(totalTime * 20) * 1 + 2);
@@ -1429,6 +1561,8 @@
       // 釣竿（咖啡色的點陣線）：從角色的手到尖端
       drawSprite(ctx, PLAYERS[playerIndex].sprite, PLAYERS[playerIndex].colors, player.x, player.y, unit, false);
       // 畫角色（畫在釣竿上面，看起來像拿著釣竿）
+      drawFace(player.x, player.y);
+      // 再畫上現在的表情
 
       let hookX = tip.x + 0.5;
       let hookY = tip.y + 5;
@@ -1640,6 +1774,8 @@
         if (power >= 100) {
           // 集滿了：魚跳出水面！
           hookState = 'leaping';
+          happyTime = HAPPY_SECONDS;
+          // 角色開心地跳起來
           playSound('caught');
           // 水花聲 + 歡樂的音階
           leapTime = 0;
@@ -1649,6 +1785,8 @@
           // 時間到了：魚跑掉
           biter.fleeing = true;
           // 這條魚開始逃跑
+          sadTime = SAD_SECONDS;
+          // 角色難過一下
           playSound('escape');
           // 往下的「嗚嗚」
           biter.direction = biter.direction * -1;
@@ -1764,6 +1902,8 @@
       if (hookState === 'hooked') {
         power = power + TAP_POWER;
         // 拉魚中：每點一下集氣條增加
+        tugTime = 0.12;
+        // 角色用力拉一下（0.12 秒）
         playSound('reel', power);
         // 每點一下一個短音，集氣越滿音越高
         return;
@@ -2355,6 +2495,10 @@
         messageTimer = messageTimer - seconds;
         // 暫時提示的倒數
       }
+      happyTime = Math.max(0, happyTime - seconds);
+      sadTime = Math.max(0, sadTime - seconds);
+      tugTime = Math.max(0, tugTime - seconds);
+      // 角色表情的倒數（Math.max 讓它最小停在 0）
 
       if (hookState !== 'caught') {
         moveFishes(seconds);
