@@ -47,6 +47,28 @@
       /* iPhone 長按不要跳出選單 */
     }
 
+    .top-message {
+      /* 水面下提示框裡的文字：用網頁文字（不畫在畫布上），注音字型的寬度才量得準，置中才不會跑掉 */
+      position: fixed;
+      /* 位置由 JavaScript 依照框框算好 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 文字放在正中間 */
+      white-space: nowrap;
+      /* 不換行（放不下會自動縮小字） */
+      overflow: hidden;
+      /* 萬一還是太長，也不要跑出框框 */
+      color: #5c3d2e;
+      font-family: "Bpmf Huninn", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      pointer-events: none;
+      /* 不擋住手指：點到這裡還是算點在畫布上 */
+    }
+
+    .top-message.hidden {
+      display: none;
+    }
+
     #game {
       /* 遊戲畫布 */
       display: block;
@@ -602,6 +624,8 @@
 
 <body>
   <canvas id="game"></canvas>
+  <div id="topMessage" class="top-message hidden"></div>
+  <!-- 水面下的提示文字（例如「點一下水面，放下魚鉤」）：框框畫在畫布上，字用網頁文字放在框框上面 -->
   <!-- 整個釣魚遊戲都畫在這張畫布上 -->
 
   <button id="playerButton" class="top-button pixel-button hidden">玩家一</button>
@@ -1603,8 +1627,56 @@
 
     // ---------- 10. 畫面上方的提示和集氣條 ----------
 
+    const topMessageBox = document.getElementById('topMessage');
+    // 提示文字（網頁文字，蓋在畫布的框框上面）
+    let topMessageKey = '';
+    // 上一次顯示的內容和位置（一樣的話就不用重新排，比較省電）
+
+    function showTopMessage(text, x, y, w, h) {
+      // 把提示文字放到框框裡：x、y 是左上角、w、h 是寬高（都是「格」）
+      const key = text + '|' + x + '|' + y + '|' + w + '|' + h + '|' + unit;
+      if (key === topMessageKey) {
+        return;
+        // 跟上次一樣，不用改
+      }
+      topMessageKey = key;
+      topMessageBox.textContent = text;
+      topMessageBox.style.left = x * unit + 'px';
+      topMessageBox.style.top = y * unit + 'px';
+      topMessageBox.style.width = w * unit + 'px';
+      topMessageBox.style.height = h * unit + 'px';
+      topMessageBox.classList.remove('hidden');
+      let fontSize = Math.round(unit * 4);
+      // 字的大小：先試 4 格高
+      topMessageBox.style.fontSize = fontSize + 'px';
+      while (topMessageBox.scrollWidth > topMessageBox.clientWidth && fontSize > 10) {
+        fontSize = fontSize - 1;
+        topMessageBox.style.fontSize = fontSize + 'px';
+        // scrollWidth 是文字真正需要的寬度（瀏覽器量的，連注音一起算）；放不下就縮小一點再量
+      }
+    }
+
+    if (document.fonts) {
+      document.fonts.ready.then(function () {
+        topMessageKey = '';
+        // 注音字型下載好之後，字的寬度會變，下一次畫的時候重新量一次
+      });
+      document.fonts.addEventListener('loadingdone', function () {
+        topMessageKey = '';
+      });
+    }
+
+    function hideTopMessage() {
+      // 沒有提示的時候，把文字藏起來
+      if (topMessageKey !== '') {
+        topMessageKey = '';
+        topMessageBox.classList.add('hidden');
+      }
+    }
+
     function drawTopPanel() {
       if (playerIndex === -1) {
+        hideTopMessage();
         return;
         // 還沒選角色就不顯示
       }
@@ -1623,6 +1695,7 @@
         }
       }
       if (text === '') {
+        hideTopMessage();
         return;
       }
 
@@ -1637,22 +1710,8 @@
       // 咖啡色外框
       rect(7, boxTop + 1, gameWidth - 14, boxHeight - 2, '#fff9db');
       // 淡黃色底
-      ctx.fillStyle = '#5c3d2e';
-      let fontSize = Math.round(unit * 4);
-      // 字的大小：先試 4 格高
-      const maxWidth = (gameWidth - 18) * unit;
-      // 文字最寬只能這麼寬（框的寬度扣掉左右留白）
-      ctx.font = fontSize + 'px "Bpmf Huninn", "PingFang TC", "Microsoft JhengHei", sans-serif';
-      // 用注音字型（每個字旁邊有注音，所以字會比較寬）
-      while (ctx.measureText(text).width > maxWidth && fontSize > 10) {
-        fontSize = fontSize - 1;
-        ctx.font = fontSize + 'px "Bpmf Huninn", "PingFang TC", "Microsoft JhengHei", sans-serif';
-        // measureText 量出文字有多寬；太寬就把字縮小一點，再量一次
-      }
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, gameWidth / 2 * unit, (boxTop + 4.7) * unit);
-      // 寫上提示文字
+      showTopMessage(text, 9, boxTop + 1, gameWidth - 18, 7.4);
+      // 寫上提示文字：放在框框裡上面那一段（左右各留一點空），用網頁文字顯示
 
       if (hookState === 'hooked') {
         // 集氣條
