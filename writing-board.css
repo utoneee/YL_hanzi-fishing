@@ -1,0 +1,101 @@
+/* ==========================================================
+   writing-board.css：第二關（描寫）和第三關（抄寫）共用的樣式
+   田字格、寫字的畫布、三個工具按鈕等，兩關長得一樣的部分放在這裡
+   ========================================================== */
+
+html, body {
+  /* 同時設定整個網頁（html）和內容區（body） */
+  margin: 0;
+  /* 拿掉瀏覽器預設的外邊距 */
+  padding: 0;
+  /* 拿掉瀏覽器預設的內邊距 */
+  overscroll-behavior: none;
+  /* 手機上滑到底時，不要出現「彈一下」的效果 */
+}
+
+body {
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  /* 字型：依序嘗試蘋果、微軟、Google 的繁體中文字型 */
+  text-align: center;
+  /* 文字和按鈕都置中 */
+  -webkit-user-select: none;
+  /* （Safari 用）不讓手指長按時選取到文字 */
+  user-select: none;
+  /* （其他瀏覽器用）不讓手指長按時選取到文字 */
+  -webkit-touch-callout: none;
+  /* iPhone / iPad 長按時不要跳出「拷貝」選單 */
+}
+
+.back-icon {
+  /* 「回去」按鈕裡的小圖示（釣竿或記錄本） */
+  display: block;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.back-text {
+  /* 「回去」兩個字：小一點，按鈕才放得下 */
+  font-size: 16px;
+}
+
+#board {
+  /* 田字格的外框（真正的寬高等一下由 JavaScript 依螢幕大小決定） */
+  position: relative;
+  /* 讓裡面的東西可以用「疊在一起」的方式擺放 */
+  margin: 0 auto;
+  /* 左右自動留白 = 水平置中 */
+  background: white;
+  /* 白色的紙 */
+  border: 4px solid #e05252;
+  /* 紅色的外框，像作業簿的田字格 */
+  box-sizing: content-box;
+  /* 邊框畫在寬高的「外面」，這樣裡面的大小剛好等於我們設定的大小 */
+}
+
+.grid-line {
+  /* 田字格中間的虛線（共同設定） */
+  position: absolute;
+  /* 用絕對位置疊在格子上 */
+  border-color: #f2a5a5;
+  /* 淡紅色 */
+  border-style: dashed;
+  /* 虛線 */
+  border-width: 0;
+  /* 先把四邊的線都關掉，下面再各自打開需要的那一邊 */
+}
+
+.grid-line.horizontal {
+  /* 橫的那條虛線 */
+  left: 0;
+  /* 從最左邊開始 */
+  right: 0;
+  /* 拉到最右邊 */
+  top: 50%;
+  /* 放在一半的高度 */
+  border-top-width: 2px;
+  /* 只顯示上邊的線，粗 2px */
+}
+
+.grid-line.vertical {
+  /* 直的那條虛線 */
+  top: 0;
+  /* 從最上面開始 */
+  bottom: 0;
+  /* 拉到最下面 */
+  left: 50%;
+  /* 放在一半的寬度 */
+  border-left-width: 2px;
+  /* 只顯示左邊的線，粗 2px */
+}
+
+#drawCanvas {
+  /* 小朋友用手指寫字的「透明畫布」，疊在最上層 */
+  position: absolute;
+  /* 疊在田字格上 */
+  left: 0;
+  /* 對齊左邊 */
+  top: 0;
+  /* 對齊上面 */
+  touch-action: none;
+  /* 非常重要：在畫布上滑手指時，瀏覽器「不要」捲動或縮放畫面 */
+}

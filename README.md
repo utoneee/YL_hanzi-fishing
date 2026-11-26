@@ -34,7 +34,8 @@
 - `game-style.css`：共用樣式。說明文字用 Google Fonts 的「注音粉圓」（Bpmf Huninn），每個字旁邊有注音
 - `stroke-data-tw.js`：教育部標準筆順的字形資料（Hanzi Writer 的資料筆畫數不同的字，例如「這」「啊」11 畫；「也」「他」的豎沒有勾），來自 [g0v zh-stroke-data](https://github.com/g0v/zh-stroke-data)
 - `scene-background.js`：點陣風景（小湖、溪邊），釣魚畫面和關卡頁面共用
-- `pixel-pictures.js`：第一關的點陣圖（每個字一張）和按鈕上的小圖示（音效、地圖、釣竿、記錄本、玩家），字母代表顏色，可以直接改
+- `pixel-pictures.js`：第一關的點陣圖（每個字一張）和遊戲裡所有的小圖示（取代 emoji），字母代表顏色，可以直接改
+- `writing-board.js`、`writing-board.css`：第二關、第三關共用的寫字板（畫線、接收手指、算距離、按鈕、田字格的樣式）
 - `TODO.md`：待辦清單
 
 ## 用到的開源工具

@@ -24,28 +24,11 @@
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
   <!-- 載入 Hanzi Writer：提供字形和每一筆的資料 -->
 
-  <style>
-    html, body {
-      margin: 0;
-      /* 拿掉預設外邊距 */
-      padding: 0;
-      /* 拿掉預設內邊距 */
-      overscroll-behavior: none;
-      /* 滑到底時不要「彈一下」 */
-    }
+  <link rel="stylesheet" href="writing-board.css">
+  <!-- 第二關、第三關共用的樣式（田字格、畫布、工具按鈕） -->
 
-    body {
-      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      /* 繁體中文字型 */
-      text-align: center;
-      /* 全部置中 */
-      -webkit-user-select: none;
-      /* （Safari）長按不要選取文字 */
-      user-select: none;
-      /* （其他瀏覽器）長按不要選取文字 */
-      -webkit-touch-callout: none;
-      /* iPhone 長按不要跳出選單 */
-    }
+  <style>
+
 
     #charButtons {
       /* 選字按鈕區 */
@@ -69,17 +52,6 @@
       /* 深灰字 */
     }
 
-    .back-icon {
-      /* 「回去」按鈕裡的小圖示（釣竿或記錄本） */
-      display: block;
-      font-size: 30px;
-      line-height: 1.1;
-    }
-
-    .back-text {
-      /* 「回去」兩個字：小一點，按鈕才放得下 */
-      font-size: 16px;
-    }
 
     .char-button.selected {
       /* 目前選到的字 */
@@ -132,64 +104,6 @@
       top: 0;
     }
 
-    #board {
-      /* 田字格外框（大小由 JavaScript 決定） */
-      position: relative;
-      /* 讓裡面的東西可以疊在一起 */
-      margin: 0 auto;
-      /* 水平置中 */
-      background: white;
-      /* 白色的紙 */
-      border: 4px solid #e05252;
-      /* 紅色外框 */
-      box-sizing: content-box;
-      /* 邊框畫在寬高外面 */
-    }
-
-    .grid-line {
-      /* 田字格中間的虛線 */
-      position: absolute;
-      /* 疊在格子上 */
-      border-color: #f2a5a5;
-      /* 淡紅色 */
-      border-style: dashed;
-      /* 虛線 */
-      border-width: 0;
-      /* 先全部關掉，下面再打開需要的那一邊 */
-    }
-
-    .grid-line.horizontal {
-      /* 橫虛線 */
-      left: 0;
-      right: 0;
-      /* 從最左拉到最右 */
-      top: 50%;
-      /* 在一半高度 */
-      border-top-width: 2px;
-      /* 只顯示上邊的線 */
-    }
-
-    .grid-line.vertical {
-      /* 直虛線 */
-      top: 0;
-      bottom: 0;
-      /* 從最上拉到最下 */
-      left: 50%;
-      /* 在一半寬度 */
-      border-left-width: 2px;
-      /* 只顯示左邊的線 */
-    }
-
-    #drawCanvas {
-      /* 小朋友寫字的畫布 */
-      position: absolute;
-      /* 疊在田字格上 */
-      left: 0;
-      top: 0;
-      /* 對齊左上角 */
-      touch-action: none;
-      /* 在畫布上滑手指時，畫面不要捲動 */
-    }
 
     #message {
       /* 提示和評分結果（外框是 pixel-panel 點陣對話框） */
@@ -305,6 +219,8 @@
 
   </main>
 
+  <script src="writing-board.js"></script>
+  <!-- 第二關、第三關共用的寫字板程式（畫線、接收手指、計算距離、按鈕） -->
   <script>
     // ==========================================================
     // 第三關（抄寫）的程式
@@ -366,6 +282,16 @@
     const MIN_STROKE_LENGTH = 30;
     // 比這個還短的線當作「不小心點到」，不算一筆
 
+    const BOARD_SPACE_BELOW = 500;
+    // 寫字板下面要留多少空間給按鈕和文字（像素），寫字板會縮小到放得下
+    const BOARD_MIN_SIZE = 228;
+    // 寫字板最小多大（像素），再小就太難寫了
+    const START_MESSAGE = '看著上面的字，在格子\u{E01E1}裡寫出來！';
+    // 按「全部重寫」後顯示的提示
+
+    let isAnimating = false;
+    // 第三關沒有筆順動畫，永遠是 false（共用的程式會檢查它）
+
     const BOARD_PADDING_RATIO = 0.05;
     // 字和格子邊框之間要留多少空白（格子邊長的 5%）
 
@@ -409,25 +335,8 @@
 
     // ---------- 4. 決定田字格大小 ----------
 
-    function calculateBoardSize() {
-      const widthLimit = window.innerWidth - 64;
-      // 螢幕寬度扣掉左右留白
-      let heightLimit = window.innerHeight - 500;
-      // 螢幕高度扣掉上下其他東西的空間
-      if (FISH_CHARACTER !== null) {
-        heightLimit = heightLimit + 60;
-        // 從釣魚過來的：上面沒有選字按鈕，格子可以大一點
-      }
-      // 螢幕高度扣掉選字按鈕、題目、文字區、按鈕的空間
-      let size = Math.min(widthLimit, heightLimit, 520);
-      // 取最小的，最大 520
-      if (size < 228) {
-        size = 228;
-        // 至少 228，免得太小
-      }
-      return Math.floor(size);
-      // 去掉小數點
-    }
+
+    // （calculateBoardSize（算寫字板大小）搬到 writing-board.js 了，第二關、第三關共用）
 
     function applyBoardSize() {
       boardSize = calculateBoardSize();
@@ -456,37 +365,7 @@
 
 
     // ---------- 5. 座標換算（和描紅版一樣） ----------
-
-    function screenToChar(screenX, screenY) {
-      // 螢幕上的點 → 字的座標
-      const t = HanziWriter.getScalingTransform(boardSize, boardSize, padding);
-      // 拿到縮放倍數和位移
-      return {
-        x: (screenX - t.x) / t.scale,
-        // 扣掉位移再除以倍數
-        y: (boardSize - t.y - screenY) / t.scale
-        // y 上下顛倒
-      };
-    }
-
-    function charToScreen(point) {
-      // 字的座標 → 螢幕上的點
-      const t = HanziWriter.getScalingTransform(boardSize, boardSize, padding);
-      return {
-        x: point.x * t.scale + t.x,
-        // 乘上倍數再加位移
-        y: boardSize - t.y - point.y * t.scale
-        // y 上下顛倒回來
-      };
-    }
-
-    function getPointFromEvent(event) {
-      // 手指位置 → 字的座標
-      const rect = canvas.getBoundingClientRect();
-      // 畫布在螢幕上的位置
-      return screenToChar(event.clientX - rect.left, event.clientY - rect.top);
-      // 先算出手指在畫布裡的位置，再換算
-    }
+    // （screenToChar、charToScreen、getPointFromEvent（螢幕上的點 ↔ 字的座標） 搬到 writing-board.js 了，第二關、第三關共用）
 
 
     // ---------- 6. 畫出小朋友寫的線 ----------
@@ -556,140 +435,16 @@
       // 寫上號碼
     }
 
-    function drawOneStroke(points, color) {
-      ctx.strokeStyle = color;
-      // 線的顏色
-      ctx.lineWidth = boardSize * 0.045;
-      // 線的粗細
-      ctx.lineCap = 'round';
-      // 頭尾圓圓的
-      ctx.lineJoin = 'round';
-      // 轉角圓圓的
-      ctx.beginPath();
-      // 開始畫新的線
-      const first = charToScreen(points[0]);
-      // 第一個點
-      ctx.moveTo(first.x, first.y);
-      // 筆移到第一個點
-      for (let i = 1; i < points.length; i++) {
-        const p = charToScreen(points[i]);
-        // 下一個點
-        ctx.lineTo(p.x, p.y);
-        // 連過去
-      }
-      if (points.length === 1) {
-        ctx.lineTo(first.x + 0.1, first.y);
-        // 只有一個點時，畫成一個圓點
-      }
-      ctx.stroke();
-      // 真正畫出來
-    }
-
 
     // ---------- 7. 接收手指的動作（和描紅版一樣） ----------
 
-    canvas.addEventListener('pointerdown', function (event) {
-      // 手指放下
-      if (activePointerId !== null) {
-        return;
-        // 已經有手指在寫，忽略其他手指或手掌
-      }
-      event.preventDefault();
-      // 阻止瀏覽器原本的動作
-      activePointerId = event.pointerId;
-      // 記住這根手指
-      canvas.setPointerCapture(event.pointerId);
-      // 手指滑出畫布也繼續追蹤
-      if (strokeResults !== null) {
-        // 評分後又開始寫
-        strokeResults = null;
-        // 清掉評分（寫的時候不顯示對錯）
-        showMessage('繼續寫寫看！');
-      }
-      setCheckGoesBack(false);
-      // 又開始寫了：按鈕變回「確定」
-      currentStroke = [getPointFromEvent(event)];
-      // 新的一筆，先放第一個點
-      userStrokes.push(currentStroke);
-      // 加到所有筆畫的最後面
-      redraw();
-    });
 
-    canvas.addEventListener('pointermove', function (event) {
-      // 手指移動
-      if (currentStroke === null || event.pointerId !== activePointerId) {
-        return;
-        // 沒在寫，或是別根手指，不理它
-      }
-      event.preventDefault();
-      // 阻止捲動
-      currentStroke.push(getPointFromEvent(event));
-      // 加入目前位置
-      redraw();
-    });
-
-    function finishStroke(event) {
-      // 手指離開
-      if (currentStroke === null || event.pointerId !== activePointerId) {
-        return;
-      }
-      if (getStrokeLength(currentStroke) < MIN_STROKE_LENGTH) {
-        userStrokes.pop();
-        // 太短，當作不小心點到，拿掉
-      }
-      currentStroke = null;
-      // 這一筆寫完了
-      activePointerId = null;
-      // 沒有手指在寫了
-      redraw();
-    }
-
-    canvas.addEventListener('pointerup', finishStroke);
-    // 手指離開螢幕
-    canvas.addEventListener('pointercancel', finishStroke);
-    // 被系統打斷
-
-    canvas.addEventListener('touchmove', function (event) {
-      event.preventDefault();
-      // 舊 iPhone 的保險：在畫布上滑動時不要捲動
-    }, { passive: false });
+    setupFingerInput();
+    // 開始接收手指的動作（setupFingerInput 在 writing-board.js 裡）
 
 
     // ---------- 8. 計算用的小工具（和描紅版一樣） ----------
 
-    function distance(a, b) {
-      // 兩點之間的距離
-      const dx = a.x - b.x;
-      const dy = a.y - b.y;
-      return Math.sqrt(dx * dx + dy * dy);
-    }
-
-    function getStrokeLength(points) {
-      // 一筆的總長度
-      let total = 0;
-      for (let i = 1; i < points.length; i++) {
-        total = total + distance(points[i - 1], points[i]);
-        // 把每一小段加起來
-      }
-      return total;
-    }
-
-    function closestDistance(pointsA, pointsB) {
-      // 兩條線「最靠近的地方」有多近（0 代表有碰到）
-      let nearest = Infinity;
-      // 先假設無限遠
-      for (let i = 0; i < pointsA.length; i++) {
-        for (let j = 0; j < pointsB.length; j++) {
-          const d = distance(pointsA[i], pointsB[j]);
-          // A 線上的一點到 B 線上的一點
-          if (d < nearest) {
-            nearest = d;
-            // 更近就記下來
-          }
-        }
-      }
-      return nearest;
-    }
 
     function segmentCrossPoint(p, q, r, s) {
       // 線段 p→q 和線段 r→s 有沒有交叉？有的話回傳交叉的點，沒有回傳 null
@@ -746,79 +501,9 @@
       return Math.min(start, end);
     }
 
-    function makeDensePoints(median) {
-      // 在標準筆畫的轉折點之間，每隔 10 單位補一個點
-      const result = [];
-      for (let i = 0; i < median.length - 1; i++) {
-        const start = { x: median[i][0], y: median[i][1] };
-        // 這一段的起點
-        const end = { x: median[i + 1][0], y: median[i + 1][1] };
-        // 這一段的終點
-        const steps = Math.max(1, Math.ceil(distance(start, end) / 10));
-        // 要切成幾份
-        for (let s = 0; s < steps; s++) {
-          const t = s / steps;
-          // 走到這段的幾分之幾
-          result.push({
-            x: start.x + (end.x - start.x) * t,
-            y: start.y + (end.y - start.y) * t
-          });
-        }
-      }
-      const last = median[median.length - 1];
-      result.push({ x: last[0], y: last[1] });
-      // 加上最後的終點
-      return result;
-    }
-
-    function averageNearestDistance(fromPoints, toPoints) {
-      // fromPoints 每個點到 toPoints「最近的點」的平均距離
-      let total = 0;
-      for (let i = 0; i < fromPoints.length; i++) {
-        let nearest = Infinity;
-        // 先假設無限遠
-        for (let j = 0; j < toPoints.length; j++) {
-          const d = distance(fromPoints[i], toPoints[j]);
-          if (d < nearest) {
-            nearest = d;
-            // 找到更近的就記下來
-          }
-        }
-        total = total + nearest;
-      }
-      return total / fromPoints.length;
-      // 平均
-    }
-
 
     // ---------- 9. 判斷一筆跟某個標準筆畫「像不像」（和描紅版一樣） ----------
-
-    function isStrokeCorrect(userPoints, median) {
-      const standardPoints = makeDensePoints(median);
-      // 標準線補成密密的點
-      if (distance(userPoints[0], standardPoints[0]) > START_END_LIMIT) {
-        return false;
-        // 起點太遠（或寫反方向）
-      }
-      if (distance(userPoints[userPoints.length - 1], standardPoints[standardPoints.length - 1]) > START_END_LIMIT) {
-        return false;
-        // 終點太遠
-      }
-      if (averageNearestDistance(userPoints, standardPoints) > AVERAGE_LIMIT) {
-        return false;
-        // 中間歪掉
-      }
-      if (averageNearestDistance(standardPoints, userPoints) > AVERAGE_LIMIT) {
-        return false;
-        // 有一段沒寫到
-      }
-      if (getStrokeLength(userPoints) < getStrokeLength(standardPoints) * MIN_LENGTH_RATIO) {
-        return false;
-        // 寫得太短（例如「山」最後一豎只寫了一小段）
-      }
-      return true;
-      // 五項都通過：像！
-    }
+    // （isStrokeCorrect（判斷一筆寫得對不對；寬鬆度用這一關上面的設定） 搬到 writing-board.js 了，第二關、第三關共用）
 
 
     // ---------- 10.【第三關新增】把小朋友的字「搬到中間、縮放成標準大小」 ----------
@@ -1291,68 +976,11 @@
 
 
     // ---------- 12. 其他按鈕 ----------
+    // （undoLastStroke（擦掉上一筆）、clearAllStrokes（全部重寫）、showMessage（提示文字） 搬到 writing-board.js 了，第二關、第三關共用）
+
 
     // ---------- 打勾按鈕變成「回去釣魚」 ----------
-    // 從釣魚過來時，按下「確定」看完星星，打勾按鈕會原地變成釣竿小圖示＋「回去」
-    // 孩子的手指就在那裡，不用到畫面最上面找按鈕；如果又開始寫或擦，會變回打勾
-
-    const checkButton = document.getElementById('checkButton');
-    const CHECK_BUTTON_HTML = checkButton.innerHTML;
-    // 記下打勾按鈕原本的樣子，等一下要變回來
-    let checkGoesBack = false;
-    // 現在按下這個按鈕，是「回去釣魚」（true）還是「確定」（false）
-
-    function setCheckGoesBack(goesBack) {
-      // 切換打勾按鈕的功能和樣子
-      checkGoesBack = goesBack;
-      if (goesBack) {
-        checkButton.innerHTML = '<span class="back-icon">' + backButtonLabel() + '</span><span class="back-text">回去</span>';
-        // 從釣魚來的是釣竿、從記錄本來的是記錄本（backButtonLabel 在 game-data.js 裡）
-        checkButton.style.background = '#20c997';
-        // 湖水綠的「回去釣魚」
-      } else {
-        checkButton.innerHTML = CHECK_BUTTON_HTML;
-        checkButton.style.background = '';
-        // 變回原本的綠色打勾（'' 代表用 CSS 裡寫的顏色）
-      }
-    }
-
-    function onCheckButton() {
-      if (checkGoesBack) {
-        backToFishing();
-        // 現在是「回去釣魚」
-      } else {
-        checkAnswer();
-        // 現在是「確定」
-      }
-    }
-
-
-    function undoLastStroke() {
-      setCheckGoesBack(false);
-      // 按鈕變回「確定」
-      userStrokes.pop();
-      // 把清單最後一筆拿掉
-      strokeResults = null;
-      // 清掉評分
-      showMessage('擦掉一筆了');
-      redraw();
-    }
-
-    function clearAllStrokes() {
-      setCheckGoesBack(false);
-      // 按鈕變回「確定」
-      userStrokes = [];
-      // 清單變成空的
-      strokeResults = null;
-      showMessage('看著上面的字，在格子\u{E01E1}裡寫出來！');
-      redraw();
-    }
-
-    function showMessage(text) {
-      messageBox.innerHTML = text;
-      // 顯示文字（可以有 <br> 和 <span>）
-    }
+    // （setCheckGoesBack、onCheckButton（打勾按鈕在「確定」和「回去」之間切換） 搬到 writing-board.js 了，第二關、第三關共用）
 
 
     // ---------- 13. 切換練習的字 ----------
@@ -1371,40 +999,6 @@
       showMessage('字載入中，請稍等…');
       sampleWriter.setCharacter(character);
       // 上方題目換成新的字（下載完成會呼叫下面的 onLoadCharDataSuccess）
-    }
-
-    function updateCharButtons() {
-      const buttons = charButtonsBox.children;
-      for (let i = 0; i < buttons.length; i++) {
-        if (buttons[i].textContent === currentCharacter) {
-          buttons[i].classList.add('selected');
-          // 目前的字：藍色
-        } else {
-          buttons[i].classList.remove('selected');
-          // 其他：白色
-        }
-      }
-    }
-
-    function createCharButtons() {
-      if (FISH_CHARACTER !== null) {
-        return;
-        // 從釣魚過來的：只練一個字，不用做選字按鈕
-        // （回去釣魚：評分後，打勾按鈕會變成「回去」）
-      }
-      for (let i = 0; i < TEST_CHARACTERS.length; i++) {
-        const character = TEST_CHARACTERS[i];
-        const button = document.createElement('button');
-        // 做一個按鈕
-        button.textContent = character;
-        button.className = 'char-button pixel-button';
-        button.addEventListener('click', function () {
-          selectCharacter(character);
-          // 按下就切換到這個字
-        });
-        charButtonsBox.appendChild(button);
-        // 放進畫面
-      }
     }
 
 
