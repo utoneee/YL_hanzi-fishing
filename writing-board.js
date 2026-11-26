@@ -482,3 +482,26 @@ function createCharButtons() {
     // 把按鈕放進畫面
   }
 }
+
+
+// ---------- 9. 左上角的「回去」小按鈕 ----------
+// 寫到一半想離開時，不用先按打勾評分，按左上角這個小按鈕就能回去（這一次寫的不會記錄）
+// 從釣魚來的是釣竿小圖示、從記錄本來的是記錄本小圖示（backButtonLabel 在 game-data.js 裡）
+
+function setupQuitButton() {
+  const button = document.createElement('button');
+  // 做一個新的按鈕
+  button.className = 'quit-button';
+  // 樣子寫在 writing-board.css 的 .quit-button
+  button.setAttribute('aria-label', '回去');
+  // 給看不到畫面的人用的說明
+  button.innerHTML = backButtonLabel();
+  // 放進小圖示
+  button.addEventListener('click', backToFishing);
+  // 按下去就回去（backToFishing 在 game-data.js 裡）
+  document.querySelector('.level-panel').appendChild(button);
+  // 放進題目區（CSS 會把它擺在左上角）
+}
+
+setupQuitButton();
+// 載入這個檔案時就把按鈕放上去（這個檔案放在網頁內容的後面載入，題目區已經存在了）

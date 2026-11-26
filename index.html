@@ -1204,7 +1204,8 @@
         }
       }
       if (mastered.length > 0 && (learning.length === 0 || Math.random() < GOLD_CHANCE)) {
-        return mastered[Math.floor(random(0, mastered.length))];
+        return pickByPractice(mastered);
+        // 金色的魚也一樣：以前常錯的字，複習時比較常出現
         // 擲中機率（或沒有還在學的字了）→ 出一條金色的魚
       }
       if (learning.length > 0) {
@@ -1216,12 +1217,14 @@
     }
 
     function pickByPractice(characters) {
-      // 從 characters 裡挑一個字：練習次數越少，越容易被挑到
-      // 每個字的「機會」= 1 ÷（練習次數 + 1）
-      //   沒練過：1、練過 1 次：1/2、練過 2 次：1/3……
+      // 從 characters 裡挑一個字：練習次數越少、常常寫錯的字，越容易被挑到
+      // 每個字的「機會」=（錯的次數 + 1）÷（練習次數 + 1）
+      //   沒練過：1/1 = 1
+      //   練過 4 次、都沒錯：1/5（已經很熟，少出現一點）
+      //   練過 4 次、錯了 3 次：4/5（常錯，多出現幾次）
       // 想像每個字拿到一段長度等於「機會」的繩子，全部接起來，隨便剪一刀，剪到誰就是誰
       const progress = loadProgress();
-      // 目前檔案的進度（裡面有每個字練過幾次）
+      // 目前檔案的進度（裡面有每個字練過幾次、錯了幾次）
       const chances = [];
       // 每個字的機會
       let total = 0;
@@ -1229,10 +1232,14 @@
       for (let i = 0; i < characters.length; i++) {
         let count = 0;
         // 練習次數，沒練過是 0
+        let wrong = 0;
+        // 錯的次數（沒過關幾次），沒錯過是 0
         if (progress[characters[i]]) {
           count = progress[characters[i]].practiceCount;
+          wrong = progress[characters[i]].wrongCount || 0;
+          // || 0：舊的存檔沒有記錄錯幾次，就當作 0
         }
-        const chance = 1 / (count + 1);
+        const chance = (wrong + 1) / (count + 1);
         chances.push(chance);
         total = total + chance;
       }

@@ -161,6 +161,14 @@
     /* 全部重寫：灰色 */
     #checkButton { background: #37b24d; }
     /* 確定：綠色 */
+
+    @media (max-width: 360px) {
+      /* 比較窄的手機：招牌往右一點，讓出左上角給「回去」小按鈕 */
+      .level-panel .level3-sign {
+        /* 前面多寫 .level-panel，比 game-style.css 裡的設定優先 */
+        margin-left: 24px;
+      }
+    }
   </style>
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&display=swap">

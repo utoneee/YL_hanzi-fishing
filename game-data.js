@@ -224,16 +224,24 @@ function recordResult(character, level, stars) {
   // 回傳 { oldStage: 原本的階段, newStage: 新的階段, level: 第幾關 }
   const progress = loadProgress();
   if (!progress[character]) {
-    progress[character] = { stage: 0, practiceCount: 0 };
+    progress[character] = { stage: 0, practiceCount: 0, wrongCount: 0 };
     // 第一次練這個字，先建立紀錄
   }
   const record = progress[character];
+  if (!record.wrongCount) {
+    record.wrongCount = 0;
+    // 舊的存檔沒有「錯幾次」，從 0 開始算
+  }
   const oldStage = record.stage;
   // 記下原本的階段
   justGrew = false;
   // 先當作沒有長大
   record.practiceCount = record.practiceCount + 1;
   // 練習次數 +1（之後記錄本會用到）
+  if (stars < STARS_TO_PASS[level]) {
+    record.wrongCount = record.wrongCount + 1;
+    // 星星不夠、沒過關：錯的次數 +1（常錯的字，在湖裡會比較常出現）
+  }
 
   if (level === levelForStage(oldStage) && stars >= STARS_TO_PASS[level] && oldStage < 3 && !cameFromBook()) {
     // 條件：(1) 玩的是這條魚該玩的那一關 (2) 星星夠 (3) 還不是金色的魚 (4) 不是從記錄本來的（記錄本只能複習）

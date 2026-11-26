@@ -99,3 +99,55 @@ body {
   touch-action: none;
   /* 非常重要：在畫布上滑手指時，瀏覽器「不要」捲動或縮放畫面 */
 }
+
+.level-panel {
+  /* 讓左上角的「回去」小按鈕可以貼著題目區的角落擺放 */
+  position: relative;
+}
+
+.quit-button {
+  /* 左上角的小按鈕：寫到一半想離開時用（不用先按打勾評分） */
+  position: absolute;
+  /* 貼著題目區擺放 */
+  top: 8px;
+  left: 8px;
+  /* 左上角 */
+  width: 42px;
+  height: 42px;
+  /* 小小的正方形，不會擋到題目 */
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 小圖示放在正中間 */
+  font-size: 22px;
+  /* 小圖示的大小（小圖示的高度跟著字的大小） */
+  background: #fff9db;
+  /* 淡黃色，跟釣魚畫面上面的按鈕一樣 */
+  border: 3px solid #5c3d2e;
+  /* 咖啡色的框 */
+  box-shadow: 0 3px 0 #3b2a20;
+  /* 下面的影子，看起來像可以按的按鈕 */
+  touch-action: manipulation;
+  /* 連點兩下不要放大畫面 */
+  z-index: 5;
+  /* 蓋在其他東西上面 */
+}
+
+.quit-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #3b2a20;
+  /* 按下去時往下壓 */
+}
+
+@media (max-width: 360px) {
+  /* 比較窄的手機（例如 iPhone SE）：小按鈕再小一點、更靠近角落，才不會擋到上面的招牌 */
+  .quit-button {
+    top: 3px;
+    left: 3px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    border-width: 2px;
+  }
+}
