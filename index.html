@@ -549,12 +549,21 @@
     }
 
     .practice-button {
-      /* 選難度的按鈕 */
-      display: block;
+      /* 選難度的按鈕：小圖示和文字排成一行、置中，不換行 */
+      display: flex;
+      align-items: center;
+      /* 上下置中 */
+      justify-content: center;
+      /* 左右置中 */
+      gap: 6px;
+      /* 小圖示和文字之間的距離 */
+      white-space: nowrap;
+      /* 文字不要換行 */
       width: 100%;
       min-height: 56px;
       margin-top: 10px;
-      font-size: 20px;
+      font-size: clamp(15px, 5vw, 20px);
+      /* 字的大小：一般是 20px，螢幕比較窄時自動縮小（最小 15px），才不會擠到第二行 */
       font-weight: bold;
       color: white;
       background: #339af0;

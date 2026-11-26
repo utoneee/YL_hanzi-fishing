@@ -442,7 +442,8 @@
 
       progressBox.textContent = '第 ' + (questionIndex + 1) + ' 題 / 共 ' + questionOrder.length + ' 題';
       if (FISH_CHARACTER !== null) {
-        progressBox.innerHTML = iconHTML('fishSmall') + ' ' + LEVEL_NAMES[1];
+        progressBox.innerHTML = iconHTML('fishSmallWhite') + ' ' + LEVEL_NAMES[1];
+        // 木牌是咖啡色的，所以用白色線條的小魚
         // 從釣魚過來的只有一題，改成顯示關卡名稱
       }
       // 更新進度
