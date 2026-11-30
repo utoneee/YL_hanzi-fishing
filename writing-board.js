@@ -309,6 +309,35 @@ function averageNearestDistance(fromPoints, toPoints) {
   // 除以點的數量 = 平均距離
 }
 
+function middlePoint(points) {
+  // 一條線的「中間點」：沿著線走，每一小段依照長度平均起來（手指走得快、點比較少的地方也公平計算）
+  let total = 0;
+  let sumX = 0;
+  let sumY = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const piece = distance(points[i], points[i + 1]);
+    // 這一小段多長
+    sumX = sumX + (points[i].x + points[i + 1].x) / 2 * piece;
+    sumY = sumY + (points[i].y + points[i + 1].y) / 2 * piece;
+    // 這一小段的中點，乘上長度（越長的段算越多）
+    total = total + piece;
+  }
+  if (total === 0) {
+    return { x: points[0].x, y: points[0].y };
+    // 只有一個點：中間點就是它
+  }
+  return { x: sumX / total, y: sumY / total };
+}
+
+function shiftPoints(points, dx, dy) {
+  // 把一條線整條往右移 dx、往上移 dy（不改原本的線，回傳新的線）
+  const result = [];
+  for (let i = 0; i < points.length; i++) {
+    result.push({ x: points[i].x + dx, y: points[i].y + dy });
+  }
+  return result;
+}
+
 function isStrokeCorrect(userPoints, median) {
   // userPoints：小朋友寫的那一筆
   // median：Hanzi Writer 給的標準筆畫「中心線」
@@ -336,16 +365,30 @@ function isStrokeCorrect(userPoints, median) {
     // 離太遠 → 這筆不對
   }
 
-  // 檢查 3：小朋友的線，有沒有一直貼著標準線走？
-  if (averageNearestDistance(userPoints, standardPoints) > AVERAGE_LIMIT) {
+  // 檢查 3：位置有沒有差太多？（直接比，不搬移）
+  if (averageNearestDistance(userPoints, standardPoints) > POSITION_LIMIT) {
     return false;
-    // 平均偏太多 → 中間歪掉或亂畫
+    // 整條線平均離標準線太遠 → 寫錯地方
+  }
+  if (averageNearestDistance(standardPoints, userPoints) > POSITION_LIMIT) {
+    return false;
+    // 標準線有一大段離小朋友的線太遠 → 寫錯地方
   }
 
-  // 檢查 4：標準線的每個地方，有沒有都被小朋友描到？
-  if (averageNearestDistance(standardPoints, userPoints) > AVERAGE_LIMIT) {
+  // 檢查 4：形狀像不像？先把小朋友的線「搬到」標準線的位置，再比形狀
+  // 這樣稍微寫高一點、低一點、斜一點，不會被位置和形狀重複扣分
+  // （例如標準字「右」的口是斜斜的、底下那一橫比較高，小朋友寫成平平的方框也沒關係）
+  const userMiddle = middlePoint(userPoints);
+  const standardMiddle = middlePoint(standardPoints);
+  const shifted = shiftPoints(userPoints, standardMiddle.x - userMiddle.x, standardMiddle.y - userMiddle.y);
+  // 搬移後的小朋友的線：中間點跟標準線的中間點重疊
+  if (averageNearestDistance(shifted, standardPoints) > AVERAGE_LIMIT) {
     return false;
-    // 有一大段沒描到 → 例如「豎折」只畫成一條斜線
+    // 搬過去以後還是差很多 → 形狀不對（中間歪掉或亂畫）
+  }
+  if (averageNearestDistance(standardPoints, shifted) > AVERAGE_LIMIT) {
+    return false;
+    // 標準線有一大段沒描到 → 例如「豎折」只畫成一條斜線
   }
 
   // 檢查 5：長度夠不夠？
