@@ -652,6 +652,8 @@
     <!-- 測試入口：在選檔案畫面長按標題 2 秒才會出現（給大人測試用） -->
     <div class="pixel-box">
       <div class="title">測試入口</div>
+      <div id="versionText" class="book-tip"></div>
+      <!-- 版本號（灰色小字），用來確認手機上是不是最新版 -->
       <div class="unlock-text">用「訪客」檔案測試，所有場景都解鎖<br>不會影響玩家一、玩家二的存檔</div>
       <div id="testList"></div>
       <!-- 每個場景一個按鈕，由 JavaScript 放進來 -->
@@ -2023,6 +2025,8 @@
 
     function showTestScreen() {
       // 打開測試入口：每個場景一個按鈕
+      document.getElementById('versionText').textContent = '版本：' + GAME_VERSION;
+      // 顯示版本號（GAME_VERSION 在 game-data.js 裡）
       const list = document.getElementById('testList');
       list.innerHTML = '';
       for (let i = 0; i < SCENES.length; i++) {
