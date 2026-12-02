@@ -610,17 +610,20 @@
     }
 
     .backup-row {
-      /* 記錄本下面「備份進度」「還原進度」兩個按鈕並排 */
+      /* 記錄本下面「保存紀錄碼」「讀取進度」兩個按鈕並排 */
       display: flex;
       gap: 10px;
       margin-top: 14px;
     }
 
     .backup-button {
-      /* 備份、還原按鈕：白底、咖啡色字，比「回去釣魚」不顯眼一點 */
+      /* 保存、讀取按鈕：白底、咖啡色字，比「回去釣魚」不顯眼一點 */
       flex: 1;
       min-height: 48px;
-      font-size: 17px;
+      font-size: clamp(13px, 4.2vw, 17px);
+      /* 字的大小：一般 17px，螢幕窄的時候自動縮小，才不會換行 */
+      white-space: nowrap;
+      padding: 0 4px;
       font-weight: bold;
       color: #5c3d2e;
       background: #ffffff;
@@ -669,7 +672,7 @@
     }
 
     .backup-code {
-      /* 放備份碼的框框 */
+      /* 放紀錄碼的框框 */
       width: 100%;
       box-sizing: border-box;
       height: 84px;
@@ -684,7 +687,7 @@
     }
 
     .backup-note {
-      /* 「已複製！」「這不是正確的備份碼」之類的提示 */
+      /* 「已複製！」「這不是正確的紀錄碼」之類的提示 */
       min-height: 22px;
       margin-top: 6px;
       font-size: 15px;
@@ -697,10 +700,19 @@
       /* 錯誤：紅色 */
     }
 
-    #copyBackupButton, #pasteButton { background: #339af0; }
+    #copyBackupButton, #pasteButton, #reminderCopyButton, #oldPlayerButton { background: #339af0; }
+    /* 複製、貼上、舊玩家：藍色 */
+    #newPlayerButton, #reminderOkButton { background: #37b24d; }
+    /* 新玩家、開始釣魚：綠色 */
+
+    .choice-sub {
+      /* 新玩家、舊玩家按鈕裡的小字 */
+      font-size: 15px;
+      font-weight: normal;
+    }
     /* 複製、貼上：藍色 */
     #doRestoreButton, #confirmRestoreButton { background: #37b24d; }
-    /* 還原、確定還原：綠色 */
+    /* 讀取、確定讀取：綠色 */
     #cancelRestoreButton { background: #868e96; }
     /* 先不要：灰色 */
 
@@ -753,6 +765,34 @@
       <div id="testList"></div>
       <!-- 每個場景一個按鈕，由 JavaScript 放進來 -->
       <button id="testCancelButton" class="guest-button"><span data-icon="arrowLeft"></span> 返回</button>
+    </div>
+  </div>
+
+  <div id="startChoiceScreen" class="overlay hidden">
+    <!-- 點空的玩家一、玩家二：先選「新玩家」還是「舊玩家（讀取進度）」 -->
+    <div class="pixel-box">
+      <div id="startChoiceTitle" class="title">玩家一</div>
+      <button id="newPlayerButton" class="big-button pixel-button">新玩家<br><span class="choice-sub">從頭開始</span></button>
+      <button id="oldPlayerButton" class="big-button pixel-button"><span data-icon="paste"></span> 舊玩家<br><span class="choice-sub">讀取進度（貼上紀錄碼）</span></button>
+      <div class="book-tip practice-note">在別的手機或別的網址玩過，<br>有紀錄碼的人選「舊玩家」</div>
+      <button id="startChoiceBackButton" class="guest-button"><span data-icon="arrowLeft"></span> 返回</button>
+    </div>
+  </div>
+
+  <div id="reminderScreen" class="overlay hidden">
+    <!-- 新玩家輸入名字後：提醒要保存紀錄碼 -->
+    <div class="pixel-box book-box">
+      <div class="title"><span data-icon="copy"></span> 記得保存紀錄碼</div>
+      <div class="unlock-text">換手機、換網址的時候，<br>用紀錄碼就能接著玩</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><span data-icon="book" class="step-icon"></span><div>記錄本按<br><b>「保存紀錄碼」</b></div></div>
+        <div class="step"><div class="step-num">2</div><span data-icon="chat" class="step-icon"></span><div>貼到 <b>LINE</b><br>存起來</div></div>
+        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機時選<br><b>「舊玩家」</b></div></div>
+      </div>
+      <div class="book-tip practice-note">紀錄碼會跟著進度變，釣到魚、練完字之後，<br>記得到記錄本拿最新的紀錄碼</div>
+      <div id="reminderNote" class="backup-note"></div>
+      <button id="reminderCopyButton" class="big-button pixel-button"><span data-icon="copy"></span> 現在先複製一份</button>
+      <button id="reminderOkButton" class="big-button pixel-button">我知道了，開始釣魚 <span data-icon="rod"></span></button>
     </div>
   </div>
 
@@ -810,26 +850,26 @@
       <div id="bookList"></div>
       <!-- 每個字一張卡片，由 JavaScript 放進來 -->
       <div id="backupRow" class="backup-row">
-        <!-- 備份、還原進度（換手機或換網址時用） -->
-        <button id="backupButton" class="pixel-button backup-button"><span data-icon="copy"></span> 備份進度</button>
-        <button id="restoreButton" class="pixel-button backup-button"><span data-icon="paste"></span> 還原進度</button>
+        <!-- 保存紀錄碼、讀取進度（換手機或換網址時用） -->
+        <button id="backupButton" class="pixel-button backup-button"><span data-icon="copy"></span> 保存紀錄碼</button>
+        <button id="restoreButton" class="pixel-button backup-button"><span data-icon="paste"></span> 讀取進度</button>
       </div>
       <button id="closeBookButton" class="big-button pixel-button">回去釣魚 <span data-icon="rod"></span></button>
     </div>
   </div>
 
   <div id="backupScreen" class="overlay hidden">
-    <!-- 備份進度：顯示備份碼，教大人怎麼存起來 -->
+    <!-- 保存紀錄碼：顯示紀錄碼，教大人怎麼存起來 -->
     <div class="pixel-box book-box">
-      <div class="title"><span data-icon="copy"></span> 備份進度</div>
+      <div class="title"><span data-icon="copy"></span> 保存紀錄碼</div>
       <div class="steps">
         <!-- 三個步驟，每一步有一個小圖示 -->
         <div class="step"><div class="step-num">1</div><span data-icon="copy" class="step-icon"></span><div>按<b>「複製」</b></div></div>
         <div class="step"><div class="step-num">2</div><span data-icon="chat" class="step-icon"></span><div>貼到 <b>LINE</b><br>存起來</div></div>
-        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機時按<br><b>「還原」</b></div></div>
+        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機時選<br><b>「舊玩家」</b></div></div>
       </div>
       <textarea id="backupCode" class="backup-code" readonly></textarea>
-      <!-- 備份碼（只能看、不能改） -->
+      <!-- 紀錄碼（只能看、不能改） -->
       <div id="backupNote" class="backup-note"></div>
       <!-- 「已複製！」之類的提示 -->
       <button id="copyBackupButton" class="big-button pixel-button"><span data-icon="copy"></span> 複製</button>
@@ -838,26 +878,26 @@
   </div>
 
   <div id="restoreScreen" class="overlay hidden">
-    <!-- 還原進度：貼上備份碼 -->
+    <!-- 讀取進度：貼上紀錄碼 -->
     <div class="pixel-box book-box">
-      <div class="title"><span data-icon="paste"></span> 還原進度</div>
+      <div class="title"><span data-icon="paste"></span> 讀取進度</div>
       <div class="steps">
-        <div class="step"><div class="step-num">1</div><span data-icon="copy" class="step-icon"></span><div>舊手機<br><b>複製</b></div></div>
+        <div class="step"><div class="step-num">1</div><span data-icon="copy" class="step-icon"></span><div>舊手機<br><b>複製紀錄碼</b></div></div>
         <div class="step"><div class="step-num">2</div><span data-icon="paste" class="step-icon"></span><div>按<b>「貼上」</b></div></div>
-        <div class="step"><div class="step-num">3</div><span data-icon="sparkle" class="step-icon"></span><div>按<b>「還原」</b></div></div>
+        <div class="step"><div class="step-num">3</div><span data-icon="sparkle" class="step-icon"></span><div>按<b>「讀取」</b></div></div>
       </div>
-      <textarea id="restoreCode" class="backup-code" placeholder="把備份碼貼在這裡（也可以長按 → 貼上）"></textarea>
+      <textarea id="restoreCode" class="backup-code" placeholder="把紀錄碼貼在這裡（也可以長按 → 貼上）"></textarea>
       <div id="restoreNote" class="backup-note"></div>
       <div id="restoreButtons">
         <button id="pasteButton" class="big-button pixel-button"><span data-icon="paste"></span> 貼上</button>
-        <button id="doRestoreButton" class="big-button pixel-button">還原 <span data-icon="sparkle"></span></button>
+        <button id="doRestoreButton" class="big-button pixel-button">讀取 <span data-icon="sparkle"></span></button>
       </div>
       <div id="restoreConfirm" class="hidden">
         <!-- 確認：會蓋掉目前的進度 -->
-        <button id="confirmRestoreButton" class="big-button pixel-button">確定還原</button>
+        <button id="confirmRestoreButton" class="big-button pixel-button">確定讀取</button>
         <button id="cancelRestoreButton" class="big-button pixel-button">先不要</button>
       </div>
-      <button id="restoreBackButton" class="guest-button"><span data-icon="arrowLeft"></span> 回記錄本</button>
+      <button id="restoreBackButton" class="guest-button"><span data-icon="arrowLeft"></span> <span id="restoreBackText">回記錄本</span></button>
     </div>
   </div>
 
@@ -2145,17 +2185,17 @@
     });
 
 
-    // ---------- 備份、還原進度 ----------
-    // 記錄本下面有「備份進度」「還原進度」：
-    //   備份：把目前檔案的進度變成一串「備份碼」（makeBackupCode 在 game-data.js 裡），複製起來
-    //   還原：把備份碼貼上（readBackupCode 在 game-data.js 裡），進度就回到這個檔案
+    // ---------- 保存紀錄碼、讀取進度 ----------
+    // 記錄本下面有「保存紀錄碼」「讀取進度」，選檔案畫面也有「舊玩家（讀取進度）」：
+    //   保存：把目前檔案的進度變成一串「紀錄碼」（makeBackupCode 在 game-data.js 裡），複製起來
+    //   讀取：把紀錄碼貼上（readBackupCode 在 game-data.js 裡），進度就回到這個檔案
 
     const backupScreen = document.getElementById('backupScreen');
     const restoreScreen = document.getElementById('restoreScreen');
     const backupCodeBox = document.getElementById('backupCode');
     const restoreCodeBox = document.getElementById('restoreCode');
     let restoreData = null;
-    // 看懂的備份碼（等大人按「確定還原」）
+    // 看懂的紀錄碼（等大人按「確定讀取」）
 
     function setNote(id, text, isError) {
       // 在 id 這個地方顯示提示文字（isError 是 true 就用紅色）
@@ -2165,7 +2205,7 @@
     }
 
     function showBackupScreen() {
-      // 打開「備份進度」：做出備份碼
+      // 打開「保存紀錄碼」：做出紀錄碼
       backupCodeBox.value = makeBackupCode(loadSlot(getCurrentSlot()));
       setNote('backupNote', '');
       bookScreen.classList.add('hidden');
@@ -2173,13 +2213,13 @@
     }
 
     function copyBackupCode() {
-      // 複製備份碼
+      // 複製紀錄碼
       backupCodeBox.focus();
       backupCodeBox.select();
       backupCodeBox.setSelectionRange(0, backupCodeBox.value.length);
       // 先把框框裡的字全部選起來（萬一自動複製不行，大人也可以直接按「拷貝」）
       const done = function () {
-        setNote('backupNote', '已複製！現在可以到 LINE 或記事本貼上');
+        setNote('backupNote', '已複製紀錄碼！現在可以到 LINE 或記事本貼上');
       };
       const fail = function () {
         setNote('backupNote', '沒辦法自動複製：請長按框框裡的字 →「全選」→「拷貝」', true);
@@ -2198,13 +2238,23 @@
       }
     }
 
-    function showRestoreScreen() {
-      // 打開「還原進度」
+    let restoreFrom = 'book';
+    // 「讀取進度」是從哪裡打開的：'book' 記錄本、'start' 選檔案畫面的「舊玩家」
+
+    function showRestoreScreen(from) {
+      // 打開「讀取進度」
+      restoreFrom = from === 'start' ? 'start' : 'book';
+      document.getElementById('restoreBackText').textContent = restoreFrom === 'start' ? '返回' : '回記錄本';
+      // 返回按鈕的字：從哪裡來就回哪裡
       if (getCurrentSlot() === 'guest') {
-        setNote('restoreNote', '訪客沒有存檔，請先回到選檔案畫面，選「玩家一」或「玩家二」再還原', true);
+        setNote('restoreNote', '訪客沒有存檔，請先回到選檔案畫面，選「玩家一」或「玩家二」再讀取', true);
         restoreCodeBox.disabled = true;
       } else {
-        setNote('restoreNote', '還原後，' + SLOT_NAMES[getCurrentSlot()] + '目前的進度會被取代');
+        if (restoreFrom === 'start') {
+          setNote('restoreNote', '讀取後，進度會存在' + SLOT_NAMES[getCurrentSlot()]);
+        } else {
+          setNote('restoreNote', '讀取後，' + SLOT_NAMES[getCurrentSlot()] + '目前的進度會被取代');
+        }
         restoreCodeBox.disabled = false;
       }
       restoreCodeBox.value = '';
@@ -2212,15 +2262,16 @@
       document.getElementById('restoreButtons').classList.remove('hidden');
       document.getElementById('restoreConfirm').classList.add('hidden');
       bookScreen.classList.add('hidden');
+      startChoiceScreen.classList.add('hidden');
       restoreScreen.classList.remove('hidden');
     }
 
     function pasteBackupCode() {
-      // 按「貼上」：從剪貼簿拿備份碼（有些瀏覽器不允許，就請大人長按框框貼上）
+      // 按「貼上」：從剪貼簿拿紀錄碼（有些瀏覽器不允許，就請大人長按框框貼上）
       if (navigator.clipboard && navigator.clipboard.readText) {
         navigator.clipboard.readText().then(function (text) {
           restoreCodeBox.value = text;
-          setNote('restoreNote', '貼上了！請按「還原」');
+          setNote('restoreNote', '貼上了！請按「讀取」');
         }, function () {
           setNote('restoreNote', '沒辦法自動貼上：請長按框框 →「貼上」', true);
         });
@@ -2230,44 +2281,56 @@
     }
 
     function checkRestoreCode() {
-      // 按「還原」：先看懂備份碼，再請大人確認
+      // 按「讀取」：先看懂紀錄碼，再請大人確認
       if (getCurrentSlot() === 'guest') {
         return;
       }
       const data = readBackupCode(restoreCodeBox.value);
       if (data === null) {
-        setNote('restoreNote', '這不是正確的備份碼（可能少複製了一段），請再複製一次', true);
+        setNote('restoreNote', '這不是正確的紀錄碼（可能少複製了一段），請再複製一次', true);
         return;
       }
       restoreData = data;
       const learned = countMastered(data.progress);
-      setNote('restoreNote', '找到「' + (data.name || '沒有名字') + '」的進度：學會 ' + learned + ' 個字、在「' + getScene(data.scene).name + '」。確定要還原到' + SLOT_NAMES[getCurrentSlot()] + '嗎？');
+      const practiced = Object.keys(data.progress).length;
+      // 練過幾個字（Object.keys 拿到所有字，.length 是有幾個）
+      setNote('restoreNote', '找到「' + (data.name || '沒有名字') + '」的進度：練過 ' + practiced + ' 個字、學會 ' + learned + ' 個字、在「' + getScene(data.scene).name + '」。確定要讀取到' + SLOT_NAMES[getCurrentSlot()] + '嗎？');
       document.getElementById('restoreButtons').classList.add('hidden');
       document.getElementById('restoreConfirm').classList.remove('hidden');
     }
 
     function confirmRestore() {
-      // 按「確定還原」：存進目前的檔案，重新開始釣魚
+      // 按「確定讀取」：存進目前的檔案，重新開始釣魚
       saveSlot(getCurrentSlot(), restoreData);
       restoreScreen.classList.add('hidden');
       startGame();
-      showMessage('進度還原好了！');
+      showMessage('讀取好了，繼續釣魚吧！');
     }
 
     document.getElementById('backupButton').addEventListener('click', showBackupScreen);
-    document.getElementById('restoreButton').addEventListener('click', showRestoreScreen);
+    document.getElementById('restoreButton').addEventListener('click', function () {
+      showRestoreScreen('book');
+    });
     document.getElementById('copyBackupButton').addEventListener('click', copyBackupCode);
     document.getElementById('pasteButton').addEventListener('click', pasteBackupCode);
     document.getElementById('doRestoreButton').addEventListener('click', checkRestoreCode);
     document.getElementById('confirmRestoreButton').addEventListener('click', confirmRestore);
-    document.getElementById('cancelRestoreButton').addEventListener('click', showRestoreScreen);
+    document.getElementById('cancelRestoreButton').addEventListener('click', function () {
+      showRestoreScreen(restoreFrom);
+      // 先不要：回到貼上的畫面（從哪裡來的照舊）
+    });
     document.getElementById('backupBackButton').addEventListener('click', function () {
       backupScreen.classList.add('hidden');
       showBook();
     });
     document.getElementById('restoreBackButton').addEventListener('click', function () {
       restoreScreen.classList.add('hidden');
-      showBook();
+      if (restoreFrom === 'start') {
+        startChoiceScreen.classList.remove('hidden');
+        // 從「舊玩家」來的：回到選新玩家、舊玩家
+      } else {
+        showBook();
+      }
     });
 
 
@@ -2454,11 +2517,54 @@
       if (loadPlayer() >= 0) {
         startGame();
         // 舊檔案：已經選過角色，直接開始
-      } else {
+      } else if (slot === 'guest') {
         pickScreen.classList.remove('hidden');
-        // 新檔案：先選角色
+        // 訪客：直接選角色
+      } else {
+        document.getElementById('startChoiceTitle').textContent = SLOT_NAMES[slot];
+        startChoiceScreen.classList.remove('hidden');
+        // 空的玩家一、玩家二：先選「新玩家」還是「舊玩家（讀取進度）」
       }
     }
+
+    const startChoiceScreen = document.getElementById('startChoiceScreen');
+    // 選新玩家、舊玩家的視窗
+    const reminderScreen = document.getElementById('reminderScreen');
+    // 提醒保存紀錄碼的視窗
+
+    document.getElementById('newPlayerButton').addEventListener('click', function () {
+      startChoiceScreen.classList.add('hidden');
+      pickScreen.classList.remove('hidden');
+      // 新玩家：選角色、取名字
+    });
+    document.getElementById('oldPlayerButton').addEventListener('click', function () {
+      showRestoreScreen('start');
+      // 舊玩家：貼上紀錄碼
+    });
+    document.getElementById('startChoiceBackButton').addEventListener('click', function () {
+      startChoiceScreen.classList.add('hidden');
+      showSlotScreen();
+      // 返回選檔案畫面
+    });
+    document.getElementById('reminderCopyButton').addEventListener('click', function () {
+      // 現在先複製一份紀錄碼（還沒有進度，但有名字和角色）
+      const code = makeBackupCode(loadSlot(getCurrentSlot()));
+      const done = function () {
+        document.getElementById('reminderNote').textContent = '已複製！可以先貼到 LINE 存起來';
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function () {
+          document.getElementById('reminderNote').textContent = '沒辦法自動複製，之後可以到記錄本按「保存紀錄碼」';
+        });
+      } else {
+        document.getElementById('reminderNote').textContent = '沒辦法自動複製，之後可以到記錄本按「保存紀錄碼」';
+      }
+    });
+    document.getElementById('reminderOkButton').addEventListener('click', function () {
+      reminderScreen.classList.add('hidden');
+      startGame();
+      // 我知道了：開始釣魚
+    });
 
     function createPickButtons() {
       // 做出三個角色按鈕
@@ -2507,7 +2613,14 @@
       savePlayerName(name);
       // 存名字（沒輸入的話是空的，會顯示預設的「玩家一」）
       document.getElementById('nameScreen').classList.add('hidden');
-      startGame();
+      if (getCurrentSlot() === 'guest') {
+        startGame();
+        // 訪客不會存檔，不用提醒
+      } else {
+        document.getElementById('reminderNote').textContent = '';
+        reminderScreen.classList.remove('hidden');
+        // 新玩家：先提醒要保存紀錄碼，按「我知道了」才開始釣魚
+      }
     });
 
     function startGame() {
