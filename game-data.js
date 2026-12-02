@@ -5,7 +5,7 @@
 // ==========================================================
 
 
-const GAME_VERSION = 50;
+const GAME_VERSION = 51;
 // 遊戲的版本號：每次更新分享連結都 +1，顯示在「測試入口」裡，用來確認手機上是不是最新版
 
 
@@ -185,6 +185,83 @@ function saveProgress(progress) {
   data.progress = progress;
   saveSlot(slot, data);
 }
+
+// ---------- 備份碼：把一個檔案的進度變成一串文字，換手機或換網址時可以貼回去 ----------
+// 備份碼長這樣：國字釣魚存檔1|0|stream|stream|小明|拍2.5.1;手3.8.0|k3
+//   用 | 分成 7 段：開頭、角色（0 貓 1 企鵝 2 水獺）、現在的場景、慶祝過的場景、名字、每個字的進度、檢查碼
+//   每個字的進度：字 + 階段 . 練習次數 . 錯的次數，例如「拍2.5.1」= 拍、中魚以上（2）、練 5 次、錯 1 次
+//   檢查碼：用前面的內容算出來的兩個字，複製時少了或改到字，就會對不上
+
+const BACKUP_HEAD = '國字釣魚存檔1';
+// 備份碼的開頭（1 是格式的版本，以後格式改了可以換成 2）
+
+function backupCheck(text) {
+  // 用一串文字算出兩個字的檢查碼（每個字的編號加起來，取除以 1296 的餘數，換成 0～9、a～z）
+  let sum = 0;
+  for (let i = 0; i < text.length; i++) {
+    sum = (sum * 31 + text.charCodeAt(i)) % 1296;
+    // 乘 31 再加：字的順序不同，算出來也會不同
+  }
+  return (sum + 1296).toString(36).slice(-2);
+  // toString(36) 把數字換成 0～9、a～z 的寫法
+}
+
+function makeBackupCode(data) {
+  // 把一個檔案的資料（loadSlot 讀出來的）變成備份碼
+  const entries = [];
+  const progress = data.progress || {};
+  for (const character in progress) {
+    const r = progress[character];
+    entries.push(character + r.stage + '.' + (r.practiceCount || 0) + '.' + (r.wrongCount || 0));
+  }
+  const name = String(data.name || '').replace(/[|;\s]/g, '');
+  // 名字裡不能有 | 和 ;（拿來分段用的），也拿掉空白（備份碼遇到空白就會斷掉）
+  const body = [BACKUP_HEAD, data.player, data.scene || 'lake', (data.announced || []).join('+'), name, entries.join(';')].join('|');
+  return body + '|' + backupCheck(body);
+}
+
+function readBackupCode(text) {
+  // 把備份碼變回檔案資料；看不懂（貼錯、少貼）就回傳 null
+  const start = String(text).indexOf(BACKUP_HEAD);
+  if (start === -1) {
+    return null;
+    // 找不到開頭：不是備份碼
+  }
+  const code = String(text).slice(start).trim().split(/\s/)[0];
+  // 從開頭開始拿，到空白或換行為止（前後多貼到別的字也沒關係）
+  const parts = code.split('|');
+  if (parts.length !== 7) {
+    return null;
+  }
+  const body = parts.slice(0, 6).join('|');
+  if (backupCheck(body) !== parts[6]) {
+    return null;
+    // 檢查碼對不上：複製的時候少了或改到字
+  }
+  const player = Number(parts[1]);
+  if (!(player >= 0 && player <= 2)) {
+    return null;
+  }
+  const data = { player: player, name: parts[4], progress: {}, scene: 'lake', announced: [] };
+  if (getScene(parts[2]).id === parts[2]) {
+    data.scene = parts[2];
+  }
+  if (parts[3] !== '') {
+    data.announced = parts[3].split('+');
+  }
+  if (parts[5] !== '') {
+    const entries = parts[5].split(';');
+    for (let i = 0; i < entries.length; i++) {
+      const m = entries[i].match(/^(.)(\d)\.(\d+)\.(\d+)$/u);
+      // 一個字 + 階段 . 練習次數 . 錯的次數
+      if (m && Number(m[2]) <= 3) {
+        data.progress[m[1]] = { stage: Number(m[2]), practiceCount: Number(m[3]), wrongCount: Number(m[4]) };
+      }
+    }
+  }
+  return data;
+}
+
 
 function countMastered(progress, words) {
   // 數一數 words 裡學會了幾個字（金色的魚有幾條）；沒給 words 就數全部的字

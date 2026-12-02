@@ -870,6 +870,58 @@ const PIXEL_ICONS = {
     '.OWWWWWWWWWO...OO',
     '..OOWWWWWOO.....O',
     '....OOOOO........'
+  ],
+  copy: [
+    // 複製：兩張疊在一起的紙
+    '....OOOOOOO.',
+    '....OWWWWWO.',
+    'OOOOOOOWWWO.',
+    'OWWWWWOQQWO.',
+    'OWQQQWOWWWO.',
+    'OWWWWWOQQWO.',
+    'OWQQQWOWWWO.',
+    'OWWWWWOOOOO.',
+    'OWQQWWO.....',
+    'OWWWWWO.....',
+    'OOOOOOO.....'
+  ],
+  chat: [
+    // 傳訊息：綠色的對話框
+    '.OOOOOOOOOO.',
+    'OGGGGGGGGGGO',
+    'OGWWGWWGWWGO',
+    'OGGGGGGGGGGO',
+    'OGGGGGGGGGGO',
+    '.OOOGGOOOOO.',
+    '...OGO......',
+    '...OO.......'
+  ],
+  phone: [
+    // 手機
+    'OOOOOOOO',
+    'OKKKKKKO',
+    'OBBBBBBO',
+    'OBWBBBBO',
+    'OBBBBWBO',
+    'OBBBBBBO',
+    'OBBWBBBO',
+    'OBBBBBBO',
+    'OKKKKKKO',
+    'OKKWWKKO',
+    'OOOOOOOO'
+  ],
+  paste: [
+    // 貼上：夾板上有一張紙
+    '...OOOO...',
+    'OOOOQQOOOO',
+    'ONNOOOONNO',
+    'ONWWWWWWNO',
+    'ONWQQQQWNO',
+    'ONWWWWWWNO',
+    'ONWQQQWWNO',
+    'ONWWWWWWNO',
+    'ONNNNNNNNO',
+    'OOOOOOOOOO'
   ]
 };
 
