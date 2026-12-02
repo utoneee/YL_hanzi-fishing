@@ -768,6 +768,12 @@
     /* 複製、貼上、舊玩家：藍色 */
     #newPlayerButton, #reminderOkButton { background: #37b24d; }
 
+    #reminderScreen .title {
+      /* 提醒視窗的標題：一行放完，螢幕窄的時候字小一點 */
+      white-space: nowrap;
+      font-size: clamp(20px, 6.5vw, 26px);
+    }
+
     #reminderScreen .big-button {
       /* 提醒視窗的兩個按鈕：文字和小圖示放在同一行，不換行；螢幕窄的時候字小一點 */
       white-space: nowrap;
@@ -892,13 +898,13 @@
     <!-- 新玩家輸入名字後：提醒要保存紀錄碼 -->
     <div class="pixel-box book-box">
       <div class="title"><span data-icon="save"></span> 記得保存紀錄碼</div>
-      <div class="unlock-text">換手機、換網址的時候，<br>用紀錄碼就能接著玩</div>
+      <div class="unlock-text">換手機也能接著玩</div>
       <div class="steps">
-        <div class="step"><div class="step-num">1</div><span data-icon="book" class="step-icon"></span><div>記錄本按<br><b>「保存紀錄碼」</b></div></div>
+        <div class="step"><div class="step-num">1</div><span data-icon="save" class="step-icon"></span><div>按<b>磁碟片</b></div></div>
         <div class="step"><div class="step-num">2</div><span data-icon="chat" class="step-icon"></span><div>貼到 <b>LINE</b><br>存起來</div></div>
-        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機時選<br><b>「舊玩家」</b></div></div>
+        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機<br>選<b>「舊玩家」</b></div></div>
       </div>
-      <div class="book-tip practice-note">紀錄碼會跟著進度變，釣到魚、練完字之後，<br>記得到記錄本拿最新的紀錄碼</div>
+      <div class="book-tip practice-note">玩完記得拿最新的紀錄碼</div>
       <div id="reminderNote" class="backup-note"></div>
       <button id="reminderCopyButton" class="big-button pixel-button"><span data-icon="copy"></span> 現在先複製一份</button>
       <button id="reminderOkButton" class="big-button pixel-button">我知道了，開始釣魚 <span data-icon="rod"></span></button>
