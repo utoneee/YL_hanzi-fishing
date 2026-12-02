@@ -162,6 +162,49 @@
     #checkButton { background: #37b24d; }
     /* 確定：綠色 */
 
+    #board .grid-line::after {
+      /* 田字格虛線上的「螢光筆」：半透明的黃色寬帶子，平常看不到 */
+      content: '';
+      position: absolute;
+      background: rgba(255, 230, 0, 0.65);
+      /* 螢光黃 */
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #board .grid-line.horizontal::after {
+      left: 0;
+      right: 0;
+      top: -9px;
+      height: 16px;
+      /* 橫線：上下各寬一點，像用螢光筆畫過去 */
+    }
+
+    #board .grid-line.vertical::after {
+      top: 0;
+      bottom: 0;
+      left: -9px;
+      width: 16px;
+      /* 直線：左右各寬一點 */
+    }
+
+    #board.grid-flash .grid-line {
+      border-color: #f08c00;
+      /* 閃的時候虛線變成橘色 */
+    }
+
+    #board.grid-flash .grid-line::after {
+      animation: highlightFlash 0.6s ease-in-out 2;
+      /* 螢光筆亮、暗，閃兩次（每次 0.6 秒） */
+    }
+
+    @keyframes highlightFlash {
+      0% { opacity: 0; }
+      50% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
     @media (max-width: 360px) {
       /* 比較窄的手機：招牌往右一點，讓出左上角給「回去」小按鈕 */
       .level-panel .level3-sign {
@@ -707,6 +750,21 @@
       // 沒有更像的 → 否
     }
 
+    const PLACE_HINT = '寫歪了或寫錯地方';
+    // 某一筆寫歪了、寫錯地方（評分時先記下來，最後合併成「注意筆劃和格子裡的相對位置喔！」）
+
+    function flashGrid() {
+      // 田字格的虛線像螢光筆一樣閃兩下（樣子寫在上面的 CSS：#board.grid-flash）
+      board.classList.remove('grid-flash');
+      void board.offsetWidth;
+      // 先拿掉再加回去，連續按「確定」也能每次都閃（offsetWidth 讓瀏覽器先畫一次）
+      board.classList.add('grid-flash');
+      setTimeout(function () {
+        board.classList.remove('grid-flash');
+        // 閃完（1.2 秒）恢復原樣
+      }, 1300);
+    }
+
     function checkAnswer() {
       if (characterData === null) {
         showMessage('字還在載入，請稍等一下');
@@ -814,7 +872,7 @@
             // 標準筆畫都配對完了還在寫 → 多寫
             extraCount = extraCount + 1;
           } else {
-            strokeHints.push('寫歪了或寫錯地方');
+            strokeHints.push(PLACE_HINT);
             // 其他情況 → 寫歪
           }
           if (expected !== -1) {
@@ -951,7 +1009,14 @@
 
       const hints = [];
       // 收集所有要顯示的提醒（每一個都是一行文字）
+      let positionProblem = layoutProblems.length > 0;
+      // 有沒有「位置、大小」的問題：整個字太大、太小、偏一邊，或某一筆寫歪了、寫錯地方
       for (let i = 0; i < strokeHints.length; i++) {
+        if (strokeHints[i] === PLACE_HINT) {
+          positionProblem = true;
+          continue;
+          // 寫歪了、寫錯地方：不一筆一筆說，合併成一句「注意筆劃和格子裡的相對位置」（下面）
+        }
         if (strokeHints[i] !== '') {
           // 這一筆有問題
           hints.push('<span class="' + strokeResults[i] + '">第 ' + (i + 1) + ' 筆：' + strokeHints[i] + '</span>');
@@ -962,9 +1027,11 @@
         hints.push('還少寫 ' + missingCount + ' 筆喔');
         // 有少寫的話才提醒
       }
-      for (let k = 0; k < layoutProblems.length; k++) {
-        hints.push(layoutProblems[k]);
-        // 整體問題，例如「字寫太小了」
+      if (positionProblem) {
+        hints.unshift('<span class="place">注意筆劃和格子裡的相對位置喔！</span>');
+        // 放在最前面（unshift 是加在清單最前面）
+        flashGrid();
+        // 田字格的虛線像螢光筆一樣閃兩下
       }
       for (let k = 0; k < hints.length && k < MAX_HINTS; k++) {
         text = text + '<div class="hint">' + hints[k] + '</div>';
