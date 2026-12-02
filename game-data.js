@@ -5,7 +5,7 @@
 // ==========================================================
 
 
-const GAME_VERSION = 51;
+const GAME_VERSION = 52;
 // 遊戲的版本號：每次更新分享連結都 +1，顯示在「測試入口」裡，用來確認手機上是不是最新版
 
 
@@ -418,6 +418,11 @@ function unlockProgress(sceneId) {
     }
   }
   return { done: done, total: previousWords.length };
+}
+
+function isTestMode() {
+  // 現在是不是測試模式（從「測試入口」或網址 #test- 進來的）
+  return loadSlot(getCurrentSlot()).testMode === true;
 }
 
 function isSceneUnlocked(sceneId) {

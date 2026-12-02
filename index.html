@@ -805,7 +805,7 @@
     <div class="pixel-box book-box">
       <div id="bookTitle" class="title">玩家一的記錄本</div>
       <div id="bookSummary" class="book-summary">學會 0 / 5 個字</div>
-      <div class="book-tip">點練過的字，可以再練習一次</div>
+      <div id="bookTip" class="book-tip">點練過的字，可以再練習一次</div>
       <!-- 小提示：字卡可以點 -->
       <div id="bookList"></div>
       <!-- 每個字一張卡片，由 JavaScript 放進來 -->
@@ -2284,7 +2284,12 @@
 
     function startTestMode(sceneId) {
       // 用「訪客」檔案進到 sceneId 這個場景測試
-      saveSlot('guest', { player: 0, name: '測試', progress: {}, scene: sceneId, testMode: true, announced: [sceneId] });
+      const allScenes = [];
+      for (let i = 0; i < SCENES.length; i++) {
+        allScenes.push(SCENES[i].id);
+      }
+      saveSlot('guest', { player: 0, name: '測試', progress: {}, scene: sceneId, testMode: true, announced: allScenes });
+      // announced 放所有場景：測試模式所有場景都解鎖了，不用再跳出「解鎖了」的慶祝視窗
       // 名字叫「測試」、所有場景都解鎖（testMode）、進度從頭開始，不會動到玩家一、玩家二
       setCurrentSlot('guest');
       testScreen.classList.add('hidden');
@@ -2565,6 +2570,11 @@
       bookTitle.insertAdjacentHTML('afterbegin', iconHTML('book'));
       // 標題：記錄本小圖示 + 名字的記錄本
       document.getElementById('bookSummary').textContent = '學會 ' + countMastered(progress) + ' / ' + WORDS.length + ' 個字';
+      if (isTestMode()) {
+        document.getElementById('bookTip').textContent = '測試模式：每個字、每種難度都可以直接練';
+      } else {
+        document.getElementById('bookTip').textContent = '點練過的字，可以再練習一次';
+      }
       const bookList = document.getElementById('bookList');
       bookList.innerHTML = '';
       // 清掉舊的卡片
@@ -2624,7 +2634,15 @@
           const card = document.createElement('div');
           card.className = 'book-card';
           const creature = creatureOf(character);
-          if (record) {
+          if (!record && isTestMode()) {
+            // 測試模式：還沒練過的字也可以點，直接去練習（不用先釣到）
+            card.appendChild(makeFishCanvas(SHADOW_COLORS, 1, character, creature));
+            addCardText(card, '還沒釣到', '測試：可以練');
+            card.classList.add('clickable');
+            card.addEventListener('click', function () {
+              showPractice(character);
+            });
+          } else if (record) {
             // 練過的字：畫出現在的魚（或蝦子）
             card.appendChild(makeFishCanvas(creatureColors(character, record.stage), FISH_SIZES[record.stage], character, creature));
             addCardText(card, stageName(character, record.stage), '練習 ' + record.practiceCount + ' 次');
@@ -2671,7 +2689,8 @@
         button.className = 'practice-button pixel-button';
         const name = stageName(character, level - 1) + '－' + practiceNames[level - 1];
         // 例如「中魚－描寫」
-        if (level - 1 <= stage) {
+        if (level - 1 <= stage || isTestMode()) {
+          // 測試模式：三種難度都可以選（不用等魚長大）
           // 這個難度可以練：魚現在的階段，以及比較簡單的難度
           button.innerHTML = iconHTML(icons[level - 1], iconWidths[level - 1]) + ' ' + name;
           button.addEventListener('click', function () {
