@@ -256,48 +256,10 @@
 
     #playerButton { left: 10px; }
     /* 玩家按鈕：左上角 */
-    #bookButton { right: 10px; }
-    /* 記錄本按鈕：右上角 */
-    #soundButton { right: 10px; top: 64px; }
-    /* 音效開關：記錄本按鈕的下面 */
-    #mapButton { left: 10px; top: 64px; }
-    /* 地圖按鈕：玩家按鈕的下面 */
-
-    .map-card {
-      /* 地圖上的一個場景 */
-      display: block;
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 8px;
-      background: white;
-      color: #5c3d2e;
-      font-size: 20px;
-      font-weight: bold;
-      text-align: center;
-    }
-
-    .map-card canvas {
-      display: block;
-      margin: 0 auto 6px auto;
-      /* 場景的小圖置中 */
-      border: 3px solid #5c3d2e;
-    }
-
-    .map-card.locked {
-      background: #e9ecef;
-      /* 還沒解鎖：灰色 */
-    }
-
-    .map-card.locked canvas {
-      filter: grayscale(1) brightness(0.8);
-      /* 還沒解鎖：小圖變成黑白、暗一點 */
-    }
-
-    .map-status {
-      font-size: 15px;
-      font-weight: normal;
-      margin-top: 2px;
-    }
+    #bookButton { left: 10px; top: 64px; }
+    /* 記錄本按鈕：玩家按鈕的下面 */
+    #settingsButton { right: 10px; }
+    /* 設定按鈕：右上角 */
 
     .unlock-text {
       font-size: 18px;
@@ -315,8 +277,6 @@
     /* 「去看看」：湖水綠 */
     #stayButton { background: #868e96; }
     /* 「等一下」：灰色 */
-    #closeMapButton { background: #20c997; }
-    /* 地圖的「回去釣魚」：湖水綠 */
 
     #slotList {
       /* 玩家一、玩家二的檔案 */
@@ -392,25 +352,6 @@
       margin-top: 2px;
     }
 
-    .clear-button {
-      /* 檔案下面的「清除」按鈕：小小的，避免小朋友誤按 */
-      font-size: 14px;
-      padding: 4px 10px;
-      color: #868e96;
-      /* 灰色 */
-      background: transparent;
-      /* 透明底 */
-      border: 2px solid #ced4da;
-      /* 淡灰色框 */
-      touch-action: manipulation;
-    }
-
-    .clear-button.confirm {
-      /* 按第一次之後：變紅色提醒 */
-      color: white;
-      background: #fa5252;
-      border-color: #fa5252;
-    }
 
     .guest-button {
       /* 「訪客」和「返回」按鈕 */
@@ -489,6 +430,42 @@
       /* 米黃色的字 */
       background: #9c6644;
       /* 木頭色，跟關卡的招牌一樣 */
+    }
+
+    .book-heading-row {
+      /* 場景標題那一排：標題 + 前往按鈕 */
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 6px;
+    }
+
+    .book-heading-row .book-heading {
+      flex: 1;
+      min-width: 0;
+      /* 標題佔掉前往按鈕以外的寬度 */
+      white-space: nowrap;
+      font-size: clamp(12px, 4vw, 18px);
+      /* 不換行；螢幕窄的時候字小一點 */
+      padding: 8px 8px;
+    }
+
+    .book-go {
+      /* 場景標題右邊的「前往」按鈕 */
+      width: 52px;
+      flex: none;
+      padding: 0;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      /* 「GO」：白色粗體字 */
+      background: #20c997;
+      /* 湖水綠，跟「回去釣魚」一樣 */
+      border: 3px solid #3b2a20;
+    }
+
+    .book-go:disabled {
+      background: #dee2e6;
+      /* 還沒解鎖、或已經在這裡：灰色 */
     }
 
     .book-section {
@@ -609,16 +586,103 @@
       /* 魚的圖置中 */
     }
 
-    .backup-row {
-      /* 記錄本下面「保存紀錄碼」「讀取進度」兩個按鈕並排 */
+    .backup-reminder {
+      /* 記錄本下面的提醒：上面一句話，下面「怎麼保存？」按鈕 */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 8px 4px;
+      background: #fff3bf;
+      border: 3px dashed #f08c00;
+      font-size: 15px;
+      color: #5c3d2e;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .reminder-text {
+      /* 「記得保存紀錄碼，下次接著玩唷！」：一行放完，不換行 */
+      white-space: nowrap;
+      font-size: clamp(11px, 3.5vw, 15px);
+      /* 字的大小跟著螢幕寬度：iPhone 13 大約 14px，比較窄的手機再小一點 */
+    }
+
+    .backup-button.save-icon-button {
+      /* 只有磁碟片圖示的「保存」按鈕（前面多寫 .backup-button，才會蓋過一般按鈕的大小） */
+      flex: none;
+      width: 84px;
+      min-height: 64px;
+      font-size: 42px;
+      /* 圖示的大小跟著字的大小 */
+    }
+
+    .settings-note {
+      /* 設定裡的小說明 */
+      font-size: 14px;
+      color: #868e96;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .settings-section {
+      /* 設定裡的一區（音效、紀錄碼、清除紀錄） */
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .settings-label {
+      /* 每一區的小標題 */
+      font-size: 16px;
+      font-weight: bold;
+      color: #5c3d2e;
+      margin-bottom: 4px;
+    }
+
+    .settings-row {
+      /* 一排按鈕 */
       display: flex;
       gap: 10px;
-      margin-top: 14px;
     }
+
+    .hold-button {
+      /* 清除玩家：要按住 3 秒的按鈕，按住時紅色慢慢從左邊填滿 */
+      flex: 1;
+      min-height: 50px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #c92a2a;
+      background: #ffffff linear-gradient(#ffc9c9, #ffc9c9) no-repeat left / 0% 100%;
+      border: 3px solid #c92a2a;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .hold-button.holding {
+      background-size: 100% 100%;
+      transition: background-size 3s linear;
+      /* 按住：3 秒內紅色填滿 */
+    }
+
+    .danger-note {
+      /* 清除的警語 */
+      font-size: 14px;
+      color: #c92a2a;
+      line-height: 1.6;
+      margin-top: 4px;
+    }
+
+    #confirmClearButton { background: #e03131; }
+    /* 確定清除：紅色 */
+    #cancelClearButton, #closeSettingsButton { background: #868e96; }
+    /* 取消、關閉：灰色 */
 
     .backup-button {
       /* 保存、讀取按鈕：白底、咖啡色字，比「回去釣魚」不顯眼一點 */
       flex: 1;
+      flex-basis: auto;
       min-height: 48px;
       font-size: clamp(13px, 4.2vw, 17px);
       /* 字的大小：一般 17px，螢幕窄的時候自動縮小，才不會換行 */
@@ -739,10 +803,8 @@
   <!-- 左上角：現在是哪個玩家，點了可以換玩家 -->
   <button id="bookButton" class="top-button pixel-button hidden"><span data-icon="book"></span> 記錄本</button>
   <!-- 右上角：打開記錄本 -->
-  <button id="soundButton" class="top-button pixel-button hidden" aria-label="音效開關"><span data-icon="soundOn"></span></button>
-  <!-- 記錄本下面：音效開關（喇叭有聲波是開、有叉叉是關） -->
-  <button id="mapButton" class="top-button pixel-button hidden"><span data-icon="map"></span> 地圖</button>
-  <!-- 玩家按鈕下面：打開地圖，換場景 -->
+  <button id="settingsButton" class="top-button pixel-button hidden" aria-label="設定"><span data-icon="gear"></span> 設定</button>
+  <!-- 右上角：設定（音效開關、紀錄碼、清除紀錄） -->
 
   <div id="slotScreen" class="overlay">
     <!-- 一開始：選檔案的畫面 -->
@@ -768,6 +830,46 @@
     </div>
   </div>
 
+  <div id="settingsScreen" class="overlay hidden">
+    <!-- 設定：音效、紀錄碼、清除紀錄 -->
+    <div class="pixel-box book-box">
+      <div class="title"><span data-icon="gear"></span> 設定</div>
+      <div class="settings-section">
+        <div class="settings-label">音效</div>
+        <button id="soundToggleButton" class="pixel-button backup-button"></button>
+        <!-- 音效開關：顯示現在是開還是關 -->
+      </div>
+      <div class="settings-section">
+        <div id="codeLabel" class="settings-label">紀錄碼</div>
+        <div class="settings-row">
+          <button id="settingsSaveButton" class="pixel-button backup-button"><span data-icon="save"></span> 保存紀錄碼</button>
+          <button id="settingsLoadButton" class="pixel-button backup-button"><span data-icon="paste"></span> 讀取紀錄碼</button>
+        </div>
+        <div id="codeNote" class="settings-note"></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">清除紀錄（按住 3 秒）</div>
+        <div class="settings-row">
+          <button class="hold-button pixel-button" data-slot="player1">清除玩家一</button>
+          <button class="hold-button pixel-button" data-slot="player2">清除玩家二</button>
+        </div>
+        <div class="danger-note">清除後，這台手機上的進度會全部不見，沒辦法復原。如果之前有保存紀錄碼，可以用「舊玩家」讀回保存當時的進度。</div>
+      </div>
+      <button id="closeSettingsButton" class="big-button pixel-button">關閉</button>
+    </div>
+  </div>
+
+  <div id="clearConfirmScreen" class="overlay hidden">
+    <!-- 清除前再確認一次 -->
+    <div class="pixel-box">
+      <div id="clearConfirmTitle" class="title">確定要清除玩家一嗎？</div>
+      <div id="clearConfirmText" class="unlock-text"></div>
+      <div class="danger-note">清除後，這台手機上的進度會全部不見，沒辦法復原。如果之前有保存紀錄碼，可以用「舊玩家」讀回保存當時的進度。</div>
+      <button id="confirmClearButton" class="big-button pixel-button">確定清除</button>
+      <button id="cancelClearButton" class="big-button pixel-button">取消</button>
+    </div>
+  </div>
+
   <div id="startChoiceScreen" class="overlay hidden">
     <!-- 點空的玩家一、玩家二：先選「新玩家」還是「舊玩家（讀取進度）」 -->
     <div class="pixel-box">
@@ -782,7 +884,7 @@
   <div id="reminderScreen" class="overlay hidden">
     <!-- 新玩家輸入名字後：提醒要保存紀錄碼 -->
     <div class="pixel-box book-box">
-      <div class="title"><span data-icon="copy"></span> 記得保存紀錄碼</div>
+      <div class="title"><span data-icon="save"></span> 記得保存紀錄碼</div>
       <div class="unlock-text">換手機、換網址的時候，<br>用紀錄碼就能接著玩</div>
       <div class="steps">
         <div class="step"><div class="step-num">1</div><span data-icon="book" class="step-icon"></span><div>記錄本按<br><b>「保存紀錄碼」</b></div></div>
@@ -818,16 +920,6 @@
     </div>
   </div>
 
-  <div id="mapScreen" class="overlay hidden">
-    <!-- 地圖：選要去哪個場景 -->
-    <div class="pixel-box book-box">
-      <div class="title"><span data-icon="map"></span> 地圖</div>
-      <div id="mapList"></div>
-      <!-- 每個場景一張卡片，由 JavaScript 放進來 -->
-      <button id="closeMapButton" class="big-button pixel-button">回去釣魚 <span data-icon="rod"></span></button>
-    </div>
-  </div>
-
   <div id="unlockScreen" class="overlay hidden">
     <!-- 解鎖新場景時的慶祝視窗 -->
     <div class="pixel-box">
@@ -849,10 +941,10 @@
       <!-- 小提示：字卡可以點 -->
       <div id="bookList"></div>
       <!-- 每個字一張卡片，由 JavaScript 放進來 -->
-      <div id="backupRow" class="backup-row">
-        <!-- 保存紀錄碼、讀取進度（換手機或換網址時用） -->
-        <button id="backupButton" class="pixel-button backup-button"><span data-icon="copy"></span> 保存紀錄碼</button>
-        <button id="restoreButton" class="pixel-button backup-button"><span data-icon="paste"></span> 讀取進度</button>
+      <div id="backupRow" class="backup-reminder">
+        <!-- 提醒保存紀錄碼：磁碟片按鈕打開保存紀錄碼的教學畫面 -->
+        <div class="reminder-text">記得保存紀錄碼，下次接著玩唷！</div>
+        <button id="backupButton" class="pixel-button backup-button save-icon-button" aria-label="保存紀錄碼"><span data-icon="save"></span></button>
       </div>
       <button id="closeBookButton" class="big-button pixel-button">回去釣魚 <span data-icon="rod"></span></button>
     </div>
@@ -861,7 +953,7 @@
   <div id="backupScreen" class="overlay hidden">
     <!-- 保存紀錄碼：顯示紀錄碼，教大人怎麼存起來 -->
     <div class="pixel-box book-box">
-      <div class="title"><span data-icon="copy"></span> 保存紀錄碼</div>
+      <div class="title"><span data-icon="save"></span> 保存紀錄碼</div>
       <div class="steps">
         <!-- 三個步驟，每一步有一個小圖示 -->
         <div class="step"><div class="step-num">1</div><span data-icon="copy" class="step-icon"></span><div>按<b>「複製」</b></div></div>
@@ -873,7 +965,7 @@
       <div id="backupNote" class="backup-note"></div>
       <!-- 「已複製！」之類的提示 -->
       <button id="copyBackupButton" class="big-button pixel-button"><span data-icon="copy"></span> 複製</button>
-      <button id="backupBackButton" class="guest-button"><span data-icon="arrowLeft"></span> 回記錄本</button>
+      <button id="backupBackButton" class="guest-button"><span data-icon="arrowLeft"></span> <span id="backupBackText">回記錄本</span></button>
     </div>
   </div>
 
@@ -1155,7 +1247,7 @@
     const playerButton = document.getElementById('playerButton');
     // 左上角的玩家按鈕
     const bookButton = document.getElementById('bookButton');
-    // 右上角的記錄本按鈕
+    // 左上角的記錄本按鈕（玩家按鈕的下面）
     const slotScreen = document.getElementById('slotScreen');
     // 選檔案畫面
     const bookScreen = document.getElementById('bookScreen');
@@ -2204,11 +2296,17 @@
       note.classList.toggle('error', isError === true);
     }
 
-    function showBackupScreen() {
+    let backupFrom = 'book';
+    // 「保存紀錄碼」是從哪裡打開的：'book' 記錄本、'settings' 設定
+
+    function showBackupScreen(from) {
       // 打開「保存紀錄碼」：做出紀錄碼
+      backupFrom = from === 'settings' ? 'settings' : 'book';
+      document.getElementById('backupBackText').textContent = backupFrom === 'settings' ? '回設定' : '回記錄本';
       backupCodeBox.value = makeBackupCode(loadSlot(getCurrentSlot()));
       setNote('backupNote', '');
       bookScreen.classList.add('hidden');
+      settingsScreen.classList.add('hidden');
       backupScreen.classList.remove('hidden');
     }
 
@@ -2243,8 +2341,9 @@
 
     function showRestoreScreen(from) {
       // 打開「讀取進度」
-      restoreFrom = from === 'start' ? 'start' : 'book';
-      document.getElementById('restoreBackText').textContent = restoreFrom === 'start' ? '返回' : '回記錄本';
+      restoreFrom = from;
+      // 'start' 選檔案畫面的「舊玩家」、'settings' 設定
+      document.getElementById('restoreBackText').textContent = restoreFrom === 'start' ? '返回' : '回設定';
       // 返回按鈕的字：從哪裡來就回哪裡
       if (getCurrentSlot() === 'guest') {
         setNote('restoreNote', '訪客沒有存檔，請先回到選檔案畫面，選「玩家一」或「玩家二」再讀取', true);
@@ -2261,7 +2360,7 @@
       restoreData = null;
       document.getElementById('restoreButtons').classList.remove('hidden');
       document.getElementById('restoreConfirm').classList.add('hidden');
-      bookScreen.classList.add('hidden');
+      settingsScreen.classList.add('hidden');
       startChoiceScreen.classList.add('hidden');
       restoreScreen.classList.remove('hidden');
     }
@@ -2307,9 +2406,8 @@
       showMessage('讀取好了，繼續釣魚吧！');
     }
 
-    document.getElementById('backupButton').addEventListener('click', showBackupScreen);
-    document.getElementById('restoreButton').addEventListener('click', function () {
-      showRestoreScreen('book');
+    document.getElementById('backupButton').addEventListener('click', function () {
+      showBackupScreen('book');
     });
     document.getElementById('copyBackupButton').addEventListener('click', copyBackupCode);
     document.getElementById('pasteButton').addEventListener('click', pasteBackupCode);
@@ -2321,7 +2419,11 @@
     });
     document.getElementById('backupBackButton').addEventListener('click', function () {
       backupScreen.classList.add('hidden');
-      showBook();
+      if (backupFrom === 'settings') {
+        showSettings();
+      } else {
+        showBook();
+      }
     });
     document.getElementById('restoreBackButton').addEventListener('click', function () {
       restoreScreen.classList.add('hidden');
@@ -2329,8 +2431,126 @@
         startChoiceScreen.classList.remove('hidden');
         // 從「舊玩家」來的：回到選新玩家、舊玩家
       } else {
-        showBook();
+        showSettings();
       }
+    });
+
+
+    // ---------- 設定：音效、紀錄碼、清除紀錄 ----------
+
+    const settingsButton = document.getElementById('settingsButton');
+    // 右上角的設定按鈕
+    const settingsScreen = document.getElementById('settingsScreen');
+    // 設定視窗
+    const clearConfirmScreen = document.getElementById('clearConfirmScreen');
+    // 清除前的確認視窗
+    const CLEAR_HOLD_SECONDS = 3;
+    // 清除玩家要按住幾秒
+    let clearTarget = null;
+    // 要清除哪一個檔案（等大人按「確定清除」）
+
+    function updateSoundToggle() {
+      // 設定裡的音效按鈕：顯示現在是開還是關
+      const button = document.getElementById('soundToggleButton');
+      if (isSoundOn()) {
+        button.innerHTML = iconHTML('soundOn') + ' 音效：開（點一下關掉）';
+      } else {
+        button.innerHTML = iconHTML('soundOff') + ' 音效：關（點一下打開）';
+      }
+    }
+
+    function showSettings() {
+      // 打開設定
+      updateSoundToggle();
+      const slot = getCurrentSlot();
+      const isGuest = slot === 'guest';
+      document.getElementById('codeLabel').textContent = '紀錄碼（' + getPlayerName(slot) + '）';
+      document.getElementById('settingsSaveButton').disabled = isGuest;
+      document.getElementById('settingsLoadButton').disabled = isGuest;
+      document.getElementById('codeNote').textContent = isGuest ? '訪客不會存檔，沒有紀錄碼' : '保存：複製現在的進度。讀取：貼上紀錄碼，取代現在的進度';
+      settingsScreen.classList.remove('hidden');
+    }
+
+    settingsButton.addEventListener('click', showSettings);
+    document.getElementById('closeSettingsButton').addEventListener('click', function () {
+      settingsScreen.classList.add('hidden');
+    });
+    document.getElementById('soundToggleButton').addEventListener('click', function () {
+      setSoundOn(!isSoundOn());
+      // ! 是「相反」：開著就關掉，關著就打開（isSoundOn、setSoundOn 在 game-sound.js 裡）
+      updateSoundToggle();
+    });
+    document.getElementById('settingsSaveButton').addEventListener('click', function () {
+      showBackupScreen('settings');
+    });
+    document.getElementById('settingsLoadButton').addEventListener('click', function () {
+      showRestoreScreen('settings');
+    });
+
+    // 清除玩家：先按住 3 秒（紅色慢慢填滿），放開太早就取消；按滿了再跳出確認視窗
+    const holdButtons = document.querySelectorAll('.hold-button');
+    for (let i = 0; i < holdButtons.length; i++) {
+      const button = holdButtons[i];
+      let timer = null;
+      const stop = function () {
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        button.classList.remove('holding');
+        // 放開：紅色退回去
+      };
+      button.addEventListener('pointerdown', function () {
+        stop();
+        button.classList.add('holding');
+        timer = setTimeout(function () {
+          timer = null;
+          button.classList.remove('holding');
+          showClearConfirm(button.getAttribute('data-slot'));
+          // 按滿 3 秒：跳出確認視窗
+        }, CLEAR_HOLD_SECONDS * 1000);
+      });
+      button.addEventListener('pointerup', stop);
+      button.addEventListener('pointerleave', stop);
+      button.addEventListener('pointercancel', stop);
+      button.addEventListener('contextmenu', function (event) {
+        event.preventDefault();
+        // 長按時不要跳出瀏覽器的選單
+      });
+    }
+
+    function showClearConfirm(slot) {
+      // 清除前再確認一次
+      clearTarget = slot;
+      const data = loadSlot(slot);
+      document.getElementById('clearConfirmTitle').textContent = '確定要清除' + SLOT_NAMES[slot] + '嗎？';
+      if (data.player >= 0) {
+        document.getElementById('clearConfirmText').textContent = '「' + getPlayerName(slot) + '」練過 ' + Object.keys(data.progress || {}).length + ' 個字、學會 ' + countMastered(data.progress || {}) + ' 個字';
+      } else {
+        document.getElementById('clearConfirmText').textContent = SLOT_NAMES[slot] + '是空的，沒有進度';
+      }
+      settingsScreen.classList.add('hidden');
+      clearConfirmScreen.classList.remove('hidden');
+    }
+
+    document.getElementById('confirmClearButton').addEventListener('click', function () {
+      // 確定清除
+      clearSlot(clearTarget);
+      clearConfirmScreen.classList.add('hidden');
+      if (clearTarget === getCurrentSlot()) {
+        playerIndex = -1;
+        settingsButton.classList.add('hidden');
+        bookButton.classList.add('hidden');
+        playerButton.classList.add('hidden');
+        showSlotScreen();
+        // 清掉的是現在正在玩的檔案：回到選檔案畫面
+      } else {
+        showSettings();
+      }
+    });
+    document.getElementById('cancelClearButton').addEventListener('click', function () {
+      clearConfirmScreen.classList.add('hidden');
+      showSettings();
     });
 
 
@@ -2470,43 +2690,10 @@
         });
         box.appendChild(button);
 
-        if (data.player >= 0) {
-          box.appendChild(makeClearButton(slot));
-          // 有資料的檔案，下面放「清除」按鈕
-        }
         slotList.appendChild(box);
       }
       slotScreen.classList.remove('hidden');
       // 打開畫面
-    }
-
-    function makeClearButton(slot) {
-      // 「清除」按鈕：要連按兩下才會真的清除
-      const button = document.createElement('button');
-      button.className = 'clear-button';
-      button.textContent = '清除';
-      let armed = false;
-      // 是不是已經按過第一下
-      button.addEventListener('click', function () {
-        if (!armed) {
-          armed = true;
-          button.textContent = '再按一次清除';
-          button.classList.add('confirm');
-          // 第一下：變紅色，提醒再按一次
-          setTimeout(function () {
-            armed = false;
-            button.textContent = '清除';
-            button.classList.remove('confirm');
-            // 3 秒內沒有再按，就恢復原狀
-          }, 3000);
-          return;
-        }
-        clearSlot(slot);
-        // 第二下：真的清除
-        showSlotScreen();
-        // 重新顯示檔案畫面
-      });
-      return button;
     }
 
     function chooseSlot(slot) {
@@ -2636,12 +2823,8 @@
       // 左上角顯示玩家名字：名字用 textContent 放（名字是自己打的字，這樣比較安全），再把小圖示插在最前面
       playerButton.classList.remove('hidden');
       bookButton.classList.remove('hidden');
-      soundButton.classList.remove('hidden');
-      updateSoundButton();
-      // 音效開關也顯示出來
-      mapButton.classList.remove('hidden');
-      // 地圖按鈕
-      mapScreen.classList.add('hidden');
+      settingsButton.classList.remove('hidden');
+      // 右上角的設定按鈕
       currentSceneId = getCurrentScene();
       // 這個檔案在哪個場景（getCurrentScene 在 game-data.js 裡）
       fishes = [];
@@ -2707,7 +2890,33 @@
         // 右邊的小三角形：往下是展開中、往右是收起來了
         heading.appendChild(label);
         heading.appendChild(arrow);
-        bookList.appendChild(heading);
+        const headingRow = document.createElement('div');
+        headingRow.className = 'book-heading-row';
+        // 一排：左邊是場景標題（點了展開、收起），右邊是「前往」按鈕
+        headingRow.appendChild(heading);
+        const go = document.createElement('button');
+        go.className = 'book-go pixel-button';
+        if (!unlocked) {
+          go.innerHTML = iconHTML('lock');
+          go.disabled = true;
+          go.setAttribute('aria-label', '還沒解鎖');
+          // 還沒解鎖：鎖頭、灰色、按了沒反應
+        } else if (scene.id === currentSceneId) {
+          go.innerHTML = iconHTML('pin');
+          go.disabled = true;
+          go.setAttribute('aria-label', '你在這裡');
+          // 現在就在這個場景：圖釘
+        } else {
+          go.textContent = 'GO';
+          go.setAttribute('aria-label', '前往' + scene.name);
+          // 可以去的場景：寫「GO」
+          go.addEventListener('click', function () {
+            goToScene(scene.id);
+            // 點箭頭：直接去這個場景釣魚
+          });
+        }
+        headingRow.appendChild(go);
+        bookList.appendChild(headingRow);
 
         const section = document.createElement('div');
         section.className = 'book-section';
@@ -2872,19 +3081,15 @@
     bookButton.addEventListener('click', showBook);
 
 
-    // ---------- 13-3. 地圖、解鎖新場景 ----------
+    // ---------- 13-3. 解鎖新場景 ----------
 
-    const mapButton = document.getElementById('mapButton');
-    // 地圖按鈕
-    const mapScreen = document.getElementById('mapScreen');
-    // 地圖畫面
     const unlockScreen = document.getElementById('unlockScreen');
     // 解鎖的慶祝視窗
     let unlockedSceneId = null;
     // 剛解鎖的是哪個場景（慶祝視窗按「去看看」時要去那裡）
 
     function makeSceneCanvas(sceneId, width, height) {
-      // 做一張小畫布，畫一個場景的縮圖（地圖、解鎖視窗用）
+      // 做一張小畫布，畫一個場景的縮圖（解鎖的慶祝視窗用）
       const ratio = window.devicePixelRatio || 1;
       const small = document.createElement('canvas');
       small.style.width = width + 'px';
@@ -2901,48 +3106,12 @@
       return small;
     }
 
-    function showMap() {
-      // 打開地圖：每個場景一張卡片
-      const mapList = document.getElementById('mapList');
-      mapList.innerHTML = '';
-      for (let i = 0; i < SCENES.length; i++) {
-        const scene = SCENES[i];
-        const unlocked = isSceneUnlocked(scene.id);
-        const card = document.createElement('button');
-        card.className = 'map-card pixel-button';
-        card.appendChild(makeSceneCanvas(scene.id, 220, 90));
-        card.insertAdjacentHTML('beforeend', iconHTML('scene') + ' ' + scene.name);
-        const status = document.createElement('div');
-        status.className = 'map-status';
-        if (!unlocked) {
-          const need = unlockProgress(scene.id);
-          status.innerHTML = iconHTML('lock') + ' ' + SCENES[i - 1].name + '的魚都長成大魚就能來（' + need.done + ' / ' + need.total + '）';
-          card.classList.add('locked');
-          // 還沒解鎖：灰色、按了沒反應
-        } else if (scene.id === currentSceneId) {
-          status.innerHTML = iconHTML('pin') + ' 你在這裡';
-        } else {
-          status.textContent = '點一下前往';
-        }
-        card.appendChild(status);
-        card.addEventListener('click', function () {
-          if (!unlocked) {
-            return;
-            // 還沒解鎖，不能去
-          }
-          goToScene(scene.id);
-        });
-        mapList.appendChild(card);
-      }
-      mapScreen.classList.remove('hidden');
-    }
-
     function goToScene(sceneId) {
       // 換到某個場景
       setCurrentScene(sceneId);
       // 存起來，下次打開也在這個場景（setCurrentScene 在 game-data.js 裡）
-      mapScreen.classList.add('hidden');
       unlockScreen.classList.add('hidden');
+      bookScreen.classList.add('hidden');
       startGame();
       // 用新的場景重新開始（風景、魚都會換）
     }
@@ -2976,37 +3145,16 @@
       }
     }
 
-    mapButton.addEventListener('click', showMap);
-    document.getElementById('closeMapButton').addEventListener('click', function () {
-      mapScreen.classList.add('hidden');
-    });
     document.getElementById('goUnlockedButton').addEventListener('click', function () {
       goToScene(unlockedSceneId);
       // 去剛解鎖的場景
     });
     document.getElementById('stayButton').addEventListener('click', function () {
       unlockScreen.classList.add('hidden');
-      // 留在這裡，之後可以從地圖過去
+      // 留在這裡，之後可以從記錄本場景標題旁邊的箭頭過去
     });
 
-    const soundButton = document.getElementById('soundButton');
-    // 音效開關
-
-    function updateSoundButton() {
-      // 依照音效開或關，顯示喇叭有聲波（開）或有叉叉（關）的小圖示
-      if (isSoundOn()) {
-        soundButton.innerHTML = iconHTML('soundOn');
-      } else {
-        soundButton.innerHTML = iconHTML('soundOff');
-      }
-    }
-
-    soundButton.addEventListener('click', function () {
-      setSoundOn(!isSoundOn());
-      // ! 是「相反」：開著就關掉，關著就打開（isSoundOn、setSoundOn 在 game-sound.js 裡）
-      updateSoundButton();
-    });
-    // 右上角的記錄本按鈕
+    // 記錄本最下面的「回去釣魚」
     document.getElementById('closeBookButton').addEventListener('click', function () {
       bookScreen.classList.add('hidden');
       // 關掉記錄本

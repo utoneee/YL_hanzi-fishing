@@ -922,6 +922,38 @@ const PIXEL_ICONS = {
     'ONWWWWWWNO',
     'ONNNNNNNNO',
     'OOOOOOOOOO'
+  ],
+  gear: [
+    // 設定：灰色的齒輪
+    '.....OOO.....',
+    '..OO.OQO.OO..',
+    '.OQQOOQOOQQO.',
+    '.OQQQQQQQQQO.',
+    '..OQQOOOQQO..',
+    'OOOQOWWWOQOOO',
+    'OQQQOWWWOQQQO',
+    'OOOQOWWWOQOOO',
+    '..OQQOOOQQO..',
+    '.OQQQQQQQQQO.',
+    '.OQQOOQOOQQO.',
+    '..OO.OQO.OO..',
+    '.....OOO.....'
+  ],
+  save: [
+    // 存檔：藍色的磁碟片
+    'OOOOOOOOOOOOO.',
+    'OBBOQQQQQOBBBO',
+    'OBBOQQQOQOBBBO',
+    'OBBOQQQOQOBBBO',
+    'OBBOQQQQQOBBBO',
+    'OBBBOOOOOBBBBO',
+    'OBBBBBBBBBBBBO',
+    'OBBWWWWWWWWBBO',
+    'OBBWQQQQQQWBBO',
+    'OBBWWWWWWWWBBO',
+    'OBBWQQQQWWWBBO',
+    'OBBWWWWWWWWBBO',
+    'OOOOOOOOOOOOOO'
   ]
 };
 
