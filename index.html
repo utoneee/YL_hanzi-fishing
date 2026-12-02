@@ -767,6 +767,13 @@
     #copyBackupButton, #pasteButton, #reminderCopyButton, #oldPlayerButton { background: #339af0; }
     /* 複製、貼上、舊玩家：藍色 */
     #newPlayerButton, #reminderOkButton { background: #37b24d; }
+
+    #reminderScreen .big-button {
+      /* 提醒視窗的兩個按鈕：文字和小圖示放在同一行，不換行；螢幕窄的時候字小一點 */
+      white-space: nowrap;
+      font-size: clamp(15px, 5vw, 22px);
+      padding: 0 6px;
+    }
     /* 新玩家、開始釣魚：綠色 */
 
     .choice-sub {
