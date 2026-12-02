@@ -5,7 +5,7 @@
 // ==========================================================
 
 
-const GAME_VERSION = 57;
+const GAME_VERSION = 58;
 // 遊戲的版本號：每次更新分享連結都 +1，顯示在「測試入口」裡，用來確認手機上是不是最新版
 
 
@@ -187,13 +187,16 @@ function saveProgress(progress) {
 }
 
 // ---------- 紀錄碼：把一個檔案的進度變成一串文字，換手機或換網址時可以貼回去 ----------
-// 紀錄碼長這樣：國字釣魚存檔1|0|stream|stream|小明|拍2.5.1;手3.8.0|k3
+// 紀錄碼長這樣：一起釣魚趣存檔1|0|stream|stream|小明|拍2.5.1;手3.8.0|k3
 //   用 | 分成 7 段：開頭、角色（0 貓 1 企鵝 2 水獺）、現在的場景、慶祝過的場景、名字、每個字的進度、檢查碼
 //   每個字的進度：字 + 階段 . 練習次數 . 錯的次數，例如「拍2.5.1」= 拍、中魚以上（2）、練 5 次、錯 1 次
 //   檢查碼：用前面的內容算出來的兩個字，複製時少了或改到字，就會對不上
 
-const BACKUP_HEAD = '國字釣魚存檔1';
+const BACKUP_HEAD = '一起釣魚趣存檔1';
 // 紀錄碼的開頭（1 是格式的版本，以後格式改了可以換成 2）
+
+const OLD_BACKUP_HEADS = ['國字釣魚存檔1'];
+// 以前的紀錄碼開頭（遊戲改名前保存的紀錄碼），還是要讀得懂
 
 function backupCheck(text) {
   // 用一串文字算出兩個字的檢查碼（每個字的編號加起來，取除以 1296 的餘數，換成 0～9、a～z）
@@ -222,7 +225,11 @@ function makeBackupCode(data) {
 
 function readBackupCode(text) {
   // 把紀錄碼變回檔案資料；看不懂（貼錯、少貼）就回傳 null
-  const start = String(text).indexOf(BACKUP_HEAD);
+  let start = String(text).indexOf(BACKUP_HEAD);
+  for (let i = 0; i < OLD_BACKUP_HEADS.length && start === -1; i++) {
+    start = String(text).indexOf(OLD_BACKUP_HEADS[i]);
+    // 找不到新的開頭，就找看看是不是以前的紀錄碼
+  }
   if (start === -1) {
     return null;
     // 找不到開頭：不是紀錄碼
