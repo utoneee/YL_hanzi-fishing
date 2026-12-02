@@ -764,7 +764,7 @@
       /* 錯誤：紅色 */
     }
 
-    #copyBackupButton, #pasteButton, #reminderCopyButton, #oldPlayerButton { background: #339af0; }
+    #copyBackupButton, #pasteButton, #reminderCopyButton, #oldPlayerButton, #homeLoadButton { background: #339af0; }
     /* 複製、貼上、舊玩家：藍色 */
     #newPlayerButton, #reminderOkButton { background: #37b24d; }
 
@@ -790,7 +790,12 @@
     /* 複製、貼上：藍色 */
     #doRestoreButton, #confirmRestoreButton { background: #37b24d; }
     /* 讀取、確定讀取：綠色 */
-    #cancelRestoreButton { background: #868e96; }
+    #cancelRestoreButton, #cancelSlotsButton { background: #868e96; }
+
+    .restore-slot-button { background: #37b24d; }
+    /* 存到玩家一、玩家二：綠色 */
+    .restore-slot-button.danger { background: #e03131; }
+    /* 要取代原本的進度：紅色 */
     /* 先不要：灰色 */
 
     .book-stage {
@@ -826,7 +831,7 @@
       <!-- 標題：大人長按 2 秒會打開「測試入口」 -->
       <div id="slotList"></div>
       <!-- 玩家一、玩家二的檔案按鈕會由 JavaScript 放進來 -->
-      <button id="guestButton" class="guest-button">訪客（不會存檔）</button>
+      <button id="homeLoadButton" class="big-button pixel-button"><span data-icon="paste"></span> 讀取進度<br><span class="choice-sub">在別的手機玩過？貼上紀錄碼接著玩</span></button>
     </div>
   </div>
 
@@ -1001,6 +1006,11 @@
         <!-- 確認：會蓋掉目前的進度 -->
         <button id="confirmRestoreButton" class="big-button pixel-button">確定讀取</button>
         <button id="cancelRestoreButton" class="big-button pixel-button">先不要</button>
+      </div>
+      <div id="restoreSlots" class="hidden">
+        <!-- 從第一個畫面的「讀取進度」來的：選要存到玩家一還是玩家二（按鈕由 JavaScript 放進來） -->
+        <div id="restoreSlotList"></div>
+        <button id="cancelSlotsButton" class="big-button pixel-button">先不要</button>
       </div>
       <button id="restoreBackButton" class="guest-button"><span data-icon="arrowLeft"></span> <span id="restoreBackText">回記錄本</span></button>
     </div>
@@ -2349,16 +2359,19 @@
       }
     }
 
-    let restoreFrom = 'book';
-    // 「讀取進度」是從哪裡打開的：'book' 記錄本、'start' 選檔案畫面的「舊玩家」
+    let restoreFrom = 'start';
+    // 「讀取進度」是從哪裡打開的：'home' 第一個畫面的「讀取進度」、'start' 空格子的「舊玩家」、'settings' 設定
 
     function showRestoreScreen(from) {
       // 打開「讀取進度」
       restoreFrom = from;
-      // 'start' 選檔案畫面的「舊玩家」、'settings' 設定
-      document.getElementById('restoreBackText').textContent = restoreFrom === 'start' ? '返回' : '回設定';
+      document.getElementById('restoreBackText').textContent = restoreFrom === 'settings' ? '回設定' : '返回';
       // 返回按鈕的字：從哪裡來就回哪裡
-      if (getCurrentSlot() === 'guest') {
+      document.getElementById('restoreSlots').classList.add('hidden');
+      if (restoreFrom === 'home') {
+        setNote('restoreNote', '讀取後，可以選擇存到玩家一或玩家二');
+        restoreCodeBox.disabled = false;
+      } else if (getCurrentSlot() === 'guest') {
         setNote('restoreNote', '訪客沒有存檔，請先回到選檔案畫面，選「玩家一」或「玩家二」再讀取', true);
         restoreCodeBox.disabled = true;
       } else {
@@ -2375,6 +2388,7 @@
       document.getElementById('restoreConfirm').classList.add('hidden');
       settingsScreen.classList.add('hidden');
       startChoiceScreen.classList.add('hidden');
+      slotScreen.classList.add('hidden');
       restoreScreen.classList.remove('hidden');
     }
 
@@ -2394,7 +2408,7 @@
 
     function checkRestoreCode() {
       // 按「讀取」：先看懂紀錄碼，再請大人確認
-      if (getCurrentSlot() === 'guest') {
+      if (restoreFrom !== 'home' && getCurrentSlot() === 'guest') {
         return;
       }
       const data = readBackupCode(restoreCodeBox.value);
@@ -2406,9 +2420,58 @@
       const learned = countMastered(data.progress);
       const practiced = Object.keys(data.progress).length;
       // 練過幾個字（Object.keys 拿到所有字，.length 是有幾個）
+      if (restoreFrom === 'home') {
+        setNote('restoreNote', '找到「' + (data.name || '沒有名字') + '」的進度：練過 ' + practiced + ' 個字、學會 ' + learned + ' 個字。要存到哪裡？');
+        showRestoreSlots();
+        return;
+        // 從第一個畫面來的：先選要存到玩家一還是玩家二
+      }
       setNote('restoreNote', '找到「' + (data.name || '沒有名字') + '」的進度：練過 ' + practiced + ' 個字、學會 ' + learned + ' 個字、在「' + getScene(data.scene).name + '」。確定要讀取到' + SLOT_NAMES[getCurrentSlot()] + '嗎？');
       document.getElementById('restoreButtons').classList.add('hidden');
       document.getElementById('restoreConfirm').classList.remove('hidden');
+    }
+
+    function showRestoreSlots() {
+      // 讀懂紀錄碼之後：顯示「存到玩家一」「存到玩家二」兩個按鈕
+      const list = document.getElementById('restoreSlotList');
+      list.innerHTML = '';
+      const slots = ['player1', 'player2'];
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        const old = loadSlot(slot);
+        const hasData = old.player >= 0;
+        // 這個格子原本有沒有進度
+        const button = document.createElement('button');
+        button.className = 'big-button pixel-button restore-slot-button';
+        let detail = '（空的）';
+        if (hasData) {
+          detail = '（' + getPlayerName(slot) + '，練過 ' + Object.keys(old.progress || {}).length + ' 個字）';
+          // 原本是誰的進度，讓大人知道會蓋掉什麼
+        }
+        button.innerHTML = '存到' + SLOT_NAMES[slot] + '<br><span class="choice-sub"></span>';
+        button.querySelector('.choice-sub').textContent = detail;
+        // 名字用 textContent 放（名字是自己打的字，這樣比較安全）
+        let armed = false;
+        // 有進度的格子：要按兩次（第一次先提醒會被取代）
+        button.addEventListener('click', function () {
+          if (hasData && !armed) {
+            armed = true;
+            button.innerHTML = '確定取代' + SLOT_NAMES[slot] + '？<br><span class="choice-sub">再按一次</span>';
+            button.classList.add('danger');
+            setNote('restoreNote', SLOT_NAMES[slot] + '原本的進度會被取代，沒辦法復原。確定的話再按一次', true);
+            return;
+          }
+          setCurrentSlot(slot);
+          saveSlot(slot, restoreData);
+          restoreScreen.classList.add('hidden');
+          startGame();
+          showMessage('讀取好了，繼續釣魚吧！');
+          // 存進去，開始釣魚
+        });
+        list.appendChild(button);
+      }
+      document.getElementById('restoreButtons').classList.add('hidden');
+      document.getElementById('restoreSlots').classList.remove('hidden');
     }
 
     function confirmRestore() {
@@ -2426,6 +2489,14 @@
     document.getElementById('pasteButton').addEventListener('click', pasteBackupCode);
     document.getElementById('doRestoreButton').addEventListener('click', checkRestoreCode);
     document.getElementById('confirmRestoreButton').addEventListener('click', confirmRestore);
+    document.getElementById('cancelSlotsButton').addEventListener('click', function () {
+      showRestoreScreen('home');
+      // 先不要：回到貼上紀錄碼的畫面
+    });
+    document.getElementById('homeLoadButton').addEventListener('click', function () {
+      showRestoreScreen('home');
+      // 第一個畫面的「讀取進度」
+    });
     document.getElementById('cancelRestoreButton').addEventListener('click', function () {
       showRestoreScreen(restoreFrom);
       // 先不要：回到貼上的畫面（從哪裡來的照舊）
@@ -2440,7 +2511,10 @@
     });
     document.getElementById('restoreBackButton').addEventListener('click', function () {
       restoreScreen.classList.add('hidden');
-      if (restoreFrom === 'start') {
+      if (restoreFrom === 'home') {
+        showSlotScreen();
+        // 從第一個畫面來的：回到第一個畫面
+      } else if (restoreFrom === 'start') {
         startChoiceScreen.classList.remove('hidden');
         // 從「舊玩家」來的：回到選新玩家、舊玩家
       } else {
@@ -2717,9 +2791,6 @@
       if (loadPlayer() >= 0) {
         startGame();
         // 舊檔案：已經選過角色，直接開始
-      } else if (slot === 'guest') {
-        pickScreen.classList.remove('hidden');
-        // 訪客：直接選角色
       } else {
         document.getElementById('startChoiceTitle').textContent = SLOT_NAMES[slot];
         startChoiceScreen.classList.remove('hidden');
@@ -2778,13 +2849,8 @@
         button.addEventListener('click', function () {
           savePlayer(i);
           // 存進目前的檔案
-          if (getCurrentSlot() === 'guest') {
-            startGame();
-            // 訪客不用輸入名字，直接開始釣魚
-          } else {
-            showNameScreen(i);
-            // 玩家一、玩家二：接著輸入名字
-          }
+          showNameScreen(i);
+          // 接著輸入名字
         });
         pickList.appendChild(button);
       }
@@ -2813,14 +2879,9 @@
       savePlayerName(name);
       // 存名字（沒輸入的話是空的，會顯示預設的「玩家一」）
       document.getElementById('nameScreen').classList.add('hidden');
-      if (getCurrentSlot() === 'guest') {
-        startGame();
-        // 訪客不會存檔，不用提醒
-      } else {
-        document.getElementById('reminderNote').textContent = '';
-        reminderScreen.classList.remove('hidden');
-        // 新玩家：先提醒要保存紀錄碼，按「我知道了」才開始釣魚
-      }
+      document.getElementById('reminderNote').textContent = '';
+      reminderScreen.classList.remove('hidden');
+      // 新玩家：先提醒要保存紀錄碼，按「我知道了」才開始釣魚
     });
 
     function startGame() {
@@ -2851,12 +2912,6 @@
       checkNewUnlock();
       // 看看有沒有剛解鎖的場景
     }
-
-    document.getElementById('guestButton').addEventListener('click', function () {
-      clearSlot('guest');
-      // 訪客每次都從頭開始
-      chooseSlot('guest');
-    });
 
     document.getElementById('pickBackButton').addEventListener('click', function () {
       pickScreen.classList.add('hidden');
