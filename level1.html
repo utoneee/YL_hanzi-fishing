@@ -249,6 +249,27 @@
       /* 一開始先藏起來（不佔位置），答對才出現 */
     }
 
+    @media (min-width: 600px) and (min-height: 700px) {
+      /* 平板（螢幕寬 600 以上、高 700 以上）：全部放大，跟第二、三關的寫字格子差不多大 */
+      .hint-line { font-size: 36px; }
+      /* 提示句 */
+      #pictureCard { width: 400px; height: 230px; }
+      /* 圖卡 */
+      #picture { height: 190px; }
+      /* 圖（會自動配合卡片變大） */
+      #zhuyin, .zhuyin-light, .zhuyin-tone { font-size: 44px; }
+      .zhuyin-tone { height: 48px; width: 22px; }
+      /* 注音 */
+      #question { font-size: 34px; margin: 22px 0 18px 0; }
+      /* 「這是哪一個字？」 */
+      #choices { gap: 20px; }
+      .choice-button { width: 150px; height: 150px; font-size: 100px; }
+      /* 三個字的按鈕 */
+      #message { font-size: 32px; }
+      #nextButton { font-size: 32px; min-width: 280px; min-height: 80px; }
+      /* 答對的提示、「下一題」 */
+    }
+
   </style>
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&display=swap">

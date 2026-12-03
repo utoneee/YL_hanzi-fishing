@@ -764,9 +764,9 @@
       /* 錯誤：紅色 */
     }
 
-    #copyBackupButton, #pasteButton, #reminderCopyButton, #oldPlayerButton, #homeLoadButton { background: #339af0; }
-    /* 複製、貼上、舊玩家：藍色 */
-    #newPlayerButton, #reminderOkButton { background: #37b24d; }
+    #copyBackupButton, #pasteButton, #reminderCopyButton, #homeLoadButton { background: #339af0; }
+    /* 複製、貼上、讀取進度：藍色 */
+    #reminderOkButton { background: #37b24d; }
 
     #reminderScreen .title {
       /* 提醒視窗的標題：一行放完，螢幕窄的時候字小一點 */
@@ -783,7 +783,7 @@
     /* 新玩家、開始釣魚：綠色 */
 
     .choice-sub {
-      /* 新玩家、舊玩家按鈕裡的小字 */
+      /* 大按鈕裡的小字 */
       font-size: 15px;
       font-weight: normal;
     }
@@ -871,7 +871,7 @@
           <button class="hold-button pixel-button" data-slot="player1">清除玩家一</button>
           <button class="hold-button pixel-button" data-slot="player2">清除玩家二</button>
         </div>
-        <div class="danger-note">清除後，這台手機上的進度會全部不見，沒辦法復原。如果之前有保存紀錄碼，可以用「舊玩家」讀回保存當時的進度。</div>
+        <div class="danger-note">清除後，這台手機上的進度會全部不見，沒辦法復原。如果之前有保存紀錄碼，可以用第一個畫面的「讀取進度」讀回保存當時的進度。</div>
       </div>
       <button id="closeSettingsButton" class="big-button pixel-button">關閉</button>
     </div>
@@ -882,21 +882,12 @@
     <div class="pixel-box">
       <div id="clearConfirmTitle" class="title">確定要清除玩家一嗎？</div>
       <div id="clearConfirmText" class="unlock-text"></div>
-      <div class="danger-note">清除後，這台手機上的進度會全部不見，沒辦法復原。如果之前有保存紀錄碼，可以用「舊玩家」讀回保存當時的進度。</div>
+      <div class="danger-note">清除後，這台手機上的進度會全部不見，沒辦法復原。如果之前有保存紀錄碼，可以用第一個畫面的「讀取進度」讀回保存當時的進度。</div>
       <button id="confirmClearButton" class="big-button pixel-button">確定清除</button>
       <button id="cancelClearButton" class="big-button pixel-button">取消</button>
     </div>
   </div>
 
-  <div id="startChoiceScreen" class="overlay hidden">
-    <!-- 點空的玩家一、玩家二：先選「新玩家」還是「舊玩家（讀取進度）」 -->
-    <div class="pixel-box">
-      <div id="startChoiceTitle" class="title">玩家一</div>
-      <button id="newPlayerButton" class="big-button pixel-button">新玩家<br><span class="choice-sub">從頭開始</span></button>
-      <button id="oldPlayerButton" class="big-button pixel-button"><span data-icon="paste"></span> 舊玩家<br><span class="choice-sub">讀取進度（貼上紀錄碼）</span></button>
-      <div class="book-tip practice-note">在別的手機或別的網址玩過，<br>有紀錄碼的人選「舊玩家」</div>
-      <button id="startChoiceBackButton" class="guest-button"><span data-icon="arrowLeft"></span> 返回</button>
-    </div>
   </div>
 
   <div id="reminderScreen" class="overlay hidden">
@@ -907,7 +898,7 @@
       <div class="steps">
         <div class="step"><div class="step-num">1</div><span data-icon="save" class="step-icon"></span><div>按<b>磁碟片</b></div></div>
         <div class="step"><div class="step-num">2</div><span data-icon="chat" class="step-icon"></span><div>貼到 <b>LINE</b><br>存起來</div></div>
-        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機<br>選<b>「舊玩家」</b></div></div>
+        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機<br>按<b>「讀取進度」</b></div></div>
       </div>
       <div class="book-tip practice-note">玩完記得拿最新的紀錄碼</div>
       <div id="reminderNote" class="backup-note"></div>
@@ -976,7 +967,7 @@
         <!-- 三個步驟，每一步有一個小圖示 -->
         <div class="step"><div class="step-num">1</div><span data-icon="copy" class="step-icon"></span><div>按<b>「複製」</b></div></div>
         <div class="step"><div class="step-num">2</div><span data-icon="chat" class="step-icon"></span><div>貼到 <b>LINE</b><br>存起來</div></div>
-        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機時選<br><b>「舊玩家」</b></div></div>
+        <div class="step"><div class="step-num">3</div><span data-icon="phone" class="step-icon"></span><div>換手機時按<br><b>「讀取進度」</b></div></div>
       </div>
       <textarea id="backupCode" class="backup-code" readonly></textarea>
       <!-- 紀錄碼（只能看、不能改） -->
@@ -2301,7 +2292,7 @@
 
 
     // ---------- 保存紀錄碼、讀取進度 ----------
-    // 記錄本下面有「保存紀錄碼」「讀取進度」，選檔案畫面也有「舊玩家（讀取進度）」：
+    // 記錄本下面有「保存紀錄碼」「讀取進度」，第一個畫面也有「讀取進度」：
     //   保存：把目前檔案的進度變成一串「紀錄碼」（makeBackupCode 在 game-data.js 裡），複製起來
     //   讀取：把紀錄碼貼上（readBackupCode 在 game-data.js 裡），進度就回到這個檔案
 
@@ -2359,8 +2350,8 @@
       }
     }
 
-    let restoreFrom = 'start';
-    // 「讀取進度」是從哪裡打開的：'home' 第一個畫面的「讀取進度」、'start' 空格子的「舊玩家」、'settings' 設定
+    let restoreFrom = 'home';
+    // 「讀取進度」是從哪裡打開的：'home' 第一個畫面的「讀取進度」、'settings' 設定
 
     function showRestoreScreen(from) {
       // 打開「讀取進度」
@@ -2375,11 +2366,7 @@
         setNote('restoreNote', '訪客沒有存檔，請先回到選檔案畫面，選「玩家一」或「玩家二」再讀取', true);
         restoreCodeBox.disabled = true;
       } else {
-        if (restoreFrom === 'start') {
-          setNote('restoreNote', '讀取後，進度會存在' + SLOT_NAMES[getCurrentSlot()]);
-        } else {
-          setNote('restoreNote', '讀取後，' + SLOT_NAMES[getCurrentSlot()] + '目前的進度會被取代');
-        }
+        setNote('restoreNote', '讀取後，' + SLOT_NAMES[getCurrentSlot()] + '目前的進度會被取代');
         restoreCodeBox.disabled = false;
       }
       restoreCodeBox.value = '';
@@ -2387,7 +2374,6 @@
       document.getElementById('restoreButtons').classList.remove('hidden');
       document.getElementById('restoreConfirm').classList.add('hidden');
       settingsScreen.classList.add('hidden');
-      startChoiceScreen.classList.add('hidden');
       slotScreen.classList.add('hidden');
       restoreScreen.classList.remove('hidden');
     }
@@ -2514,9 +2500,6 @@
       if (restoreFrom === 'home') {
         showSlotScreen();
         // 從第一個畫面來的：回到第一個畫面
-      } else if (restoreFrom === 'start') {
-        startChoiceScreen.classList.remove('hidden');
-        // 從「舊玩家」來的：回到選新玩家、舊玩家
       } else {
         showSettings();
       }
@@ -2792,31 +2775,14 @@
         startGame();
         // 舊檔案：已經選過角色，直接開始
       } else {
-        document.getElementById('startChoiceTitle').textContent = SLOT_NAMES[slot];
-        startChoiceScreen.classList.remove('hidden');
-        // 空的玩家一、玩家二：先選「新玩家」還是「舊玩家（讀取進度）」
+        pickScreen.classList.remove('hidden');
+        // 空的玩家一、玩家二：直接選角色、取名字（有紀錄碼的人在第一個畫面按「讀取進度」）
       }
     }
 
-    const startChoiceScreen = document.getElementById('startChoiceScreen');
-    // 選新玩家、舊玩家的視窗
     const reminderScreen = document.getElementById('reminderScreen');
     // 提醒保存紀錄碼的視窗
 
-    document.getElementById('newPlayerButton').addEventListener('click', function () {
-      startChoiceScreen.classList.add('hidden');
-      pickScreen.classList.remove('hidden');
-      // 新玩家：選角色、取名字
-    });
-    document.getElementById('oldPlayerButton').addEventListener('click', function () {
-      showRestoreScreen('start');
-      // 舊玩家：貼上紀錄碼
-    });
-    document.getElementById('startChoiceBackButton').addEventListener('click', function () {
-      startChoiceScreen.classList.add('hidden');
-      showSlotScreen();
-      // 返回選檔案畫面
-    });
     document.getElementById('reminderCopyButton').addEventListener('click', function () {
       // 現在先複製一份紀錄碼（還沒有進度，但有名字和角色）
       const code = makeBackupCode(loadSlot(getCurrentSlot()));
