@@ -35,8 +35,77 @@ function calculateBoardSize() {
     size = BOARD_MIN_SIZE;
     // 至少保持 260 像素，免得格子太小寫不了
   }
+  size = Math.max(BOARD_SMALLEST, size - boardShrink);
+  // 再扣掉「放不下時要縮小的量」（fitBoardToScreen 量出來的），但不要小於 BOARD_SMALLEST
   return Math.floor(size);
   // 去掉小數點後回傳
+}
+
+
+let boardShrink = 0;
+// 田字格要再縮小幾像素，整個框框才放得進螢幕（一開始是 0）
+
+const BOARD_SMALLEST = 170;
+// 田字格最小 170 像素（再小就很難寫了）
+
+function fitBoardToScreen() {
+  // 量一量整個框框有沒有超出螢幕：超出就把田字格縮小，有多的空間就放大回來，讓小朋友不用上下捲動
+  const panel = document.querySelector('.level-panel');
+  if (!panel) {
+    return;
+  }
+  panel.style.zoom = '';
+  // 先恢復原本大小再量
+  const over = panel.offsetHeight + 26 - window.innerHeight;
+  // 框框的高度，加上上下留白和影子（26），比螢幕高多少（負的代表還有空間）
+  if (over > 0 || (over < -8 && boardShrink > 0)) {
+    const fullSize = calculateBoardSizeWithoutShrink();
+    // 不縮小的話，田字格原本有多大
+    const newShrink = Math.min(Math.max(0, boardShrink + over), Math.max(0, fullSize - BOARD_SMALLEST));
+    // 超出多少就縮多少（最多縮到 BOARD_SMALLEST）；有多的空間就把之前縮的還回來
+    if (newShrink !== boardShrink) {
+      boardShrink = newShrink;
+      applyBoardSize();
+      // 用新的大小重新排田字格
+    }
+  }
+  const stillOver = panel.offsetHeight + 26 - window.innerHeight;
+  if (stillOver > 0) {
+    panel.style.zoom = (window.innerHeight / (panel.offsetHeight + 26)).toFixed(3);
+    // 田字格已經縮到最小還是放不下（很矮的螢幕）：整個框框一起縮小
+  }
+}
+
+function calculateBoardSizeWithoutShrink() {
+  // 不扣掉縮小量時，田字格原本有多大
+  const saved = boardShrink;
+  boardShrink = 0;
+  const size = calculateBoardSize();
+  boardShrink = saved;
+  return size;
+}
+
+function watchPanelSize() {
+  // 框框的大小一改變（例如答對後多了星星和文字、手機轉向），就重新量一次
+  const panel = document.querySelector('.level-panel');
+  let waiting = false;
+  const check = function () {
+    if (waiting) {
+      return;
+    }
+    waiting = true;
+    requestAnimationFrame(function () {
+      waiting = false;
+      fitBoardToScreen();
+    });
+    // 等畫面排好再量（requestAnimationFrame：下一次畫畫面之前）
+  };
+  if (window.ResizeObserver && panel) {
+    new ResizeObserver(check).observe(panel);
+    // ResizeObserver：框框大小改變時通知我們
+  }
+  window.addEventListener('resize', check);
+  check();
 }
 
 
@@ -70,9 +139,11 @@ function getPointFromEvent(event) {
   // 從「手指碰觸事件」拿到手指的位置，並換成字的座標
   const rect = canvas.getBoundingClientRect();
   // 取得畫布在螢幕上的位置（左上角在哪裡）
-  const screenX = event.clientX - rect.left;
+  const shrink = boardSize / rect.width;
+  // 框框被整個縮小時（zoom），畫布在螢幕上看起來比 boardSize 小，要換算回來（沒縮小時是 1）
+  const screenX = (event.clientX - rect.left) * shrink;
   // 手指的 x 減掉畫布左邊 = 手指在畫布裡的 x
-  const screenY = event.clientY - rect.top;
+  const screenY = (event.clientY - rect.top) * shrink;
   // 手指的 y 減掉畫布上邊 = 手指在畫布裡的 y
   return screenToChar(screenX, screenY);
   // 換成字的座標後回傳

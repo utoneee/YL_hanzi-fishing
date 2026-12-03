@@ -691,5 +691,38 @@
   </script>
   <script src="scene-background.js"></script>
   <!-- 在最底層畫出跟釣魚畫面一樣的湖邊風景 -->
+  <script>
+    // ---------- 讓整個框框放進螢幕裡，不用上下捲動 ----------
+    // 螢幕比較短（或答對後多了星星和文字）時，把整個框框一起縮小（zoom），上下左右的邊框都看得到
+    (function () {
+      const panel = document.querySelector('.level-panel');
+      let waiting = false;
+      function fitPanel() {
+        waiting = false;
+        panel.style.zoom = '';
+        // 先恢復原本大小，量出原本有多高
+        const need = panel.offsetHeight + 26;
+        // 框框的高度，加上上下留白和影子
+        const scale = Math.min(1, window.innerHeight / need);
+        // 螢幕放得下就是 1（不縮小），放不下就縮小到剛好放得下
+        if (scale < 1) {
+          panel.style.zoom = scale.toFixed(3);
+        }
+      }
+      function check() {
+        if (!waiting) {
+          waiting = true;
+          requestAnimationFrame(fitPanel);
+          // 等畫面排好再量
+        }
+      }
+      if (window.ResizeObserver) {
+        new ResizeObserver(check).observe(panel);
+        // 框框大小改變（換題、答對多了文字）就重新量
+      }
+      window.addEventListener('resize', check);
+      check();
+    })();
+  </script>
 </body>
 </html>
