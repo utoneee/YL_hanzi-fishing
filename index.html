@@ -1099,6 +1099,21 @@
     const SAD_SECONDS = 2;
     // 魚跑掉時，角色難過幾秒
 
+    const SNAIL_COUNT = 2;
+    // 海邊：海底同時有幾顆螺（魚和蝦子還是 FISH_COUNT 條）
+
+    const NET_SINK_SPEED = 10;
+    // 海邊：漁網每秒往下沉幾格
+
+    const NET_RISE_SPEED = 40;
+    // 海邊：空網子每秒收回來幾格（收得快，小朋友不用等）
+
+    const NET_HEIGHT = 15;
+    // 海邊：漁網有幾格高
+
+    const NET_HALF_WIDTH = 13;
+    // 海邊：漁網張開時，左右各幾格寬
+
 
     // ---------- 2. 點陣圖（每一個字母代表一種顏色，「.」代表透明） ----------
 
@@ -1136,15 +1151,46 @@
       '......................'
     ];
 
+    // 螺：22 格寬、16 格高，頭朝左；殼是尖尖的錐狀（尖端朝右上），字寫在殼上（L）
+    // O 外框、S 殼的花紋、L 殼的淺色、B 身體（腳）、E 眼睛、A 觸角
+    const SNAIL_SPRITE = [
+      '....................O.',
+      '...................OSO',
+      '..................OLSO',
+      '.................OSSO.',
+      '...............OOLLSO.',
+      '.............OOSSSSO..',
+      '...........OOLLLLLSO..',
+      '.........OOSSSSSSSO...',
+      '.......OOLLLLLLLLLSO..',
+      '.....OOLLLLLLLLLLLLSO.',
+      'A.A.OLLLLLLLLLLLLLLSO.',
+      '.A.OLLLLLLLLLLLLLLLSO.',
+      '.OAOLLLLLLLLLLLLLLSO..',
+      'OBEOSLLLLLLLLLLLSSO...',
+      'OBBBOSSSSSSSSSSSOOBBO.',
+      '.OOOOOOOOOOOOOOOOOOOO.'
+    ];
+
     const CREATURES = {
-      fish: { sprite: FISH_SPRITE, textX: 10, textY: 6.8, mouthX: 0 },
-      shrimp: { sprite: SHRIMP_SPRITE, textX: 12.5, textY: 6.5, mouthX: 2 }
+      fish: { sprite: FISH_SPRITE, textX: 10, textY: 6.8, mouthX: 0, mouthY: 6.5, textSize: 1, name: '魚' },
+      shrimp: { sprite: SHRIMP_SPRITE, textX: 12.5, textY: 6.5, mouthX: 2, mouthY: 6.5, textSize: 1, name: '蝦子' },
+      snail: { sprite: SNAIL_SPRITE, textX: 11.5, textY: 11, mouthX: 1, mouthY: 13, textSize: 0.8, name: '螺' }
     };
-    // 每種生物：用哪張點陣圖、字寫在哪裡（肚子中間）、嘴巴離左邊幾格
+    // 每種生物：用哪張點陣圖、字寫在哪裡（肚子中間）、嘴巴離左邊幾格、嘴巴離上面幾格、字的大小（螺的殼比較小，字小一點）、叫什麼
     // 往右游時圖會左右翻轉，字的位置變成 22 - textX
 
-    const GOLD_COLORS = { O: '#b07d00', B: '#ffd43b', L: '#fff9db', E: '#212529', A: '#b07d00' };
-    // 金色（已經學會的字）；A 是蝦子的觸鬚
+    const GOLD_COLORS = { O: '#b07d00', B: '#ffd43b', L: '#fff9db', E: '#212529', A: '#b07d00', S: '#fcc419' };
+    // 金色（已經學會的字）；A 是蝦子的觸鬚、S 是螺殼的花紋
+
+    const SNAIL_COLORS = [
+      { O: '#d9480f', S: '#ffa94d', L: '#fff4e6', B: '#ffe8cc', E: '#212529', A: '#d9480f' },
+      // 橘色螺
+      { O: '#a61e4d', S: '#f06595', L: '#fff0f6', B: '#ffe8cc', E: '#212529', A: '#a61e4d' },
+      // 粉紅色螺
+      { O: '#1864ab', S: '#74c0fc', L: '#e7f5ff', B: '#ffe8cc', E: '#212529', A: '#1864ab' }
+      // 淺藍色螺
+    ];
 
     const SHRIMP_COLORS = [
       { O: '#c92a2a', B: '#ff8787', L: '#fff5f5', E: '#212529', A: '#c92a2a' },
@@ -1153,7 +1199,7 @@
       // 橘色蝦
     ];
 
-    const SHADOW_COLORS = { O: '#adb5bd', B: '#ced4da', L: '#e9ecef', E: '#adb5bd', A: '#adb5bd' };
+    const SHADOW_COLORS = { O: '#adb5bd', B: '#ced4da', L: '#e9ecef', E: '#adb5bd', A: '#adb5bd', S: '#ced4da' };
     // 記錄本裡還沒釣到的字：灰色的影子
 
     // 四種顏色的魚（O 外框、B 身體、L 肚子、E 眼睛）
@@ -1308,6 +1354,21 @@
     // 魚跳出水面的動畫已經跑了幾秒
     let leapStart = { x: 0, y: 0 };
     // 魚跳起來的起點
+
+    // 海邊（撒網）專用：
+    // hookState 在海邊的意思：'idle' 網子在手上、'dropping' 網子往下沉、'waiting' 網子沉到海底
+    //   'hooked' 網到了正在拉、'leaping' 拉出水面、'caught' 顯示視窗、'retracting' 空網子收回來
+    // hook 在海邊是「網子最上面（綁繩子的地方）」的位置
+    let introState = 'ready';
+    // 開場動畫：'dock' 站在碼頭上、'jump' 跳上船、'sail' 船開出去、'ready' 可以撒網了
+    let introTime = 0;
+    // 開場動畫這一段已經跑了幾秒
+    let boatProgress = 1;
+    // 船開到哪裡了：0 停在碼頭旁邊、1 開到左邊撒網的地方
+    let netCatchY = 0;
+    // 網到東西的時候，網子在哪個高度（拉網子時從這裡慢慢往上）
+    let skipIntroOnce = false;
+    // 從關卡回來時不要再看一次開場
     let message = '';
     // 畫面上方的提示文字
     let messageTimer = 0;
@@ -1440,14 +1501,17 @@
 
     // ---------- 8. 魚 ----------
 
-    function makeFish(fromSide) {
-      // 產生一條新的魚
+    function makeFish(fromSide, kind) {
+      // 產生一條新的魚（kind：'any' 什麼都可以、'swim' 魚或蝦子、'snail' 螺）
       const direction = Math.random() < 0.5 ? -1 : 1;
       // 往左游（-1）或往右游（1），一半一半
-      const lane = pickLane();
-      // 挑一條沒有魚的「水道」（每條魚游在不同高度，字才不會被擋住）
-      const character = pickCharacter();
+      const character = pickCharacter(kind);
       // 身上的字
+      let lane = -1;
+      if (creatureOf(character) !== 'snail') {
+        lane = pickLane();
+        // 挑一條沒有魚的「水道」（每條魚游在不同高度，字才不會被擋住）；螺在海底爬，不用水道
+      }
       const stage = getStage(character);
       // 這個字學到哪個階段（決定魚的大小）
       const colors = creatureColors(character, stage);
@@ -1480,6 +1544,16 @@
         stayTime: random(FISH_STAY_MIN, FISH_STAY_MAX)
         // 還要在水裡待幾秒
       };
+      if (fish.creature === 'snail') {
+        fish.speed = random(1.5, 3);
+        // 螺爬得很慢
+        fish.y = snailY(fish);
+        // 在海底的沙子上
+        for (let tries = 0; tries < 20 && snailInTheWay(fish, 0); tries++) {
+          fish.x = random(0, gameWidth - 22);
+          // 跟別的螺疊在一起的話，換個位置（最多試 20 次）
+        }
+      }
       if (fromSide) {
         fish.x = direction === 1 ? -fishWidth(fish) : gameWidth;
         // 新的魚從畫面外面游進來
@@ -1491,9 +1565,86 @@
       // 第 lane 條水道的高度（格）：從提示框下面到水底，平均分成 FISH_COUNT 條
       const top = waterTop + 12;
       // 最上面的水道（避開提示框）
-      const bottom = gameHeight - 15;
+      let bottom = gameHeight - 15;
       // 最下面的水道（中魚身高 13 格，留一點空間；大魚會稍微超過，沒關係）
+      if (currentSceneId === 'beach') {
+        bottom = gameHeight - SEA_FLOOR - 16 - 14;
+        // 海邊：海底留給螺爬（螺 16 格高），魚和蝦子游在螺的上面
+      }
       return top + (bottom - top) * lane / (FISH_COUNT - 1);
+    }
+
+    function snailInTheWay(fish, ahead) {
+      // 前面（ahead 格以內）有沒有別的螺擋著（螺疊在一起的話，字會看不清楚）
+      for (let i = 0; i < fishes.length; i++) {
+        const other = fishes[i];
+        if (other === fish || other.creature !== 'snail' || other === biter) {
+          continue;
+        }
+        const gap = Math.abs((other.x + fishWidth(other) / 2) - (fish.x + fishWidth(fish) / 2));
+        // 兩顆螺中心差幾格
+        const tooClose = gap < (fishWidth(other) + fishWidth(fish)) / 2 + 2;
+        if (ahead === 0 && tooClose) {
+          return true;
+          // 放新的螺：只要靠太近就算擋到
+        }
+        const inFront = (other.x - fish.x) * fish.direction > 0;
+        // 對方在自己前進的方向上
+        if (ahead > 0 && tooClose && inFront) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function snailY(fish) {
+      // 螺的高度（格）：底部貼著海底的沙子
+      return gameHeight - SEA_FLOOR - fishHeight(fish) + 1;
+    }
+
+    function wantedKind() {
+      // 現在還缺哪一種生物：'any'（湖、溪邊）、'swim'（海邊的魚和蝦子）、'snail'（海邊的螺）；都不缺就是 null
+      let swimmers = 0;
+      let snails = 0;
+      for (let i = 0; i < fishes.length; i++) {
+        if (fishes[i].creature === 'snail') {
+          snails = snails + 1;
+        } else {
+          swimmers = swimmers + 1;
+        }
+      }
+      if (currentSceneId !== 'beach') {
+        return fishes.length < FISH_COUNT ? 'any' : null;
+        // 湖和溪邊：不分種類，湊滿 FISH_COUNT 條
+      }
+      if (swimmers < FISH_COUNT) {
+        return 'swim';
+      }
+      if (snails < SNAIL_COUNT) {
+        return 'snail';
+      }
+      return null;
+    }
+
+    function fillCreatures() {
+      // 一開始把水裡放滿（不是從旁邊游進來，直接出現在畫面裡）
+      let kind = wantedKind();
+      while (kind !== null) {
+        fishes.push(makeFish(false, kind));
+        kind = wantedKind();
+      }
+    }
+
+    function fitsKind(character, kind) {
+      // 這個字的生物，是不是 kind 這一種
+      if (kind === 'snail') {
+        return creatureOf(character) === 'snail';
+      }
+      if (kind === 'swim') {
+        return creatureOf(character) !== 'snail';
+      }
+      return true;
+      // 'any'：什麼都可以
     }
 
     function pickLane() {
@@ -1515,8 +1666,8 @@
       // 都滿了（理論上不會發生）就用第一條
     }
 
-    function pickCharacter() {
-      // 挑一個「目前水裡沒有的字」
+    function pickCharacter(kind) {
+      // 挑一個「目前水裡沒有的字」（而且是 kind 這種生物，例如海邊要補螺的時候只挑螺的字）
       // 還在學的字比較常出現；已經學會的字（金色的魚）只有 GOLD_CHANCE 的機率出現
       const learning = [];
       // 還在學的字
@@ -1524,8 +1675,15 @@
       // 已經學會的字
       const words = getScene(currentSceneId).words;
       // 目前場景的字
+      const fitting = [];
+      // 符合種類的字（水裡已經有也算），全部都在水裡時從這裡挑
       for (let i = 0; i < words.length; i++) {
         const character = words[i].character;
+        if (!fitsKind(character, kind)) {
+          continue;
+          // 不是要的那種生物，跳過
+        }
+        fitting.push(character);
         let used = false;
         for (let j = 0; j < fishes.length; j++) {
           if (fishes[j].character === character) {
@@ -1551,6 +1709,9 @@
       if (learning.length > 0) {
         return pickByPractice(learning);
         // 平常：出一條還在學的字（練習越少的字越容易出現）
+      }
+      if (fitting.length > 0) {
+        return fitting[Math.floor(random(0, fitting.length))];
       }
       return words[Math.floor(random(0, words.length))].character;
       // 所有字都已經在水裡了：隨便挑一個
@@ -1602,8 +1763,8 @@
     }
 
     function fishHeight(fish) {
-      // 這條魚有幾格高（原本 13 格，乘上大小）
-      return 13 * fish.scale;
+      // 這條魚有幾格高（點陣圖的行數：魚和蝦子 13 格、螺 16 格，乘上大小）
+      return CREATURES[fish.creature].sprite.length * fish.scale;
     }
 
     function creatureColors(character, stage) {
@@ -1614,19 +1775,37 @@
       if (creatureOf(character) === 'shrimp') {
         return SHRIMP_COLORS[wordIndex(character) % SHRIMP_COLORS.length];
       }
+      if (creatureOf(character) === 'snail') {
+        const words = getScene(getWord(character).scene).words;
+        // 這個字所在場景的字（記錄本會看到別的場景，不一定是現在的場景）
+        let snailNumber = 0;
+        // 這是場景裡的第幾顆螺（只數螺，三顆螺才會是三種不同顏色）
+        for (let i = 0; i < words.length && words[i].character !== character; i++) {
+          if (words[i].creature === 'snail') {
+            snailNumber = snailNumber + 1;
+          }
+        }
+        return SNAIL_COLORS[snailNumber % SNAIL_COLORS.length];
+      }
       return FISH_COLORS[wordIndex(character) % FISH_COLORS.length];
       // %（餘數）讓字比顏色多時，顏色會從頭輪一次
     }
 
     function keepFishInWater(fish) {
       // 魚的上下位置不要超出水的範圍
-      fish.y = Math.min(Math.max(fish.y, waterTop + 4), gameHeight - 2 - fishHeight(fish));
+      let lowest = gameHeight - 2 - fishHeight(fish);
+      // 最低可以到哪裡
+      if (currentSceneId === 'beach') {
+        lowest = snailY(fish);
+        // 海邊：不能鑽進海底的沙子裡
+      }
+      fish.y = Math.min(Math.max(fish.y, waterTop + 4), lowest);
     }
 
     function fishMouth(fish) {
       // 魚嘴巴的位置（格）：往左游時嘴在左邊，往右游時嘴在右邊
-      const mouthY = fish.y + 6.5 * fish.scale;
-      // 嘴巴在魚身高度的一半
+      const mouthY = fish.y + CREATURES[fish.creature].mouthY * fish.scale;
+      // 嘴巴的高度（魚和蝦子在身體的一半，螺的頭在下面）
       const mouthX = CREATURES[fish.creature].mouthX * fish.scale;
       // 嘴巴離頭那一邊幾格（蝦子的嘴在觸鬚後面一點）
       if (fish.direction === -1) {
@@ -1659,7 +1838,7 @@
       }
       ctx.fillStyle = '#212529';
       // 字的顏色
-      ctx.font = 'bold ' + Math.round(unit * 6.5 * scale) + 'px "BiauKai", "Kaiti TC", "STKaiti", "TW-Kai", "DFKai-SB", "標楷體", serif';
+      ctx.font = 'bold ' + Math.round(unit * 6.5 * scale * look.textSize) + 'px "BiauKai", "Kaiti TC", "STKaiti", "TW-Kai", "DFKai-SB", "標楷體", serif';
       // 字的大小跟著格子大小變
       ctx.textAlign = 'center';
       // 左右置中
@@ -1707,13 +1886,29 @@
         if (fish.fleeing) {
           speed = 30;
           // 逃跑的魚游很快
+          if (fish.creature === 'snail') {
+            speed = 12;
+            // 螺逃跑也快不到哪裡去
+          }
+        } else if (fish.leaving && fish.creature === 'snail') {
+          speed = 6;
+          // 螺要離開時爬快一點，不然要爬好久
         }
         fish.x = fish.x + fish.direction * speed * seconds;
         // 往前游
-        fish.y = fish.y + (laneY(fish.lane) - fish.y) * Math.min(seconds * 2, 1);
-        // 慢慢回到自己的水道（追過魚鉤又放棄的魚、或螢幕轉向後，都會游回來）
-        fish.y = fish.y + Math.sin(totalTime * 2 + i) * 0.05;
-        // 上下輕輕浮動
+        if (fish.creature === 'snail') {
+          fish.y = fish.y + (snailY(fish) - fish.y) * Math.min(seconds * 4, 1);
+          // 螺：從網子掉出來的話，慢慢沉回海底
+          if (!fish.fleeing && !fish.leaving && snailInTheWay(fish, 1)) {
+            fish.direction = fish.direction * -1;
+            // 前面有別的螺：轉頭往回爬，不要疊在一起
+          }
+        } else {
+          fish.y = fish.y + (laneY(fish.lane) - fish.y) * Math.min(seconds * 2, 1);
+          // 慢慢回到自己的水道（追過魚鉤又放棄的魚、或螢幕轉向後，都會游回來）
+          fish.y = fish.y + Math.sin(totalTime * 2 + i) * 0.05;
+          // 上下輕輕浮動
+        }
         keepFishInWater(fish);
         if (fish.fleeing || fish.leaving) {
           if (fish.x < -30 || fish.x > gameWidth + 8) {
@@ -1733,9 +1928,10 @@
     }
 
     function addFish() {
-      // 補一條魚（不超過 FISH_COUNT 條）
-      if (fishes.length < FISH_COUNT) {
-        fishes.push(makeFish(true));
+      // 補一條魚（不超過 FISH_COUNT 條；海邊另外還有 SNAIL_COUNT 顆螺）
+      const kind = wantedKind();
+      if (kind !== null) {
+        fishes.push(makeFish(true, kind));
       }
     }
 
@@ -1744,8 +1940,340 @@
 
     function playerPosition() {
       // 角色坐在岸邊右邊（格）
+      if (currentSceneId === 'beach') {
+        return sailorPosition();
+        // 海邊：站在碼頭或船上
+      }
       return { x: gameWidth - 22, y: waterTop - 17 - seatHeight(currentSceneId) };
       // 溪邊的角色坐在大石頭上，要往上移一點（seatHeight 在 scene-background.js 裡）
+    }
+
+
+    // ---------- 9-1. 海邊：船、開場、漁網 ----------
+
+    const BOAT_WIDTH = 28;
+    // 小木船有幾格寬
+
+    function boatX() {
+      // 船的左邊在哪裡（格）：從碼頭旁邊（progress 0）開到畫面左邊（progress 1）
+      const dockX = gameWidth - 18 - BOAT_WIDTH - 1;
+      // 停在碼頭左邊（碼頭 18 格寬，在最右邊）
+      const fishX = Math.round(gameWidth * 0.1);
+      // 撒網的地方：畫面左邊
+      const t = boatProgress;
+      const smooth = t * t * (3 - 2 * t);
+      // 慢慢開始、慢慢停下來（不是一下子就很快）
+      return dockX + (fishX - dockX) * smooth;
+    }
+
+    function sailorPosition() {
+      // 海邊角色的位置（格）：開場時在碼頭上，跳上船之後跟著船
+      const standY = waterTop - PIER_HEIGHT - 16;
+      // 站在碼頭（和船的甲板）上：腳底在水面上方 PIER_HEIGHT 格，角色 16 格高
+      const pierX = gameWidth - 16;
+      // 站在碼頭上的位置
+      const boatSpot = Math.round(boatX()) + 7;
+      // 站在船的正中間（船 28 格寬、角色 14 格寬）
+      if (introState === 'dock') {
+        return { x: pierX, y: standY };
+      }
+      if (introState === 'jump') {
+        const t = Math.min(introTime / JUMP_SECONDS, 1);
+        // 跳到一半了沒（0 到 1）
+        return { x: pierX + (boatSpot - pierX) * t, y: standY - Math.sin(t * Math.PI) * 9 };
+        // 橫的等速移動，直的畫一個往上的弧線（最高跳 9 格）
+      }
+      return { x: boatSpot, y: standY };
+    }
+
+    const DOCK_SECONDS = 1.2;
+    // 開場：在碼頭上站幾秒
+    const JUMP_SECONDS = 0.7;
+    // 開場：跳上船要幾秒
+    const SAIL_SECONDS = 2;
+    // 開場：船開到左邊要幾秒
+
+    function updateIntro(seconds) {
+      // 海邊的開場動畫：一段一段往下走
+      if (introState === 'ready') {
+        return;
+      }
+      introTime = introTime + seconds;
+      if (introState === 'dock' && introTime >= DOCK_SECONDS) {
+        introState = 'jump';
+        introTime = 0;
+        playSound('reel', 60);
+        // 「咚」一聲跳起來
+      } else if (introState === 'jump' && introTime >= JUMP_SECONDS) {
+        introState = 'sail';
+        introTime = 0;
+        playSound('reel', 20);
+        // 落在船上
+      } else if (introState === 'sail') {
+        boatProgress = Math.min(introTime / SAIL_SECONDS, 1);
+        // 船慢慢開出去
+        if (boatProgress >= 1) {
+          introState = 'ready';
+          // 到了，可以撒網了
+        }
+      }
+    }
+
+    function drawBoat() {
+      // 畫小木船（船底比較窄，船頭船尾翹起來）
+      const x = Math.round(boatX());
+      const T = waterTop;
+      const w = BOAT_WIDTH;
+      const bob = Math.sin(totalTime * 2) > 0.6 ? 1 : 0;
+      // 船跟著海浪輕輕上下
+      rect(x + 3, T + 3, w - 6, 1, 'rgba(0, 0, 0, 0.15)');
+      // 船在水裡的影子
+      for (let row = 0; row < 6; row++) {
+        const inset = Math.max(0, row - 2);
+        // 船底比較窄：下面三排往內縮
+        const y = T - PIER_HEIGHT + row + bob;
+        let color = row % 2 === 0 ? '#9c6644' : '#b08968';
+        // 一條深、一條淺的木板
+        if (row === 0) {
+          color = '#ddb892';
+          // 最上面的船緣比較亮
+        }
+        rect(x + inset, y, w - inset * 2, 1, color);
+        rect(x + inset, y, 1, 1, '#7f5539');
+        rect(x + w - inset - 1, y, 1, 1, '#7f5539');
+        // 船的左右兩邊描深色的邊
+      }
+      rect(x - 1, T - PIER_HEIGHT - 1 + bob, 3, 1, '#7f5539');
+      rect(x + w - 2, T - PIER_HEIGHT - 1 + bob, 3, 1, '#7f5539');
+      // 船頭、船尾翹起來
+      rect(x - 2, T + 1, 2, 1, '#ffffff');
+      rect(x + w, T + 1, 2, 1, '#ffffff');
+      // 船邊碰到水的白色浪花
+      if (introState === 'sail') {
+        for (let i = 0; i < 4; i++) {
+          rect(x + w + 1 + i * 3, T + (i % 2), 2, 1, '#ffffff');
+          // 開船時，船尾後面拖著一條白色的浪
+        }
+      }
+    }
+
+    function drawNet(cx, topY, open, closed, edgeOnly) {
+      // 畫漁網：cx 是網子中間、topY 是網子最上面（綁繩子的地方）
+      // open：張開多少（0 收起來 ～ 1 全開）；closed：收網了，網子變成一個袋子
+      // edgeOnly：只畫網子的邊（畫在網到的生物前面，中間的網線不畫，才看得到字）
+      const line = 'rgba(255, 255, 255, 0.8)';
+      // 網線：半透明的白色，看得到網子裡面的東西
+      const x0 = Math.round(cx);
+      const y0 = Math.round(topY);
+      for (let row = 0; row < NET_HEIGHT; row++) {
+        const t = row / (NET_HEIGHT - 1);
+        // 這一排在網子的幾分之幾（0 最上面、1 最下面）
+        let half = Math.round(1 + (1 + (NET_HALF_WIDTH - 2) * open) * Math.sqrt(t));
+        // 張開的網子：上面窄、下面寬，像一個鐘
+        if (closed) {
+          half = Math.round(1 + (NET_HALF_WIDTH - 1) * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.08)));
+          // 收起來：中間胖、上下窄，像袋子
+        }
+        const gap = row % 3 === 0 ? 2 : 4;
+        // 每 3 排有一條比較密的橫線，其他排點點比較疏
+        for (let x = -half; x <= half && !edgeOnly; x += gap) {
+          rect(x0 + x, y0 + row, 1, 1, line);
+        }
+        rect(x0 - half, y0 + row, 1, 1, '#ffffff');
+        rect(x0 + half, y0 + row, 1, 1, '#ffffff');
+        // 網子的左右邊
+      }
+      if (!closed) {
+        const halfBottom = Math.round(2 + (NET_HALF_WIDTH - 2) * open);
+        for (let x = -halfBottom; x <= halfBottom; x += 3) {
+          rect(x0 + x, y0 + NET_HEIGHT, 1, 1, '#495057');
+          // 網子下緣的鉛墜（讓網子沉下去）
+        }
+      }
+    }
+
+    function handPosition(player) {
+      // 角色抓繩子的那隻手（右手）
+      return { x: player.x + 13, y: player.y + 11 };
+    }
+
+    function drawSailor(player) {
+      // 海邊：畫船、角色、手上的繩子和漁網
+      drawBoat();
+      drawSprite(ctx, PLAYERS[playerIndex].sprite, PLAYERS[playerIndex].colors, player.x, player.y, unit, false);
+      drawFace(player.x, player.y);
+      if (introState !== 'ready') {
+        return;
+        // 開場還沒結束：還沒拿出網子
+      }
+      const hand = handPosition(player);
+      if (hookState === 'idle') {
+        rect(hand.x, hand.y - 1, 3, 3, 'rgba(255, 255, 255, 0.85)');
+        rect(hand.x + 1, hand.y, 1, 1, '#adb5bd');
+        rect(hand.x, hand.y + 2, 3, 1, '#495057');
+        // 網子收成一小團，拿在手上
+        return;
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo((hand.x + 0.5) * unit, (hand.y + 0.5) * unit);
+      ctx.lineTo((hook.x + 0.5) * unit, hook.y * unit);
+      ctx.stroke();
+      // 繩子：從手拉到網子最上面
+    }
+
+    function netIsClosed() {
+      // 網子是不是已經收起來、裡面有網到的東西
+      return hookState === 'hooked' || hookState === 'leaping' || hookState === 'caught';
+    }
+
+    function drawNetBehind() {
+      // 網到東西時，先把袋子的網線畫在生物後面
+      if (currentSceneId === 'beach' && netIsClosed()) {
+        drawNet(hook.x, hook.y, 1, true, false);
+      }
+    }
+
+    function drawNetNow() {
+      // 海邊：畫水裡的網子（畫在魚的上面，看起來魚在網子裡）
+      if (currentSceneId !== 'beach' || introState !== 'ready' || hookState === 'idle') {
+        return;
+      }
+      const closed = netIsClosed();
+      // 網到東西之後，網子收成袋子
+      let open = 1;
+      if (hookState === 'dropping') {
+        open = Math.min(1, 0.2 + (hook.y - waterTop) / 12);
+        // 剛丟下去還沒完全張開，往下沉一點就張開了
+      } else if (hookState === 'retracting') {
+        open = 0.3;
+        // 收回來的空網子
+      }
+      drawNet(hook.x, hook.y, open, closed, closed);
+      // 收起來的袋子：前面只畫邊（網線已經畫在生物後面了）
+    }
+
+    function netBottomLimit() {
+      // 網子最低可以沉到哪裡（網子最上面的位置）：網子底部碰到海底的沙子
+      return gameHeight - SEA_FLOOR - NET_HEIGHT + 1;
+    }
+
+    function closeNet() {
+      // 海邊：收網！看看網子裡面有沒有東西
+      let best = null;
+      let bestDistance = Infinity;
+      for (let i = 0; i < fishes.length; i++) {
+        const fish = fishes[i];
+        if (fish.fleeing) {
+          continue;
+          // 正在逃跑的不算
+        }
+        const centerX = fish.x + fishWidth(fish) / 2;
+        const centerY = fish.y + fishHeight(fish) / 2;
+        // 這隻生物的中心
+        const dx = Math.abs(centerX - hook.x);
+        const netMiddleY = hook.y + NET_HEIGHT / 2;
+        const dy = Math.abs(centerY - netMiddleY);
+        // 跟網子中心差多遠
+        if (dx < NET_HALF_WIDTH + fishWidth(fish) * 0.25 && dy < NET_HEIGHT / 2 + 4) {
+          // 在網子裡（範圍大方一點，小朋友比較容易網到）
+          const d = dx + dy;
+          if (d < bestDistance) {
+            best = fish;
+            bestDistance = d;
+            // 網子裡有好幾隻的話，抓最靠近中間的那隻
+          }
+        }
+      }
+      if (best === null) {
+        hookState = 'retracting';
+        // 空網子：收回來
+        showMessage('網子是空的～再試一次！');
+        playSound('escape');
+        return;
+      }
+      biter = best;
+      hookState = 'hooked';
+      // 網到了！開始拉
+      netCatchY = hook.y;
+      // 記下網到的位置
+      playSound('bite');
+      power = 0;
+      reelTimeLeft = REEL_TIME;
+    }
+
+    function updateNet(seconds) {
+      // 海邊：漁網的流程（取代釣魚的流程）
+      if (hookState === 'dropping') {
+        hook.y = hook.y + NET_SINK_SPEED * seconds;
+        // 網子往下沉
+        if (hook.y >= netBottomLimit()) {
+          hook.y = netBottomLimit();
+          hookState = 'waiting';
+          // 沉到海底了，等小朋友收網
+        }
+      }
+
+      if (hookState === 'retracting') {
+        hook.y = hook.y - NET_RISE_SPEED * seconds;
+        // 空網子拉回來
+        if (hook.y <= waterTop) {
+          hookState = 'idle';
+          // 回到手上
+        }
+      }
+
+      if (hookState === 'hooked') {
+        power = power - POWER_DROP * seconds;
+        // 集氣條自己慢慢掉
+        if (power < 0) {
+          power = 0;
+        }
+        reelTimeLeft = reelTimeLeft - seconds;
+        hook.y = netCatchY + (waterTop + 1 - netCatchY) * power / 100;
+        // 集氣越多，網子越靠近水面（不點的話又會慢慢沉回去）
+        biter.x = hook.x - fishWidth(biter) / 2;
+        biter.y = hook.y + NET_HEIGHT / 2 - fishHeight(biter) / 2;
+        // 網到的生物在網子正中間，跟著網子走
+        if (power >= 100) {
+          hookState = 'leaping';
+          // 拉出水面了！
+          happyTime = HAPPY_SECONDS;
+          playSound('caught');
+          leapTime = 0;
+          leapStart = { x: biter.x, y: biter.y };
+        } else if (reelTimeLeft <= 0) {
+          biter.fleeing = true;
+          // 從網子裡溜走了
+          biter.direction = Math.random() < 0.5 ? -1 : 1;
+          sadTime = SAD_SECONDS;
+          playSound('escape');
+          showMessage('哎呀\u{E01E1}，' + CREATURES[biter.creature].name + '溜走了～再試一次！');
+          biter = null;
+          hookState = 'retracting';
+          // 空網子收回來
+        }
+      }
+
+      if (hookState === 'leaping') {
+        leapTime = leapTime + seconds;
+        const t = Math.min(leapTime / 0.9, 1);
+        // 動畫進度：0 到 1（0.9 秒跑完）
+        const player = playerPosition();
+        const endX = player.x + 15;
+        const endY = player.y - 12;
+        // 終點：角色的右上方（船在左邊，右邊比較空）
+        biter.x = leapStart.x + (endX - leapStart.x) * t;
+        biter.y = leapStart.y + (endY - leapStart.y) * t - Math.sin(t * Math.PI) * 25;
+        hook.x = biter.x + fishWidth(biter) / 2;
+        hook.y = biter.y + fishHeight(biter) / 2 - NET_HEIGHT / 2;
+        // 網子包著牠一起飛上來
+        if (t >= 1) {
+          hookState = 'caught';
+          showCaughtScreen(biter);
+        }
+      }
     }
 
     function rodTip() {
@@ -1875,6 +2403,17 @@
       }
       const offset = playerOffset();
       // 角色現在的動作，要往哪裡移動幾格（呼吸、晃動、跳起來、往下沉）
+      if (currentSceneId === 'beach') {
+        const spot = playerPosition();
+        let still = offset;
+        if (introState !== 'ready') {
+          still = { x: 0, y: 0 };
+          // 開場時不要呼吸晃動（跳的動作已經算在位置裡了）
+        }
+        drawSailor({ x: Math.round(spot.x + still.x), y: Math.round(spot.y + still.y) });
+        return;
+        // 海邊沒有釣竿：畫船、角色、繩子
+      }
       const home = playerPosition();
       const homeTip = rodTip();
       const player = { x: home.x + offset.x, y: home.y + offset.y };
@@ -1973,7 +2512,26 @@
       }
       let text = message;
       // 暫時的提示（例如「魚跑掉了」）
-      if (messageTimer <= 0) {
+      if (messageTimer <= 0 && currentSceneId === 'beach') {
+        // 海邊：開場和撒網的提示
+        if (introState === 'dock') {
+          text = PLAYERS[playerIndex].name + '要上船囉！';
+        } else if (introState === 'jump') {
+          text = '跳！';
+        } else if (introState === 'sail') {
+          text = '出發囉～';
+        } else if (hookState === 'idle') {
+          text = '點一下海面，撒網';
+        } else if (hookState === 'dropping') {
+          text = '網子往下沉…再點一下收網！';
+        } else if (hookState === 'waiting') {
+          text = '網子沉到底了，點一下收網！';
+        } else if (hookState === 'hooked') {
+          text = '網到了！一直點畫面，把網子拉上來！';
+        } else {
+          text = '';
+        }
+      } else if (messageTimer <= 0) {
         // 沒有暫時提示，就依照魚鉤的狀態顯示
         if (hookState === 'idle') {
           text = '點一下水面，放下魚鉤';
@@ -2032,6 +2590,12 @@
     // ---------- 11. 魚鉤和釣魚的流程 ----------
 
     function updateFishing(seconds) {
+      if (currentSceneId === 'beach') {
+        updateIntro(seconds);
+        updateNet(seconds);
+        return;
+        // 海邊是撒網，用另外一套流程
+      }
       if (hookState === 'dropping') {
         // 魚鉤慢慢往目標位置沉下去
         const dx = hookTarget.x - hook.x;
@@ -2212,7 +2776,9 @@
       // 依照魚的階段，顯示「釣到哪一種魚、要挑戰哪一關」
       caughtCharacterBox.textContent = fish.character;
       // 大大的國字
-      document.getElementById('caughtTitle').innerHTML = '釣到一' + measureWord(fish.character) + stageName(fish.character, fish.stage) + '！' + iconHTML(fish.stage === 3 ? 'sparkle' : 'party');
+      const verb = currentSceneId === 'beach' ? '網到一' : '釣到一';
+      // 海邊是用網子捕的，說「網到」
+      document.getElementById('caughtTitle').innerHTML = verb + measureWord(fish.character) + stageName(fish.character, fish.stage) + '！' + iconHTML(fish.stage === 3 ? 'sparkle' : 'party');
       // 金色的魚旁邊是閃亮的小圖示，其他是拉炮
       // 例如「釣到一條中魚！」「釣到一隻小蝦！」（measureWord、stageName 在 game-data.js 裡）
       // 例如「釣到一條中魚！」後面加拉炮小圖示
@@ -2262,6 +2828,10 @@
       const y = event.clientY / unit;
       // 點的位置換成「格」
 
+      if (currentSceneId === 'beach' && introState !== 'ready') {
+        return;
+        // 海邊開場還沒結束，先不能撒網
+      }
       if (hookState === 'hooked') {
         power = power + TAP_POWER;
         // 拉魚中：每點一下集氣條增加
@@ -2269,6 +2839,21 @@
         // 角色用力拉一下（0.12 秒）
         playSound('reel', power);
         // 每點一下一個短音，集氣越滿音越高
+        return;
+      }
+      if (currentSceneId === 'beach') {
+        // 海邊：點一下撒網、再點一下收網
+        if (hookState === 'idle' && y > waterTop + 3) {
+          hook.x = Math.min(Math.max(x, NET_HALF_WIDTH + 1), gameWidth - NET_HALF_WIDTH - 1);
+          // 網子撒在點的位置（不要超出畫面）
+          hook.y = waterTop - 1;
+          // 從海面開始往下沉
+          hookState = 'dropping';
+          playSound('cast');
+        } else if (hookState === 'dropping' || hookState === 'waiting') {
+          closeNet();
+          // 收網
+        }
         return;
       }
       if (hookState === 'idle' || hookState === 'waiting' || hookState === 'dropping') {
@@ -2869,12 +3454,21 @@
       // 這個檔案在哪個場景（getCurrentScene 在 game-data.js 裡）
       fishes = [];
       // 換了檔案，每個字的階段不一樣，重新放魚
-      for (let i = 0; i < FISH_COUNT; i++) {
-        fishes.push(makeFish(false));
-      }
+      fillCreatures();
       biter = null;
       hookState = 'idle';
       // 魚鉤收回來
+      if (currentSceneId === 'beach' && !skipIntroOnce) {
+        introState = 'dock';
+        introTime = 0;
+        boatProgress = 0;
+        // 海邊：先播開場（站在碼頭 → 跳上船 → 船開出去）
+      } else {
+        introState = 'ready';
+        boatProgress = 1;
+        // 從關卡回來、或不是海邊：直接開始
+      }
+      skipIntroOnce = false;
       checkNewUnlock();
       // 看看有沒有剛解鎖的場景
     }
@@ -3086,8 +3680,10 @@
     function makeFishCanvas(colors, scale, text, creature) {
       // 做一張小畫布，畫一條魚（或蝦子），肚子上寫字（記錄本用）
       const look = CREATURES[creature];
-      const cellSize = 4 * scale;
-      // 每一格幾像素（大魚的格子比較大）
+      const rows = look.sprite.length;
+      // 點陣圖有幾行（魚和蝦子 13、螺 16）
+      const cellSize = 4 * scale * Math.min(1, 13 / rows);
+      // 每一格幾像素（大魚的格子比較大；螺比較高，格子縮小一點才放得進卡片）
       const width = 120;
       const height = 66;
       // 畫布固定大小，大魚小魚都放得下
@@ -3100,11 +3696,11 @@
       const smallContext = small.getContext('2d');
       smallContext.setTransform(ratio, 0, 0, ratio, 0, 0);
       const left = (width - 22 * cellSize) / 2;
-      const top = (height - 13 * cellSize) / 2;
+      const top = (height - rows * cellSize) / 2;
       // 讓魚在畫布正中間
       drawSprite(smallContext, look.sprite, colors, left / cellSize, top / cellSize, cellSize, false);
       smallContext.fillStyle = '#212529';
-      smallContext.font = 'bold ' + Math.round(cellSize * 6.5) + 'px "BiauKai", "Kaiti TC", "STKaiti", "TW-Kai", "DFKai-SB", "標楷體", serif';
+      smallContext.font = 'bold ' + Math.round(cellSize * 6.5 * look.textSize) + 'px "BiauKai", "Kaiti TC", "STKaiti", "TW-Kai", "DFKai-SB", "標楷體", serif';
       smallContext.textAlign = 'center';
       smallContext.textBaseline = 'middle';
       smallContext.fillText(text, left + look.textX * cellSize, top + look.textY * cellSize);
@@ -3250,10 +3846,14 @@
       }
       drawPlayerAndRod();
       // 3. 角色、釣竿、魚線
-      if (biter !== null && (hookState === 'hooked' || hookState === 'leaping')) {
+      drawNetBehind();
+      // 海邊：網到東西時，袋子的網線畫在生物後面
+      if (biter !== null && (hookState === 'hooked' || hookState === 'leaping' || (currentSceneId === 'beach' && hookState === 'caught'))) {
         drawFish(biter, 0);
         // 被拉起來的魚畫在最上層，才不會被角色擋住
       }
+      drawNetNow();
+      // 海邊：網子畫在魚的上面
       if (hookState === 'hooked' && biter !== null) {
         const mouth = fishMouth(biter);
         rect(Math.round(mouth.x) - 1, Math.round(biter.y) - 7, 2, 4, '#fa5252');
@@ -3272,10 +3872,8 @@
 
     resize();
     // 計算畫面大小
-    for (let i = 0; i < FISH_COUNT; i++) {
-      fishes.push(makeFish(false));
-      // 放入一開始的魚
-    }
+    fillCreatures();
+    // 放入一開始的魚
     createPickButtons();
     // 做出選角色按鈕
     const testScene = window.location.hash.replace('#test-', '');
@@ -3284,6 +3882,8 @@
     if (window.location.hash.indexOf('#test-') === 0 && getScene(testScene).id === testScene) {
       startTestMode(testScene);
     } else if (isReturningFromLevel() && loadPlayer() >= 0) {
+      skipIntroOnce = true;
+      // 從關卡回來：海邊不用再看一次開場
       startGame();
       // 從關卡回來：用同一個檔案繼續玩（isReturningFromLevel 在 game-data.js 裡）
       if (readStorage(OPEN_BOOK_KEY) === '1') {

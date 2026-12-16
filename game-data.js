@@ -5,7 +5,7 @@
 // ==========================================================
 
 
-const GAME_VERSION = 61;
+const GAME_VERSION = 62;
 // 遊戲的版本號：每次更新分享連結都 +1，顯示在「測試入口」裡，用來確認手機上是不是最新版
 
 
@@ -42,14 +42,34 @@ const SCENES = [
       { character: '啊', zhuyin: 'ㄚ', hint: '好大＿！', creature: 'fish' },
       { character: '多', zhuyin: 'ㄉㄨㄛ', hint: '好＿蘋果', creature: 'shrimp' }
     ]
+  },
+  {
+    id: 'beach',
+    name: '海邊',
+    words: [
+      { character: '秋', zhuyin: 'ㄑㄧㄡ', hint: '＿天' },
+      { character: '高', zhuyin: 'ㄍㄠ', hint: '＿樓', creature: 'snail' },
+      { character: '朋', zhuyin: 'ㄆㄥˊ', hint: '小＿友' },
+      { character: '友', zhuyin: 'ㄧㄡˇ', hint: '＿善' },
+      { character: '千', zhuyin: 'ㄑㄧㄢ', hint: '一＿元', creature: 'shrimp' },
+      { character: '山', zhuyin: 'ㄕㄢ', hint: '高＿', creature: 'snail' },
+      { character: '和', zhuyin: 'ㄏㄢˋ', hint: '你＿我' },
+      { character: '到', zhuyin: 'ㄉㄠˋ', hint: '＿家了', creature: 'shrimp' },
+      { character: '們', zhuyin: '˙ㄇㄣ', hint: '我＿' },
+      { character: '玩', zhuyin: 'ㄨㄢˊ', hint: '＿具' },
+      { character: '大', zhuyin: 'ㄉㄚˋ', hint: '＿象' },
+      { character: '起', zhuyin: 'ㄑㄧˇ', hint: '＿床', creature: 'shrimp' },
+      { character: '陪', zhuyin: 'ㄆㄟˊ', hint: '＿伴', creature: 'shrimp' },
+      { character: '海', zhuyin: 'ㄏㄞˇ', hint: '＿浪', creature: 'snail' }
+    ]
   }
 ];
-// 遊戲裡的場景，照順序解鎖：小湖 → 溪邊（之後可以再加海邊）
+// 遊戲裡的場景，照順序解鎖：小湖 → 溪邊 → 海邊（海邊是撒網捕魚）
 // 每個字的資料：
 //   character：字
 //   zhuyin：注音
 //   hint：第一關的提示句，「＿」是要選的字（很多字很難畫成圖，例如「你、的、了」，用句子幫孩子猜）
-//   creature：（可以不寫）'shrimp' 是蝦子，沒寫就是魚
+//   creature：（可以不寫）'shrimp' 是蝦子、'snail' 是螺（在海底爬），沒寫就是魚
 // 第一關的圖：在 pixel-pictures.js 的 PIXEL_PICTURES 裡，用字當名字（例如 '拍'）
 // 想加新字：照格式多加一行（記得上一行最後要有逗號）
 
@@ -77,6 +97,9 @@ const STAGE_NAMES = ['小魚', '中魚', '大魚', '金色的魚'];
 
 const SHRIMP_STAGE_NAMES = ['小蝦', '中蝦', '大蝦', '金色的蝦'];
 // 蝦子每個階段的名字
+
+const SNAIL_STAGE_NAMES = ['小螺', '中螺', '大螺', '金色的螺'];
+// 螺每個階段的名字
 
 const UNLOCK_STAGE = 2;
 // 前一個場景的字都長到這個階段（2 = 大魚）以上，就解鎖下一個場景
@@ -477,10 +500,10 @@ function pageSceneId() {
 // ---------- 5. 魚和蝦子 ----------
 
 function creatureOf(character) {
-  // 這個字是魚（'fish'）還是蝦子（'shrimp'）
+  // 這個字是魚（'fish'）、蝦子（'shrimp'）還是螺（'snail'）
   const word = getWord(character);
-  if (word !== null && word.creature === 'shrimp') {
-    return 'shrimp';
+  if (word !== null && (word.creature === 'shrimp' || word.creature === 'snail')) {
+    return word.creature;
   }
   return 'fish';
 }
@@ -490,13 +513,19 @@ function stageName(character, stage) {
   if (creatureOf(character) === 'shrimp') {
     return SHRIMP_STAGE_NAMES[stage];
   }
+  if (creatureOf(character) === 'snail') {
+    return SNAIL_STAGE_NAMES[stage];
+  }
   return STAGE_NAMES[stage];
 }
 
 function measureWord(character) {
-  // 量詞：一「條」魚、一「隻」蝦
+  // 量詞：一「條」魚、一「隻」蝦、一「顆」螺
   if (creatureOf(character) === 'shrimp') {
     return '隻';
+  }
+  if (creatureOf(character) === 'snail') {
+    return '顆';
   }
   return '條';
 }

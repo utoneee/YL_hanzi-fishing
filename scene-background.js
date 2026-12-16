@@ -5,6 +5,7 @@
 // 有兩種場景：
 //   'lake'   小湖：藍色的湖水、慢慢晃動的波紋
 //   'stream' 溪邊：有縱深的樹林、石頭小山的瀑布、岸邊的石頭和花、往右流動的溪水（drawStreamScene）
+//   'beach'  海邊：遠方的山和海平線、沙灘和椰子樹、木頭碼頭、浪花、海底的沙子和海草（drawBeachScene）
 //
 // 關卡頁面：在 </body> 前面加上 <script src="scene-background.js"></script>，
 //           會自動在最底層畫出風景（場景跟著這一頁的字決定，pageSceneId 在 game-data.js 裡）
@@ -61,6 +62,12 @@ function drawLandscape(context, unit, gameWidth, gameHeight, waterTop, sceneId, 
     }
   }
 
+  if (sceneId === 'beach') {
+    drawBeachScene(rect, gameWidth, gameHeight, waterTop, time);
+    drawPier(rect, gameWidth, waterTop);
+    return;
+    // 海邊也有自己的畫法
+  }
   if (sceneId === 'stream') {
     drawStreamScene(rect, gameWidth, gameHeight, waterTop, time);
     return;
@@ -157,8 +164,19 @@ function seatHeight(sceneId) {
   if (sceneId === 'stream') {
     return SEAT_ROCK_HEIGHT;
   }
+  if (sceneId === 'beach') {
+    return PIER_HEIGHT - 1;
+    // 海邊：站在碼頭（或船）上
+  }
   return 0;
 }
+
+const PIER_HEIGHT = 3;
+// 海邊的碼頭和船的甲板，比水面高幾格
+
+const SEA_FLOOR = 7;
+// 海邊的海底沙子有幾格高（螺在沙子上面爬）
+
 
 
 function drawStreamScene(rect, W, H, T, time) {
@@ -370,6 +388,160 @@ function drawStreamScene(rect, W, H, T, time) {
     rect(x, T, mossRocks[i][1], 2, '#868e96');
     rect(x, T, mossRocks[i][1], 1, '#94d82d');
     rect(x + 1, T + 2, mossRocks[i][1] - 2, 1, '#495057');
+  }
+}
+
+
+// ---------- 海邊 ----------
+
+function drawBeachScene(rect, W, H, T, time) {
+  // ----- 1. 天空：上深下淺 -----
+  rect(0, 0, W, T, '#4dabf7');
+  rect(0, T * 0.22, W, T, '#74c0fc');
+  rect(0, T * 0.42, W, T, '#a5d8ff');
+  rect(0, T * 0.55, W, T, '#d0ebff');
+  // 太陽（右上角）
+  const sunX = W - 14, sunY = 5;
+  for (let dy = 0; dy < 7; dy++) for (let dx = 0; dx < 7; dx++) {
+    const d = (dx - 3) * (dx - 3) + (dy - 3) * (dy - 3);
+    if (d <= 10) rect(sunX + dx, sunY + dy, 1, 1, d <= 4 ? '#fff3bf' : '#ffd43b');
+  }
+  // 海鷗
+  const gulls = [[0.25, 9, 3], [0.38, 6, 2.2]];
+  for (const g of gulls) {
+    const gx = Math.round((W * g[0] + time * g[2]) % (W + 6) - 3);
+    const flap = Math.sin(time * 6 + g[0] * 10) > 0 ? 0 : 1;
+    rect(gx, g[1] + flap, 1, 1, '#495057'); rect(gx + 1, g[1] - 1 + flap * 2, 1, 1, '#495057');
+    rect(gx + 2, g[1], 1, 1, '#495057');
+    rect(gx + 3, g[1] - 1 + flap * 2, 1, 1, '#495057'); rect(gx + 4, g[1] + flap, 1, 1, '#495057');
+  }
+  // 雲
+  const clouds = [[0.08, 0.1, 0.6, 9], [0.5, 0.05, 0.4, 12], [0.7, 0.2, 0.9, 7]];
+  for (const c of clouds) {
+    const cx = Math.round((W * c[0] + time * c[2]) % (W + 16) - 8);
+    const cy = Math.round(T * c[1]) + 3;
+    rect(cx + 2, cy, c[3] - 4, 1, '#ffffff');
+    rect(cx, cy + 1, c[3], 2, '#ffffff');
+    rect(cx + 1, cy + 3, c[3] - 2, 1, '#e7f5ff');
+  }
+
+  // ----- 2. 遠方的山和海平線 -----
+  const horizon = Math.round(T * 0.62);
+  const hills = [[0.02, 9, 7], [0.16, 13, 9], [0.33, 7, 5]];
+  // [左邊的位置, 半寬, 高]
+  for (const h of hills) {
+    const x0 = Math.round(W * h[0]);
+    for (let i = -h[1]; i <= h[1]; i++) {
+      const top = Math.round(h[2] * (1 - Math.abs(i) / h[1]));
+      if (top <= 0) continue;
+      rect(x0 + h[1] + i, horizon - top, 1, top, i < 0 ? '#748ffc' : '#5c7cfa');
+      rect(x0 + h[1] + i, horizon - top, 1, 1, '#91a7ff');
+    }
+  }
+  // 遠方的海
+  rect(0, horizon, W, T - horizon, '#339af0');
+  rect(0, horizon, W, 1, '#1c7ed6');
+  for (let i = 0; i < 14; i++) {
+    // 遠方海面一閃一閃的光
+    const x = (i * 29 + Math.round(time * 2)) % W;
+    const y = horizon + 2 + (i * 7) % Math.max(1, T - horizon - 3);
+    if (Math.sin(time * 3 + i) > 0) rect(x, y, 2, 1, '#a5d8ff');
+  }
+
+  // ----- 3. 右邊的沙灘 -----
+  const beachTop = Math.round(T * 0.72);
+  for (let x = Math.round(W * 0.5); x < W; x++) {
+    const t = (x - W * 0.5) / (W * 0.5);
+    const y = Math.round(T - (T - beachTop) * Math.min(1, t * 1.6));
+    rect(x, y, 1, T - y, '#ffe8a3');
+    rect(x, y, 1, 1, '#fff3bf');
+  }
+  // 沙灘上的貝殼和小點
+  const dots = [[0.74, 3], [0.8, 6], [0.88, 2], [0.93, 5], [0.68, 1]];
+  for (const d of dots) rect(Math.round(W * d[0]), T - d[1], 1, 1, '#e0b84f');
+  rect(Math.round(W * 0.84), T - 4, 2, 1, '#ff8787'); rect(Math.round(W * 0.84), T - 5, 1, 1, '#ffa8a8');
+  // 椰子樹
+  const palmX = W - 6;
+  for (let i = 0; i < 12; i++) rect(palmX + Math.round(Math.sin(i / 4) * 1.5), beachTop - 12 + i, 2, 1, i % 2 ? '#9c6644' : '#7f5539');
+  const leaves = [[-6, 1], [-4, -1], [-2, -2], [2, -2], [4, -1], [6, 1], [-5, 2], [5, 2]];
+  for (const l of leaves) rect(palmX + l[0], beachTop - 13 + l[1], 3, 1, '#2f9e44');
+  rect(palmX - 3, beachTop - 14, 7, 1, '#40c057');
+  rect(palmX - 1, beachTop - 12, 2, 2, '#7f5539');
+
+  // ----- 5. 海水：上面淺綠藍、越深越藍 -----
+  const deep = H - T;
+  rect(0, T, W, deep, '#3bc9db');
+  rect(0, T + deep * 0.2, W, deep, '#22b8cf');
+  rect(0, T + deep * 0.45, W, deep, '#1c7ed6');
+  rect(0, T + deep * 0.72, W, deep, '#1971c2');
+  // 海面的浪花：白色的浪一直往左邊推
+  for (let x = -6; x < W + 6; x += 6) {
+    const wx = Math.round(x - (time * 4) % 6);
+    const up = Math.round(Math.sin(time * 2 + x * 0.4));
+    rect(wx, T - 1 + up, 3, 1, '#ffffff');
+    rect(wx + 1, T - 2 + up, 1, 1, '#e3fafc');
+  }
+  // 水裡的光線
+  for (let i = 0; i < 5; i++) {
+    const x = Math.round(W * (0.1 + i * 0.2) + Math.sin(time * 0.5 + i) * 2);
+    for (let y = 0; y < deep * 0.5; y += 2) rect(x + Math.round(y / 6), T + 2 + y, 1, 1, 'rgba(255, 255, 255, 0.15)');
+  }
+  // 水紋
+  for (let i = 0; i < 18; i++) {
+    const y = Math.round(T + 4 + ((i * 37) % 100) / 100 * (deep - 14));
+    const x = Math.round(((i * 23) % W + Math.sin(time * 0.8 + i) * 2));
+    rect(x, y, 3, 1, 'rgba(255, 255, 255, 0.3)');
+  }
+  // 泡泡
+  for (let i = 0; i < 6; i++) {
+    const y = H - 8 - ((time * 6 + i * 23) % (deep - 10));
+    const x = Math.round(W * ((i * 0.17 + 0.05) % 1) + Math.sin(time * 2 + i) * 1);
+    rect(x, Math.round(y), 1, 1, 'rgba(255, 255, 255, 0.6)');
+  }
+
+  // ----- 6. 海底：沙子、海草、珊瑚、石頭（螺在這裡爬） -----
+  const floor = H - SEA_FLOOR;
+  for (let x = 0; x < W; x++) {
+    const bump = Math.round(Math.sin(x * 0.3) * 0.8);
+    rect(x, floor + bump, 1, H - floor, '#e9c46a');
+    rect(x, floor + bump, 1, 1, '#f4d58d');
+  }
+  for (let i = 0; i < 16; i++) rect((i * 19) % W, floor + 2 + (i % 3), 1, 1, '#c9a227');
+  // 海草（左右搖擺）
+  const weeds = [0.06, 0.2, 0.45, 0.62, 0.9];
+  for (let i = 0; i < weeds.length; i++) {
+    const x0 = Math.round(W * weeds[i]);
+    const tall = 8 + (i * 5) % 6;
+    for (let k = 0; k < tall; k++) {
+      const sway = Math.round(Math.sin(time * 1.5 + i + k * 0.4) * (k / tall) * 2);
+      rect(x0 + sway, floor - k, 1, 1, k % 3 === 0 ? '#2f9e44' : '#40c057');
+    }
+  }
+  // 珊瑚
+  const coralX = Math.round(W * 0.3);
+  rect(coralX, floor - 4, 1, 4, '#ff6b6b'); rect(coralX - 2, floor - 3, 1, 3, '#ff6b6b');
+  rect(coralX + 2, floor - 5, 1, 5, '#ff8787'); rect(coralX - 1, floor - 2, 3, 1, '#ff6b6b');
+  // 石頭
+  const stones = [[0.12, 5], [0.76, 6]];
+  for (const s of stones) {
+    const x = Math.round(W * s[0]);
+    rect(x + 1, floor - 2, s[1] - 2, 1, '#adb5bd');
+    rect(x, floor - 1, s[1], 2, '#868e96');
+  }
+  // 海星
+  const starX = Math.round(W * 0.55);
+  rect(starX, floor + 1, 3, 1, '#ff922b'); rect(starX + 1, floor, 1, 3, '#ff922b');
+}
+
+function drawPier(rect, W, T) {
+  // 畫右邊的木頭碼頭：開場時小動物站在這裡，再跳上船
+  const pierX = W - 18, pierW = 18;
+  rect(pierX, T - PIER_HEIGHT, pierW, 2, '#b08968');
+  rect(pierX, T - PIER_HEIGHT, pierW, 1, '#ddb892');
+  for (let x = pierX + 3; x < pierX + pierW; x += 4) rect(x, T - PIER_HEIGHT, 1, 2, '#9c6644');
+  for (const px of [pierX + 1, pierX + 8, pierX + 15]) {
+    rect(px, T - PIER_HEIGHT + 2, 2, 2, '#7f5539');
+    rect(px, T, 2, 7, 'rgba(127, 85, 57, 0.6)');
   }
 }
 
