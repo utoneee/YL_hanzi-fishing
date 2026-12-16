@@ -317,6 +317,15 @@
     // 標準字裡，兩筆交叉、而且兩筆都穿過去超過這個長度，就當作這兩筆「應該交叉、凸出來」
     // 例如「也」的第 1 筆（橫折鉤）要穿過第 3 筆（豎曲鉤）、往左凸出來
 
+    const OVERHANG_LIMIT = 60;
+    // 標準字裡只「碰到」、沒有穿過去的兩筆，小朋友寫的時候穿過去、凸出來超過這個長度，就算錯
+    // 例如「秋」的最後一筆（點）從長撇上面開始寫，不能從長撇的左邊穿過去
+    // （60 大約是字寬的 6%，凸出一點點不算錯。越大越寬鬆）
+
+    const OVERHANG_TOUCH = 80;
+    // 檢查「凸出來」時，標準字裡兩筆的中心線距離小於這個數字，就當作「碰在一起」
+    // （比 TOUCH_STANDARD 大一點：筆畫有粗細，「秋」最後一筆的中心線離長撇 54，但看起來是碰在一起的）
+
     const CROSS_MIN = 20;
     // 小朋友寫的兩筆，穿過去（凸出來）的長度至少要有這麼多，才算有交叉。越小越寬鬆
     // （整個字是 1024 × 1024，20 大約是字寬的 2%）
@@ -752,6 +761,24 @@
       // 沒有更像的 → 否
     }
 
+    function reversedMatch(stroke, expected, used) {
+      // 這一筆「倒過來」（從終點寫回起點）會不會就對了？會的話回傳是哪一個標準筆畫，不會回傳 -1
+      // 例如「秋」的第 1 筆（撇）要從右往左寫，小朋友從左往右寫，起點和終點剛好對調
+      const backwards = stroke.slice().reverse();
+      // slice() 先複製一份，reverse() 把點的順序倒過來
+      if (expected !== -1 && isStrokeCorrect(backwards, characterData.medians[expected])) {
+        return expected;
+        // 先看「下一筆應該寫的」
+      }
+      for (let j = 0; j < used.length; j++) {
+        if (used[j] === false && isStrokeCorrect(backwards, characterData.medians[j])) {
+          return j;
+          // 再看其他還沒寫到的筆畫
+        }
+      }
+      return -1;
+    }
+
     const PLACE_HINT = '寫歪了或寫錯地方';
     // 某一筆寫歪了、寫錯地方（評分時先記下來，最後合併成「注意筆劃和格子裡的相對位置喔！」）
 
@@ -865,8 +892,17 @@
           // 這個標準筆畫配對掉了
           matchedBy[bestMatch] = i;
           // 記下：是小朋友的第 i 筆
+        } else if (reversedMatch(strokes[i], expected, used) !== -1) {
+          // 問題 (3)：倒過來寫就對了 → 方向寫反
+          const reversed = reversedMatch(strokes[i], expected, used);
+          strokeResults.push('order');
+          // 用橘色（跟筆順錯一樣，形狀和位置是對的，只是寫的方向反了）
+          strokeHints.push('方向寫反了喔');
+          used[reversed] = true;
+          matchedBy[reversed] = i;
+          // 記下：是小朋友的第 i 筆（後面檢查「有沒有接好」時才找得到它）
         } else {
-          // 問題 (3)：都不像
+          // 問題 (4)：都不像
           strokeResults.push('place');
           // 位置錯（寫歪、寫錯地方，或多寫的筆畫）
           if (expected === -1) {
@@ -968,6 +1004,71 @@
           strokeResults[shortStroke] = 'place';
           strokeHints[shortStroke] = '要穿過第 ' + (otherStroke + 1) + ' 筆、凸出來喔';
           // 提醒：要穿過哪一筆（「第幾筆」照小朋友寫的順序算）
+        }
+      }
+
+      // 檢查「不該穿過去的筆畫，有沒有穿過去、凸出來」
+      // 例如「秋」的最後一筆（點）在標準字裡只碰到長撇；小朋友從長撇的左邊開始寫、穿過去，就是凸出來了
+      for (let a = 0; a < totalStrokes; a++) {
+        for (let b = a + 1; b < totalStrokes; b++) {
+          if (closestDistance(standardStrokes[a], standardStrokes[b]) > OVERHANG_TOUCH) {
+            continue;
+            // 標準字裡這兩筆沒有碰在一起，跳過
+          }
+          const standardCross = findCrossing(standardStrokes[a], standardStrokes[b]);
+          if (standardCross !== null && Math.min(standardCross.a, standardCross.b) >= CROSS_STANDARD) {
+            continue;
+            // 標準字裡這兩筆本來就要交叉（上面已經檢查過），跳過
+          }
+          const pairs = [[a, b], [b, a]];
+          // 兩筆都要看：可能是 a 的頭尾碰到 b，也可能是 b 的頭尾碰到 a
+          for (let k = 0; k < pairs.length; k++) {
+            const touching = pairs[k][0];
+            // 頭或尾「碰到」另一筆的那一筆
+            const other = pairs[k][1];
+            if (endNearOther(standardStrokes[touching], standardStrokes[other]) > OVERHANG_TOUCH) {
+              continue;
+              // 標準字裡這一筆的頭尾沒有碰到另一筆（例如只是中間靠很近），跳過
+            }
+            const childTouching = matchedBy[touching];
+            const childOther = matchedBy[other];
+            // 小朋友寫的哪兩筆對應到這兩個標準筆畫
+            if (childTouching === -1 || childOther === -1) {
+              continue;
+              // 有一筆沒寫到，跳過
+            }
+            if (strokeResults[childTouching] === 'place' || strokeResults[childOther] === 'place') {
+              continue;
+              // 已經判成位置錯了，不用重複扣
+            }
+            const childCross = findCrossing(strokes[childTouching], strokes[childOther]);
+            if (childCross === null) {
+              continue;
+              // 小朋友寫的兩筆沒有交叉：沒有凸出來
+            }
+            if (childCross.b < OVERHANG_LIMIT) {
+              continue;
+              // 交叉的地方在另一筆的頭尾附近（例如兩筆在轉角接在一起，都多寫出去一點點），不算
+              // 真的凸出來是「穿過另一筆的中間」，像「秋」的最後一筆穿過長撇的中間
+            }
+            let allowed = OVERHANG_LIMIT;
+            // 可以凸出來多少
+            if (standardCross !== null) {
+              const standardOverhang = touching === a ? standardCross.a : standardCross.b;
+              allowed = allowed + standardOverhang;
+              // 標準字本來就凸出一點點的話，再多給一點空間
+            }
+            if (childCross.a > allowed) {
+              // 凸出來太多（findCrossing 的 a 是第一個參數 = 碰到的那一筆凸出來多少）
+              if (strokeResults[childTouching] === 'good') {
+                goodCount = goodCount - 1;
+                // 原本算寫對，要扣回來
+              }
+              strokeResults[childTouching] = 'place';
+              strokeHints[childTouching] = '不要穿過第 ' + (childOther + 1) + ' 筆、凸出來喔';
+              // 提醒：哪一筆凸出來了（「第幾筆」照小朋友寫的順序算）
+            }
+          }
         }
       }
 
