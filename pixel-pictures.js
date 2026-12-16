@@ -1321,6 +1321,30 @@ const PIXEL_ICONS = {
     'OBBWQQQQWWWBBO',
     'OBBWWWWWWWWBBO',
     'OOOOOOOOOOOOOO'
+  ],
+  shrimpSmallWhite: [
+    // 蝦子（木牌上用的，白色線條）
+    'O................',
+    '.O...OOOOOO......',
+    '..OOOWWWWWWOO....',
+    '.OWKWWWWWWWWWO...',
+    'OWWWWWWWWWWWWWO..',
+    '.OWWWWWWWWWWWWWOO',
+    '..OOWWWWWWWWOOWWO',
+    '...OOOOOOOOO.OOOO',
+    '..O.O.O.O.O......'
+  ],
+  snailSmallWhite: [
+    // 螺（木牌上用的，白色線條）
+    '..............O.',
+    '.............OWO',
+    '...........OOWWO',
+    '.........OOWWWWO',
+    'O.O....OOWWWWWWO',
+    '.O...OOWWWWWWWWO',
+    '.OOOOWWWWWWWWWO.',
+    'OWKOWWWWWWWWWO..',
+    'OOOOOOOOOOOOOO..'
   ]
 };
 
@@ -1365,6 +1389,22 @@ function fillIcons() {
   for (let i = 0; i < spots.length; i++) {
     spots[i].innerHTML = iconHTML(spots[i].getAttribute('data-icon'));
   }
+}
+
+function signIconName(character) {
+  // 關卡木牌上的小圖示：這個字是魚、蝦子還是螺，就畫那一種（creatureOf 在 game-data.js 裡）
+  if (character === null || typeof creatureOf !== 'function') {
+    return 'fishSmallWhite';
+    // 沒有指定字（例如直接打開關卡）：用小魚
+  }
+  const creature = creatureOf(character);
+  if (creature === 'shrimp') {
+    return 'shrimpSmallWhite';
+  }
+  if (creature === 'snail') {
+    return 'snailSmallWhite';
+  }
+  return 'fishSmallWhite';
 }
 
 document.addEventListener('DOMContentLoaded', fillIcons);

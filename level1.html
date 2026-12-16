@@ -463,8 +463,8 @@
 
       progressBox.textContent = '第 ' + (questionIndex + 1) + ' 題 / 共 ' + questionOrder.length + ' 題';
       if (FISH_CHARACTER !== null) {
-        progressBox.innerHTML = iconHTML('fishSmallWhite') + ' ' + LEVEL_NAMES[1];
-        // 木牌是咖啡色的，所以用白色線條的小魚
+        progressBox.innerHTML = iconHTML(signIconName(FISH_CHARACTER)) + ' ' + LEVEL_NAMES[1];
+        // 木牌是咖啡色的，所以用白色線條的小圖示（魚、蝦子或螺，看這個字是哪一種；signIconName 在 pixel-pictures.js 裡）
         // 從釣魚過來的只有一題，改成顯示關卡名稱
       }
       // 更新進度

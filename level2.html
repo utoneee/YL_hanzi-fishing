@@ -177,7 +177,7 @@
   <main class="level-panel">
   <!-- 題目區：半透明白底，後面看得到湖邊風景 -->
 
-  <div class="pixel-sign"><span data-icon="fishSmallWhite"></span> 第二關・描寫</div>
+  <div class="pixel-sign"><span id="signIcon" data-icon="fishSmallWhite"></span> 第二關・描寫</div>
   <!-- 木頭招牌 -->
 
   <div id="charButtons"></div>
@@ -224,6 +224,8 @@
     // ---------- 1. 可以自己調整的設定 ----------
 
     const FISH_CHARACTER = getCharacterFromUrl();
+    document.getElementById('signIcon').setAttribute('data-icon', signIconName(FISH_CHARACTER));
+    // 木牌上的小圖示：這個字是魚、蝦子還是螺，就畫那一種（網頁載入完成時才會真的放進圖示）
     // 從釣魚畫面過來時，網址會帶著要練習的字（例如 level2.html?char=山）
     // 直接打開這個檔案時是 null，可以用上面的按鈕切換字來測試
 
