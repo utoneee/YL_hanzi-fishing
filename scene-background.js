@@ -6,6 +6,7 @@
 //   'lake'   小湖：藍色的湖水、慢慢晃動的波紋
 //   'stream' 溪邊：有縱深的樹林、石頭小山的瀑布、岸邊的石頭和花、往右流動的溪水（drawStreamScene）
 //   'beach'  海邊：遠方的山和海平線、沙灘和椰子樹、木頭碼頭、浪花、海底的沙子和海草（drawBeachScene）
+//   'pond'   荷花池：小丘和柳樹、岸邊的蘆葦、綠藍色的池水、水面上的荷葉和荷花（drawPondScene）
 //
 // 關卡頁面：在 </body> 前面加上 <script src="scene-background.js"></script>，
 //           會自動在最底層畫出風景（場景跟著這一頁的字決定，pageSceneId 在 game-data.js 裡）
@@ -62,6 +63,11 @@ function drawLandscape(context, unit, gameWidth, gameHeight, waterTop, sceneId, 
     }
   }
 
+  if (sceneId === 'pond') {
+    drawPondScene(rect, gameWidth, gameHeight, waterTop, time);
+    return;
+    // 荷花池也有自己的畫法
+  }
   if (sceneId === 'beach') {
     drawBeachScene(rect, gameWidth, gameHeight, waterTop, time);
     drawPier(rect, gameWidth, waterTop);
@@ -543,6 +549,152 @@ function drawPier(rect, W, T) {
     rect(px, T - PIER_HEIGHT + 2, 2, 2, '#7f5539');
     rect(px, T, 2, 7, 'rgba(127, 85, 57, 0.6)');
   }
+}
+
+
+// ---------- 荷花池 ----------
+
+const LILY_PAD_SPOTS = [0.13, 0.38, 0.62];
+// 荷花池水面上的三片荷葉，在畫面寬的幾成（青蛙坐在荷葉上）
+
+const LILY_PAD_WIDTH = 20;
+// 一片荷葉有幾格寬
+
+function lilyPadX(W, index) {
+  // 第 index 片荷葉的中間在哪裡（格）；W 是畫面有幾格寬
+  return Math.round(W * LILY_PAD_SPOTS[index]);
+}
+
+function drawPondScene(rect, W, H, T, time) {
+  // ----- 1. 天空：上深下淺 -----
+  rect(0, 0, W, T, '#74c0fc');
+  rect(0, T * 0.25, W, T, '#a5d8ff');
+  rect(0, T * 0.5, W, T, '#d0ebff');
+  // 雲：慢慢往右飄（[左右位置, 上下位置, 速度, 寬度]）
+  const clouds = [[0.1, 0.12, 0.6, 10], [0.55, 0.06, 0.4, 13]];
+  for (let i = 0; i < clouds.length; i++) {
+    const c = clouds[i];
+    const cx = Math.round((W * c[0] + time * c[2]) % (W + 16) - 8);
+    const cy = Math.round(T * c[1]) + 3;
+    rect(cx + 2, cy, c[3] - 4, 1, '#ffffff');
+    rect(cx, cy + 1, c[3], 2, '#ffffff');
+  }
+
+  // ----- 2. 遠方的小丘和柳樹 -----
+  const base = Math.round(T * 0.66);
+  // 小丘的底在哪裡
+  for (let x = 0; x < W; x++) {
+    const h = Math.round(3 + Math.sin(x * 0.09) * 2 + Math.sin(x * 0.23));
+    // 用 sin 讓小丘高高低低
+    rect(x, base - h, 1, h, '#b2f2bb');
+  }
+  rect(0, base, W, T - base, '#8ce99a');
+  const willows = [0.08, 0.36, 0.62, 0.9];
+  // 四棵柳樹在畫面寬的幾成
+  const crown = [3, 5, 6, 7, 7, 6, 5];
+  // 樹冠每一排左右各幾格寬（上窄、中間寬）
+  for (let i = 0; i < willows.length; i++) {
+    const x = Math.round(W * willows[i]);
+    const top = base - 16;
+    rect(x, top + 6, 2, 12, '#7f5539');
+    // 樹幹
+    for (let r = 0; r < crown.length; r++) {
+      rect(x + 1 - crown[r], top + r, crown[r] * 2, 1, r < 2 ? '#69db7c' : '#51cf66');
+      // 樹冠
+    }
+    for (let k = -6; k <= 6; k += 2) {
+      const length = 6 + ((k + 7) * 3) % 5;
+      // 每一條柳條垂下來幾格（長長短短）
+      for (let r = 0; r < length; r++) {
+        const sway = Math.round(Math.sin(time * 1.2 + k + r * 0.3) * 0.6);
+        // 柳條被風吹得輕輕擺動
+        rect(x + 1 + k + sway, top + 6 + r, 1, 1, (k + r) % 3 ? '#40c057' : '#2f9e44');
+      }
+    }
+  }
+
+  // ----- 3. 岸邊的草地和蘆葦 -----
+  const bank = Math.round(T * 0.82);
+  rect(0, bank, W, T - bank, '#69db7c');
+  rect(0, bank, W, 1, '#8ce99a');
+  for (let i = 0; i < 9; i++) {
+    const x = Math.round((i * 31 + 3) % W);
+    const h = 6 + i % 4;
+    rect(x, T - h, 1, h, '#2b8a3e');
+    // 蘆葦的莖
+    rect(x, T - h - 2, 1, 2, '#9c6644');
+    // 蘆葦頂端咖啡色的穗
+  }
+  rect(0, T - 1, W, 1, '#5c940d');
+  // 岸邊深綠色的邊
+
+  // ----- 4. 池水：綠藍色，越深越暗 -----
+  const deep = H - T;
+  rect(0, T, W, deep, '#63e6be');
+  rect(0, T + deep * 0.15, W, deep, '#38d9a9');
+  rect(0, T + deep * 0.45, W, deep, '#20c997');
+  rect(0, T + deep * 0.75, W, deep, '#12b886');
+  for (let i = 0; i < 16; i++) {
+    const y = Math.round(T + 4 + ((i * 37) % 100) / 100 * (deep - 10));
+    const x = Math.round((i * 23) % W + Math.sin(time * 0.8 + i) * 2);
+    rect(x, y, 3, 1, 'rgba(255, 255, 255, 0.3)');
+    // 淡淡的水紋，左右輕輕晃
+  }
+
+  // ----- 5. 池底的泥土、荷花的莖 -----
+  const floor = H - 5;
+  rect(0, floor, W, 5, '#8d6e52');
+  rect(0, floor, W, 1, '#a1887f');
+  for (let i = 0; i < 5; i++) {
+    const x = Math.round(W * (0.08 + i * 0.21));
+    for (let y = T + 4; y < floor; y++) {
+      rect(x + Math.round(Math.sin(y * 0.15 + i) * 0.8), y, 1, 1, 'rgba(47, 158, 68, 0.45)');
+      // 彎彎的莖，從池底長上來
+    }
+  }
+
+  // ----- 6. 水面上的荷花和荷葉 -----
+  drawLotus(rect, Math.round(W * 0.26), T + 1);
+  drawLotus(rect, Math.round(W * 0.5), T + 1);
+  for (let i = 0; i < LILY_PAD_SPOTS.length; i++) {
+    drawLilyPad(rect, lilyPadX(W, i), T, LILY_PAD_WIDTH);
+  }
+}
+
+function drawLilyPad(rect, cx, T, w) {
+  // 畫一片荷葉：浮在水面上，扁扁的橢圓，右上方有一個缺口
+  const half = w / 2;
+  for (let r = 0; r < 4; r++) {
+    const rowHalf = Math.round(half * Math.sqrt(1 - Math.pow((r - 1.5) / 2.2, 2)));
+    // 橢圓每一排的寬度（中間寬、上下窄）
+    let color = '#40c057';
+    if (r === 0) {
+      color = '#69db7c';
+      // 最上面比較亮
+    } else if (r === 3) {
+      color = '#2b8a3e';
+      // 最下面比較暗
+    }
+    rect(cx - rowHalf, T - 1 + r, rowHalf * 2, 1, color);
+  }
+  rect(cx + 2, T - 1, 2, 2, '#63e6be');
+  // 荷葉的缺口（看得到下面的水）
+  rect(cx - half + 3, T, 3, 1, '#8ce99a');
+  // 反光
+}
+
+function drawLotus(rect, x, T) {
+  // 畫一朵粉紅色的荷花
+  rect(x - 1, T - 5, 3, 1, '#f783ac');
+  rect(x - 2, T - 4, 5, 2, '#faa2c1');
+  rect(x - 3, T - 3, 1, 2, '#f783ac');
+  rect(x + 3, T - 3, 1, 2, '#f783ac');
+  // 花瓣
+  rect(x, T - 6, 1, 1, '#fcc2d7');
+  rect(x - 1, T - 2, 3, 1, '#fff3bf');
+  // 花心
+  rect(x, T - 1, 1, 2, '#2f9e44');
+  // 莖
 }
 
 

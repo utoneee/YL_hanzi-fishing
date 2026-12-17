@@ -5,7 +5,7 @@
 // ==========================================================
 
 
-const GAME_VERSION = 63;
+const GAME_VERSION = 64;
 // 遊戲的版本號：每次更新分享連結都 +1，顯示在「測試入口」裡，用來確認手機上是不是最新版
 
 
@@ -62,14 +62,33 @@ const SCENES = [
       { character: '陪', zhuyin: 'ㄆㄟˊ', hint: '＿伴', creature: 'shrimp' },
       { character: '海', zhuyin: 'ㄏㄞˇ', hint: '＿浪', creature: 'snail' }
     ]
+  },
+  {
+    id: 'pond',
+    name: '荷花池',
+    words: [
+      { character: '子', zhuyin: '˙ㄗ', hint: '桌＿' },
+      { character: '拉', zhuyin: 'ㄌㄚ', hint: '＿手' },
+      { character: '蛙', zhuyin: 'ㄨㄚ', hint: '青＿', creature: 'frog' },
+      { character: '小', zhuyin: 'ㄒㄧㄠˇ', hint: '＿鳥' },
+      { character: '看', zhuyin: 'ㄎㄢˋ', hint: '＿書' },
+      { character: '開', zhuyin: 'ㄎㄞ', hint: '＿門' },
+      { character: '課', zhuyin: 'ㄎㄜˋ', hint: '上＿' },
+      { character: '找', zhuyin: 'ㄓㄠˇ', hint: '＿一＿' },
+      { character: '心', zhuyin: 'ㄒㄧㄣ', hint: '愛＿' },
+      { character: '人', zhuyin: 'ㄖㄣˊ', hint: '大＿' },
+      { character: '兩', zhuyin: 'ㄌㄧㄤˇ', hint: '＿個', creature: 'frog' },
+      { character: '隻', zhuyin: 'ㄓ', hint: '一＿狗', creature: 'frog' },
+      { character: '青', zhuyin: 'ㄑㄧㄥ', hint: '＿草', creature: 'frog' }
+    ]
   }
 ];
-// 遊戲裡的場景，照順序解鎖：小湖 → 溪邊 → 海邊（海邊是撒網捕魚）
+// 遊戲裡的場景，照順序解鎖：小湖 → 溪邊 → 海邊（海邊是撒網捕魚）→ 荷花池（荷葉上有青蛙）
 // 每個字的資料：
 //   character：字
 //   zhuyin：注音
 //   hint：第一關的提示句，「＿」是要選的字（很多字很難畫成圖，例如「你、的、了」，用句子幫孩子猜）
-//   creature：（可以不寫）'shrimp' 是蝦子、'snail' 是螺（在海底爬），沒寫就是魚
+//   creature：（可以不寫）'shrimp' 是蝦子、'snail' 是螺（在海底爬）、'frog' 是青蛙（坐在荷葉上），沒寫就是魚
 // 第一關的圖：在 pixel-pictures.js 的 PIXEL_PICTURES 裡，用字當名字（例如 '拍'）
 // 想加新字：照格式多加一行（記得上一行最後要有逗號）
 
@@ -100,6 +119,9 @@ const SHRIMP_STAGE_NAMES = ['小蝦', '中蝦', '大蝦', '金色的蝦'];
 
 const SNAIL_STAGE_NAMES = ['小螺', '中螺', '大螺', '金色的螺'];
 // 螺每個階段的名字
+
+const FROG_STAGE_NAMES = ['小青蛙', '中青蛙', '大青蛙', '金色的青蛙'];
+// 青蛙每個階段的名字
 
 const UNLOCK_STAGE = 2;
 // 前一個場景的字都長到這個階段（2 = 大魚）以上，就解鎖下一個場景
@@ -500,9 +522,9 @@ function pageSceneId() {
 // ---------- 5. 魚和蝦子 ----------
 
 function creatureOf(character) {
-  // 這個字是魚（'fish'）、蝦子（'shrimp'）還是螺（'snail'）
+  // 這個字是魚（'fish'）、蝦子（'shrimp'）、螺（'snail'）還是青蛙（'frog'）
   const word = getWord(character);
-  if (word !== null && (word.creature === 'shrimp' || word.creature === 'snail')) {
+  if (word !== null && (word.creature === 'shrimp' || word.creature === 'snail' || word.creature === 'frog')) {
     return word.creature;
   }
   return 'fish';
@@ -516,12 +538,15 @@ function stageName(character, stage) {
   if (creatureOf(character) === 'snail') {
     return SNAIL_STAGE_NAMES[stage];
   }
+  if (creatureOf(character) === 'frog') {
+    return FROG_STAGE_NAMES[stage];
+  }
   return STAGE_NAMES[stage];
 }
 
 function measureWord(character) {
-  // 量詞：一「條」魚、一「隻」蝦、一「顆」螺
-  if (creatureOf(character) === 'shrimp') {
+  // 量詞：一「條」魚、一「隻」蝦、一「顆」螺、一「隻」青蛙
+  if (creatureOf(character) === 'shrimp' || creatureOf(character) === 'frog') {
     return '隻';
   }
   if (creatureOf(character) === 'snail') {
@@ -540,8 +565,10 @@ function measureWord(character) {
 // 數字是「資料裡的第幾筆」（從 0 開始算），照教育部的順序排
 
 const STROKE_ORDER_FIXES = {
-  '我': [0, 1, 2, 3, 4, 6, 5]
+  '我': [0, 1, 2, 3, 4, 6, 5],
   // 我：課本是第 6 筆「點」、第 7 筆「撇」，資料裡是先撇後點，所以把最後兩筆對調
+  '找': [0, 1, 2, 3, 4, 6, 5]
+  // 找：跟「我」一樣，課本是先點（第 6 筆）、後撇（第 7 筆），資料裡是先撇後點，把最後兩筆對調
 };
 
 function fixStrokeOrder(character, data) {
