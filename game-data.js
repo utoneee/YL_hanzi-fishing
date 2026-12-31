@@ -5,7 +5,7 @@
 // ==========================================================
 
 
-const GAME_VERSION = 64;
+const GAME_VERSION = 65;
 // 遊戲的版本號：每次更新分享連結都 +1，顯示在「測試入口」裡，用來確認手機上是不是最新版
 
 
@@ -559,7 +559,7 @@ function measureWord(character) {
 // ---------- 6. 筆順修正 ----------
 // Hanzi Writer 的筆順資料來自中國大陸的開源資料，少數字的筆順跟教育部標準不一樣，有兩種修正方法：
 //   (1) 筆畫一樣、只是順序不同：在下面的 STROKE_ORDER_FIXES 寫下正確的順序（例如「我」）
-//   (2) 筆畫數不同：在 stroke-data-tw.js 放入教育部標準的字形資料（例如「這」11 畫、「啊」11 畫）
+//   (2) 筆畫數不同：在 stroke-data-tw.js 放入改過的字形資料（例如「這」11 畫、「啊」11 畫）
 // 每個字都對照過課本的筆順（右：先橫、後撇，資料本來就對，不用修正）
 // 筆順動畫、第三關的筆順判斷都會照修正後的順序
 // 數字是「資料裡的第幾筆」（從 0 開始算），照教育部的順序排
@@ -587,7 +587,7 @@ function fixStrokeOrder(character, data) {
 }
 
 function getOverrideData(character) {
-  // 這個字有沒有教育部標準的字形資料（在 stroke-data-tw.js 裡）？有就回傳，沒有回傳 null
+  // 這個字有沒有改過的字形資料（在 stroke-data-tw.js 裡）？有就回傳，沒有回傳 null
   if (typeof CHARACTER_DATA_OVERRIDES !== 'undefined' && CHARACTER_DATA_OVERRIDES[character]) {
     // typeof ... !== 'undefined'：先確認這一頁有載入 stroke-data-tw.js
     return CHARACTER_DATA_OVERRIDES[character];
@@ -601,7 +601,7 @@ function loadCharacterData(character, onLoad, onError) {
   if (override !== null) {
     onLoad(override);
     return;
-    // 有教育部標準的字形（例如「這」11 畫），直接用，不用下載
+    // 有改過的字形（例如「這」11 畫），直接用，不用下載
   }
   // 沒有的話：從網路下載 Hanzi Writer 的資料，再套用筆順修正
   fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(character) + '.json')

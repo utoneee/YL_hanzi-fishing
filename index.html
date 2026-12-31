@@ -278,6 +278,15 @@
     #stayButton { background: #868e96; }
     /* 「等一下」：灰色 */
 
+    #parentsLink {
+      /* 第一個畫面最下面的「給家長的話」：小小的文字連結 */
+      display: inline-block;
+      margin-top: 14px;
+      padding: 8px 12px;
+      font-size: 16px;
+      color: #5c3d2e;
+    }
+
     #slotList {
       /* 玩家一、玩家二的檔案 */
       display: flex;
@@ -832,6 +841,8 @@
       <div id="slotList"></div>
       <!-- 玩家一、玩家二的檔案按鈕會由 JavaScript 放進來 -->
       <button id="homeLoadButton" class="big-button pixel-button"><span data-icon="paste"></span> 讀取進度<br><span class="choice-sub">在別的手機玩過？貼上紀錄碼接著玩</span></button>
+      <a id="parentsLink" href="parents.html">給家長的話</a>
+      <!-- 給大人看的說明頁：遊戲介紹、聯絡方式、素材來源 -->
     </div>
   </div>
 

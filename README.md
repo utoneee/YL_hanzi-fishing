@@ -36,7 +36,8 @@
 - `game-data.js`：共用的字表（分場景）、存檔、筆順修正。**新增練習的字請改這裡的 `SCENES`**
 - `game-sound.js`：8-bit 音效（用瀏覽器即時產生，不用音效檔）
 - `game-style.css`：共用樣式。說明文字用 Google Fonts 的「注音粉圓」（Bpmf Huninn），每個字旁邊有注音
-- `stroke-data-tw.js`：教育部標準筆順的字形資料（Hanzi Writer 的資料筆畫數不同的字，例如「這」「啊」11 畫；「也」「他」的豎沒有勾），來自 [g0v zh-stroke-data](https://github.com/g0v/zh-stroke-data)
+- `stroke-data-tw.js`：筆順或寫法需要調整的字（例如「這」「啊」11 畫），改自 Hanzi Writer 的字形資料，授權是 Arphic Public License（全文在 `ARPHICPL.TXT`，要一起保留）
+- `parents.html`：給家長的話（遊戲介紹、聯絡方式、素材來源）。贊助網址、Email、粉專網址填在檔案最下面的三行
 - `scene-background.js`：點陣風景（小湖、溪邊），釣魚畫面和關卡頁面共用
 - `pixel-pictures.js`：第一關的點陣圖（每個字一張）和遊戲裡所有的小圖示（取代 emoji），字母代表顏色，可以直接改
 - `writing-board.js`、`writing-board.css`：第二關、第三關共用的寫字板（畫線、接收手指、算距離、按鈕、田字格的樣式）
@@ -44,5 +45,5 @@
 
 ## 用到的開源工具
 
-- [Hanzi Writer](https://hanziwriter.org/)：字形、筆順資料和筆順動畫
-- [注音粉圓 Bpmf Huninn](https://fonts.google.com/specimen/Bpmf+Huninn)：有注音的字型
+- [Hanzi Writer](https://hanziwriter.org/)：筆順動畫（MIT）；字形資料 hanzi-writer-data（Arphic Public License）
+- [注音粉圓 Bpmf Huninn](https://fonts.google.com/specimen/Bpmf+Huninn)：有注音的字型（SIL Open Font License）
